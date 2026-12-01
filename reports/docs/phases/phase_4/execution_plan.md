@@ -1,7 +1,7 @@
 # ACRAS Phase 4 — Staged Execution Plan
 
 **Phase:** 4 — Tier 3 Multi-Agent Persona Layer
-**Status:** ✅ **Stage 3 complete 2026-12-01** — Gates 0–2 passed; Gate 3 conditions evidenced, sign-off requested. Stages 4–6 not started.
+**Status:** ✅ **Stage 4 complete 2026-12-01** — Gates 0–3 passed; Gate 4 conditions evidenced, sign-off requested. Stages 5–6 not started.
 **Planning baseline:** Phase 3 closed 2026-10-19; pre-Phase-4 remediation Gate R-A items 1–4 closed; Phase 4 decisions D4-01…D4-09 approved/acknowledged 2026-11-02; baseline suite `233 passed, 5 skipped` (2026-11-01).
 **Feature SDD:** `001_tier3_persona_layer/{spec,plan,tasks}.md` — one integrated SDD for P4-01…P4-04 (implementation plan §4).
 
@@ -143,7 +143,7 @@ All must hold before Stage 0 starts:
 
 ---
 
-### Stage 4 — Orchestration, Report & Trace (P4-04)
+### Stage 4 — Orchestration, Report & Trace (P4-04) ✅ **PASSED 2026-12-01**
 
 **Goal.** Join the approved pieces into one bounded execution that produces either an auditable report with a complete trace, or an explicit incomplete outcome.
 
@@ -163,6 +163,8 @@ All must hold before Stage 0 starts:
 **Falsification.** Remove one persona result from the graph state and confirm the run returns `incomplete` with no report; assert no two-persona averaged report exists.
 
 **Gate 4 — Orchestration is bounded and auditable.** All three outcomes are demonstrated end-to-end offline; every report number traces to a typed field; the trace is complete for each outcome; bounds stop rather than truncate; no incomplete path yields a report.
+
+**Stage 4 evidence** → [stage evidence](stages_evidence.md#stage-4--orchestration-report--trace-p4-04) (2026-12-01; static three-persona LangGraph pinned at 1.2.19; deterministic report and in-memory trace; 16 fake-gateway tests covering success/escalate/incomplete, numeric traceability, trace completeness, three LLM nodes, no peer context, and every bound; missing-persona falsification passed; full suite 396 passed / 5 skipped at 87.74% coverage; Ruff and Pyright clean; Gate 4 sign-off requested).
 
 ---
 
@@ -258,8 +260,8 @@ All must hold before Stage 0 starts:
 | 0 | Pre-Implementation Verification & Dependency Check | Baseline, dependency pin, concurrency mechanism, Q-1 disposition | None new | Baseline accepted | ✅ Passed 2026-11-03 |
 | 1 | Evidence Contract & Seed-Case Integrity | Typed fields + `limitations`, coherent seed cases | **ADR-016** | Contract complete | ✅ Passed 2026-11-03 |
 | 2 | Deterministic Convergence Core | Divergence, both proxies, escalation | None new | Convergence provable | ✅ Passed 2026-11-03 |
-| 3 | Persona Workers & Context Isolation | Three isolated workers + prompts | None new | Isolation proven | ✅ Complete 2026-12-01 — Gate 3 conditions evidenced, sign-off requested |
-| 4 | Orchestration, Report & Trace | Graph, report template, in-memory trace | None new | Orchestration auditable | ⬜ Not started |
+| 3 | Persona Workers & Context Isolation | Three isolated workers + prompts | None new | Isolation proven | ✅ Passed 2026-12-01 — Gate 3 conditions evidenced, sign-off requested |
+| 4 | Orchestration, Report & Trace | Graph, report template, in-memory trace | None new | Orchestration auditable | ✅ Passed 2026-12-01 |
 | 5 | Offline Acceptance & Exit-Criteria Verification | Exit-criteria evidence + independent falsification | None new | Exit criteria evidenced | ⬜ Not started |
 | 6 | ADR Consolidation & Phase Sign-Off | PIR, consolidation, sign-off | None new | Phase closed | ⬜ Not started |
 
@@ -269,9 +271,9 @@ All must hold before Stage 0 starts:
 | Integrated SDD (`001_tier3_persona_layer`) | ✅ Approved 2026-11-02 |
 | This Execution Plan | ✅ Approved 2026-11-02 |
 | Clarification gate (Q-1) | ✅ Closed 2026-11-03 — Q-1(`b`), Q-2, Q-3, Q-4 resolved |
-| Implementation authorization | 🟡 Stages 0–3 granted; Stages 4–6 not granted |
-| Stages 0–6 | 🟡 Stages 0–3 complete; 4–6 not started |
+| Implementation authorization | 🟡 Stages 0–4 granted; Stages 5–6 not granted |
+| Stages 0–6 | 🟡 Stages 0–4 complete; 5–6 not started |
 
-**Next gate.** Stage 4 requires explicit implementation authorization. Stages 2–3 are complete; their gates passed under the frozen Q-1 criterion in `spec.md` §7.
+**Next gate.** Stage 5 requires explicit implementation authorization. Stages 0–4 are complete; their gates passed under the frozen Q-1 criterion in `spec.md` §7.
 
 **Approval status.** Package approved 2026-11-02; clarification gate closed 2026-11-03; Stages 0 and 1 authorized and implemented. Approval of this plan does not authorize Stage 2 or later; each stage's work requires explicit, operation-scoped authorization, and Git writes remain separately authorized.

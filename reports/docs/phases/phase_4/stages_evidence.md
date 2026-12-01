@@ -2,7 +2,7 @@
 
 **Date started:** 2026-11-03
 **Stages covered:** 0–3
-**Status:** Gates 0–2 passed. Stage 3 implemented 2026-12-01; Gate 3 conditions evidenced, sign-off requested. Stages 4–6 not started.
+**Status:** Gates 0–3 passed. Stage 4 implemented 2026-12-01; Gate 4 conditions evidenced, sign-off requested. Stages 5–6 not started.
 
 - [x] Workspace operational: Python 3.12.10, `uv` 0.8.11; baseline green after the Stage 0 hygiene fix (see Stage 0 evidence).
 
@@ -15,7 +15,7 @@
 | `P4-01` | Tier 3 evidence contract completion (4 typed fields + `limitations`) | `phase_4/001_tier3_persona_layer/spec.md` §2.1, `plan.md` §2 | 1 | A-05 v2 lock; D4-01; Q-3 | ✅ Complete 2026-11-03 (Stage 1) |
 | `P4-02` | Persona workers (CRO / Growth / Capital) | same SDD §2.2, `plan.md` §4 | 3 | P4-01; Phase 3 gateway; D4-04/07/08 | ✅ Complete 2026-12-01 (Stage 3) |
 | `P4-03` | Deterministic divergence, Tier 1 confidence, escalation | same SDD §2.3, `plan.md` §3 | 2 | D4-02/03; Q-1 | ✅ Complete 2026-11-03 (Stage 2) |
-| `P4-04` | Orchestration, deterministic report, in-memory trace | same SDD §2.4, `plan.md` §5 | 4 | P4-02, P4-03; D4-04/05/06 | Not started |
+| `P4-04` | Orchestration, deterministic report, in-memory trace | same SDD §2.4, `plan.md` §5 | 4 | P4-02, P4-03; D4-04/05/06 | ✅ Complete 2026-12-01 (Stage 4) |
 
 All four are accepted into phase scope. No candidate is deferred or rejected. P4-03 executes before P4-02 because its inputs are the `PersonaVerdict` contract and recorded fixtures, not live workers — this is the order approved in implementation plan §7.
 
@@ -414,5 +414,92 @@ Diff recorded:
 - Provenance is rendered for every tag present on the bundle, not only the four Tier 3 interpretation fields, so a persona can see whether `financial_ratios`/`p90_pd` are `derived` or `synthetic`.
 - Benchmark tests were excluded from the coverage run because the latency gate is flaky under instrumentation; they remain part of the default suite configuration.
 - No commit or push has been performed for Stage 3; authorization is requested per `.agents/workflows/git_ops.md`.
+
+---
+
+### Stage 4 — Orchestration, Report & Trace (P4-04)
+
+**Status:** Implementation complete and verified 2026-12-01. **Gate 4 conditions evidenced** — all three outcomes run end-to-end offline, every report number traces to a typed field, the trace is complete, bound breaches stop with `incomplete`, and no incomplete path yields a report. Gate sign-off requested.
+
+#### 1. Dependency (D4-04 / Stage 0 pin)
+
+- `pyproject.toml`: added `[dependency-groups] tier3 = ["langgraph==1.2.19"]` and included `tier3` in `[tool.uv] default-groups`. `uv sync` installed `langgraph==1.2.19` plus its transitive packages; `pydantic-ai` remains absent.
+- The graph uses the Stage 0-verified mechanism: sync `graph.invoke` executes the three sibling persona nodes concurrently; no async gateway change was introduced.
+
+#### 2. Graph (`T3-T13` / `plan.md` §5 / `spec.md` T3-FR-05/10/13)
+
+`src/agents/orchestration/graph.py` (411 lines):
+
+- Typed state: required `bundle`, `correlation_id`, `persona_results`; optional convergence/report fields. `persona_results` uses a persona-keyed merge reducer so concurrent sibling writes cannot overwrite one another.
+- Static edges: `START → {cro, growth, capital} → converge → report → END`. Exactly three LLM nodes; no agent-to-agent edges. Persona nodes receive only the shared bundle and correlation id, so no peer result is readable before fan-in.
+- `converge_results` is exposed separately and fails safe on a missing slot: it records a `GATEWAY_FAILURE` for the absent persona, so a two-persona fan-in cannot be mistaken for agreement.
+- `Tier3Outcome` enforces `report is None` exactly when `status == "incomplete"`; a report must match the outcome status. The model carries no approval field.
+- `run_tier3` measures the wall clock from run start and assembles the in-memory trace after the graph completes.
+
+#### 3. Report (`T3-T14` / `spec.md` T3-FR-15/16 / D4-05)
+
+`src/agents/orchestration/report.py` (261 lines):
+
+- Typed `Tier3Report` with `company_id`, `credit_rating`, `pd`, the three PD-band values, outcome/reasons, divergence and threshold, confidence proxy/value, and three attributed persona blocks.
+- Fixed-order Markdown renders only typed fields: floats use 6-decimal formatting, absence renders as `not available`. Persona `rationale` is copied verbatim under an attributed heading; `limitations` are listed separately.
+- No timestamp, random value, LLM call, or gateway import. Rendering is byte-identical across repeated runs with identical inputs.
+- `build_report` rejects `incomplete` and rejects any verdict set that is not exactly `cro`/`growth`/`capital`, so a partial or averaged report cannot be constructed.
+
+#### 4. Trace and bounds (`T3-T15` / `spec.md` T3-FR-17/18 / D4-06/07)
+
+`src/agents/orchestration/trace.py` (188 lines):
+
+- Immutable `Tier3Trace`: correlation id, per-persona verdict/failure, per-persona attempts and repair flag, sanitized provider-attempt events, divergence inputs/output, proxy and value, status, reasons, review flag, unknown-cost flag, and measured bounds.
+- Attempt records mirror provider, model, latency, usage, cost, fallback, finish reason, and error category; raw prompt and completion text are never stored.
+- Measured bounds: gateway calls, total tokens, per-attempt completion tokens, elapsed wall clock, total cost, and `cost_unknown`.
+- Bound semantics: a call/token/time/cost breach produces `incomplete` with `bound_exceeded` and no report. The run does not truncate, average, or downgrade the output.
+- Unknown cost follows Q-2: `cost_unknown=True` → `escalate` with `cost_unknown`; cost is never recorded as `$0`.
+
+#### 5. Tests (`tests/unit/test_tier3_graph.py`, 435 lines, 16 tests)
+
+All tests use `PersonaGateway`, a per-persona fake gateway; no provider SDK, network, or live model.
+
+| Test | Assertion |
+| --- | --- |
+| `test_convergent_run_succeeds_with_report` | `success`, no reasons, report present, 3 gateway calls |
+| `test_divergent_run_escalates_with_flagged_report` | `escalate`, `divergence_threshold`, HITL flag, flagged report |
+| `test_failed_persona_is_incomplete_without_report` | `incomplete`, `gateway_failure`, `report is None`, typed persona failure |
+| `test_report_numbers_trace_to_bundle_and_trace_fields` | Every report number equals its bundle/trace field and appears at fixed precision |
+| `test_trace_records_every_required_section` | Correlation id, 3 persona traces, 3 provider events, divergence input/output, proxy/value, status/reasons, bounds |
+| `test_graph_has_exactly_three_llm_nodes_and_no_peer_context` | Node set is exactly personas + converge + report; one persona marker per request; no peer rationale |
+| `test_missing_persona_result_is_incomplete_and_never_reported` | Falsification: two-persona fan-in → `incomplete`; `build_report` raises |
+| `test_exceeded_bounds_stop_with_incomplete_and_no_report` | Call, token, and cost breaches each → `incomplete`, no report |
+| `test_wall_clock_bound_stops_with_incomplete_and_no_report` | 61 s elapsed → `incomplete`, `time` breach, no report |
+| `test_unknown_cost_escalates_and_is_never_recorded_as_zero` | `escalate`, `cost_unknown`, total cost stays `None` |
+| `test_partial_cost_knowledge_does_not_report_a_partial_total` | One unknown attempt → `cost_unknown`, total cost `None`, never a partial sum |
+| `test_report_quotes_rationale_verbatim_and_lists_limitations` | Verbatim rationale and limitations in the report |
+| `test_report_rendering_is_deterministic` | Repeated runs render identical Markdown and models |
+| `test_two_persona_averaged_report_is_impossible` | Incomplete run yields no report; a 2-verdict report raises |
+
+#### 6. Falsification (Stage 4 actions)
+
+- **Remove one persona result:** the falsification test builds a graph-state fan-in with `cro` and `growth` only. `converge_results` returns `divergence=None` and `incomplete` with `gateway_failure`; the report builder refuses the two-verdict set with `exactly 3 verdicts`. Targeted run: `2 passed, 13 deselected`.
+- **Two-persona average:** the same test asserts the runtime outcome carries `report is None`, and constructing an averaged two-persona report raises. No partial report path exists.
+
+#### 7. Verification
+
+| Check | Evidence |
+| --- | --- |
+| Stage 4 tests | 16 passed |
+| Stage 4 falsification tests | 2 passed |
+| Full suite (`pytest --ignore=tests/benchmarks -q --cov=src`) | 396 passed / 5 skipped; coverage 87.74% |
+| Ruff (`uv run ruff check src tests`) | All checks passed |
+| Pyright (`uv run pyright src tests`) | 0 errors / 0 warnings |
+| Module sizes | `graph.py` 411, `report.py` 261, `trace.py` 188 — under the 1000-line ceiling |
+| Tier 1 / Tier 2 / v1 behavior | Full regression green; no deterministic calculation changed |
+
+**Deviations / notes**
+
+- Bounds are measured at convergence and a breach returns `incomplete`; in-flight calls are not pre-empted. The call bound is structurally guaranteed by 3 personas × at most 1 repair = 6, and the breach path never truncates a report.
+- The wall-clock clock is injectable so the 60 s bound is proven deterministically without a slow test.
+- Benchmark tests remain excluded from the coverage run for the documented latency-gate reason.
+- `build_tier3_graph` returns `Any` because the LangGraph nodes are registered through a local `_StateNode` protocol; the graph surface is otherwise typed.
+- No commit or push has been performed for Stage 4; authorization is requested per `.agents/workflows/git_ops.md`.
+
 
 

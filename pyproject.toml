@@ -53,6 +53,19 @@ training = [
 [tool.uv]
 default-groups = ["dev", "training"]
 
+# ---------------------------------------------------------------------------
+# Coverage
+# ---------------------------------------------------------------------------
+[tool.coverage.run]
+source = ["src"]
+
+[tool.coverage.report]
+# Blocking floor. Measured baseline is ~86% (2026-12-01); 70% is the floor,
+# not the target — aim for 70-80% on changed code.
+fail_under = 70
+show_missing = true
+skip_covered = true
+
 
 [tool.hatch.build.targets.wheel]
 packages = ["src"]

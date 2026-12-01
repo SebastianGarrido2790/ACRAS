@@ -272,6 +272,6 @@ All must hold before Stage 0 starts:
 | Implementation authorization | 🟡 Stages 0–3 granted; Stages 4–6 not granted |
 | Stages 0–6 | 🟡 Stages 0–3 complete; 4–6 not started |
 
-**Next gate.** Stage 2 requires explicit implementation authorization. Stage 2 selection is bound to the frozen Q-1 criterion in `spec.md` §7.
+**Next gate.** Stage 4 requires explicit implementation authorization. Stages 2–3 are complete; their gates passed under the frozen Q-1 criterion in `spec.md` §7.
 
 **Approval status.** Package approved 2026-11-02; clarification gate closed 2026-11-03; Stages 0 and 1 authorized and implemented. Approval of this plan does not authorize Stage 2 or later; each stage's work requires explicit, operation-scoped authorization, and Git writes remain separately authorized.

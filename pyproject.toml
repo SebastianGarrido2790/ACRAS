@@ -41,6 +41,10 @@ dev = [
     "pyright>=1.1,<2",
     "httpx2>=2.13.1",
 ]
+tier3 = [
+    # Tier 3 orchestration only (D4-04).
+    "langgraph==1.2.19",
+]
 training = [
     # Training & data pipeline dependencies (excluded from serving container per ADR-022)
     "great-expectations>=1.21,<2",
@@ -51,7 +55,7 @@ training = [
 ]
 
 [tool.uv]
-default-groups = ["dev", "training"]
+default-groups = ["dev", "training", "tier3"]
 
 # ---------------------------------------------------------------------------
 # Coverage

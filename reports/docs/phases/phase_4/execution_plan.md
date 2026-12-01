@@ -137,6 +137,8 @@ All must hold before Stage 0 starts:
 
 **Falsification.** Inject another persona's rationale into one persona's prompt payload and confirm the isolation test fails; remove the injection. Separately, return invalid JSON twice and confirm the worker reports failure rather than coercing a verdict.
 
+**Stage 3 evidence** → [stage evidence](stages_evidence.md#stage-3--persona-workers--context-isolation-p4-02) (2026-12-01; shared digest + three persona builders with approved anchors; worker fixed at `temperature=0.0`, `json_mode=True`, one repair; 29 fake-gateway tests; cross-persona injection falsification failed 5 isolation assertions then restored green; full suite 383 passed / 2 skipped at 86.65% coverage; Ruff and Pyright clean; Gate 3 sign-off requested).
+
 **Gate 3 — Personas are isolated and bounded.** Three validated isolated calls are demonstrated; one repair maximum is proven; temperature is uniform; no cross-persona content appears in any request; the architecture data flow matches the implemented boundary.
 
 ---

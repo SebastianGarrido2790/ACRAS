@@ -1,8 +1,8 @@
 # Phase 4 — Stage Evidence
 
 **Date started:** 2026-11-03
-**Stages covered:** 0–2
-**Status:** Gate 0 and Gate 1 passed. Stage 2 implemented 2026-11-03; Gate 2 conditions evidenced, sign-off pending. Stages 3–6 not started.
+**Stages covered:** 0–3
+**Status:** Gates 0–2 passed. Stage 3 implemented 2026-12-01; Gate 3 conditions evidenced, sign-off requested. Stages 4–6 not started.
 
 - [x] Workspace operational: Python 3.12.10, `uv` 0.8.11; baseline green after the Stage 0 hygiene fix (see Stage 0 evidence).
 
@@ -13,7 +13,7 @@
 | Feature ID | Feature | Approved SDD location | Required by stage(s) | Dependencies | Status |
 | --- | --- | --- | --- | --- | --- |
 | `P4-01` | Tier 3 evidence contract completion (4 typed fields + `limitations`) | `phase_4/001_tier3_persona_layer/spec.md` §2.1, `plan.md` §2 | 1 | A-05 v2 lock; D4-01; Q-3 | ✅ Complete 2026-11-03 (Stage 1) |
-| `P4-02` | Persona workers (CRO / Growth / Capital) | same SDD §2.2, `plan.md` §4 | 3 | P4-01; Phase 3 gateway; D4-04/07/08 | Not started |
+| `P4-02` | Persona workers (CRO / Growth / Capital) | same SDD §2.2, `plan.md` §4 | 3 | P4-01; Phase 3 gateway; D4-04/07/08 | ✅ Complete 2026-12-01 (Stage 3) |
 | `P4-03` | Deterministic divergence, Tier 1 confidence, escalation | same SDD §2.3, `plan.md` §3 | 2 | D4-02/03; Q-1 | ✅ Complete 2026-11-03 (Stage 2) |
 | `P4-04` | Orchestration, deterministic report, in-memory trace | same SDD §2.4, `plan.md` §5 | 4 | P4-02, P4-03; D4-04/05/06 | Not started |
 
@@ -339,5 +339,80 @@ No commit or push has been performed for Stage 2; authorization is requested per
 
 ---
 
-### Stage 3 — Persona Workers & Context Isolation (P4-02) — not started
+### Stage 3 — Persona Workers & Context Isolation (P4-02)
+
+**Status:** Implementation complete and verified 2026-12-01. **Gate 3 conditions evidenced** — three validated isolated persona calls, one repair maximum, uniform temperature, no cross-persona content, and the architecture data-flow corrected to the implemented boundary. Gate sign-off requested.
+
+#### 1. Shared digest and persona prompts (`T3-T10` / `plan.md` §4 / `spec.md` T3-FR-05/09)
+
+- `src/agents/prompts/digest.py` (200 lines): one deterministic, persona-neutral rendering of typed bundle fields in fixed order; floats use fixed 6-decimal formatting; `None` renders as the literal `not available` (never `0.0`, `[]`, or `False`). The digest deliberately omits `persona_verdicts` and `raw_features`, so no builder can receive a peer's verdict or the raw evidence trace.
+- `cro.py` (44), `growth.py` (45), `capital.py` (46): each exposes `build_messages(bundle)` and `missing_required(bundle)` plus its role framing, mandate, and rubric. Rubric mapping matches `plan.md` §4: CRO `p90_pd`/`covenant_flags`/`credit_rating`; Growth `revenue_growth_rate`/`pipeline_value_estimate` with `financial_ratios` context; Capital `concentration_flag`/`p90_pd`/`credit_rating` with `financial_ratios` context.
+- Every prompt carries the approved Q-4 lean anchor table (`+1.0`, `+0.5`, `0.0`, `-0.5`, `-1.0`), the canonical `approve`/`conditional`/`reject` literals, and the explicit rule that `lean` and `recommendation` may diverge.
+- Builders take only the shared `EvidenceBundle`; no builder accepts another persona's output or module state.
+
+#### 2. Persona worker (`T3-T11` / `plan.md` §4 / `spec.md` T3-FR-06/07)
+
+`src/agents/persona_worker.py` (235 lines):
+
+- Builds `GatewayRequest` with `json_mode=True`, `temperature=0.0`, `max_tokens=config.max_tokens_per_persona`, and the caller's `correlation_id`.
+- Calls `GatewayService.complete` through a `Protocol`; imports only `src.gateway.contracts`, so no provider SDK or adapter is reachable.
+- Uses `with_bounded_repair(call, parse, max_repairs=1)`. The single re-ask appends one user-role `REPAIR_NOTE` that names the failure class only; invalid completion text is never echoed into the request, result, or metadata.
+- `parse` rejects: schema-invalid JSON, a verdict whose `persona` differs from the invoked persona, and a verdict that omits `limitations` when required evidence is `None`.
+- Returns typed `PersonaResult` (`verdict | failure_reason`), `repair_used`, and sanitized `PersonaAttempt` records (provider, model, latency, usage, cost, fallback flag, finish reason, error category). No raw completion text is retained.
+- Gateway failures map to `PersonaFailureReason.GATEWAY_FAILURE`; `TIMEOUT_ERROR` maps to `GATEWAY_TIMEOUT`; exhausted schema repair maps to `INVALID_AFTER_REPAIR`. `run(..., max_repairs != 1)` raises, so the one-repair budget cannot be silently widened.
+
+#### 3. Isolation and rubric honesty (`T3-T12` / `spec.md` T3-FR-05/08)
+
+`tests/unit/test_persona_isolation.py` (183 lines, 15 tests):
+
+| Guard | Assertion |
+| --- | --- |
+| Cross-persona key | For each persona request on SC-03, no other persona key matches as a whole word (case-insensitive) |
+| Cross-persona verdict | No other persona's recorded rationale appears in the outbound request |
+| Digest neutrality | The user digest is byte-identical across all three personas |
+| System prompt separation | The three system prompts differ; only role/rubric framing varies |
+| No peer verdicts | `persona_verdicts` and every recorded rationale are absent from the digest |
+| Missing evidence | SC-04 renders all four absent fields as `not available`; the digest never contains `None` |
+| Determinism | Two renders of the same bundle are equal |
+| Uniform temperature | Every persona call uses `temperature=0.0` and `json_mode=True` |
+| Builder contract | `build_messages` accepts only the shared `bundle` parameter |
+| Import boundary | AST scan of `src/agents/**/*.py` finds no `openai`, `groq`, `anthropic`, `google`, or `vertexai` import |
+
+`tests/unit/test_persona_worker.py` (254 lines, 14 tests) covers request shape, success metadata, one-repair recovery, no-echo repair note, double-invalid failure, missing-field `limitations` enforcement, persona mismatch, typed gateway errors, repair-budget guard, and raw-text non-retention. All 29 Stage 3 tests use a fake gateway only.
+
+#### 4. Architecture correction (`system_design.md` §3 / D-02)
+
+Diff recorded:
+
+- Removed the duplicate `Data Scientist Agent` and `Financial/Domain Analyst Agent` rows; they described deterministic Tier 1/2 responsibilities and implied two extra LLM agents.
+- Replaced the three separate persona rows with one boundary row: `Tier 3 persona nodes (LLM)` — exactly CRO, Growth, Capital; the only LLM nodes in the graph.
+- Corrected §5 step 4, which still assigned the rating mapping and ratio computation to those removed agents; it now attributes them to Tier 1 and Tier 2 and states they are neither agents nor LLM nodes.
+- Updated the Phase 4 status row and implementation-plan PIR rows to reflect Stage 3.
+
+#### 5. Falsification (`plan.md` §4 / Stage 3 actions)
+
+- **Cross-persona injection:** temporarily made the digest append every `persona_verdicts` rationale. The isolation suite failed 5 assertions (peer key, peer rationale, digest neutrality, missing-marker purity); backup restored and the suite returned green (15 passed). Evidence: injected run `5 failed, 10 passed`; restored run `15 passed`.
+- **Double invalid JSON:** `test_double_invalid_output_fails_without_coercion` returns two unusable payloads and asserts `verdict is None`, `failure_reason == INVALID_AFTER_REPAIR`, exactly two requests, and `repair_used is True`. The worker never substitutes a default verdict.
+- **Repair budget:** `test_repair_budget_cannot_be_widened` asserts `max_repairs=2` raises before any gateway call.
+
+#### 6. Verification
+
+| Check | Evidence |
+| --- | --- |
+| Stage 3 tests (worker + isolation) | 29 passed |
+| Falsification: cross-persona rationale injection | 5 isolation assertions failed, then restored green |
+| Falsification: double invalid JSON | Failure reported; no coerced verdict |
+| Full suite (`pytest --ignore=tests/benchmarks -q --cov=src`) | 383 passed / 2 skipped; coverage 86.65% |
+| Ruff (`uv run ruff check src tests`) | All checks passed |
+| Pyright (`uv run pyright`) | 0 errors / 0 warnings |
+| Module-size ceiling | Largest new module `persona_worker.py` 235 lines, well under 1000 |
+| Tier 1 / Tier 2 / v1 behavior | Full regression green; no deterministic code changed |
+
+**Deviations / notes**
+
+- CRO's supporting-evidence list is empty to match the approved rubric exactly (the digest still renders all typed fields).
+- Provenance is rendered for every tag present on the bundle, not only the four Tier 3 interpretation fields, so a persona can see whether `financial_ratios`/`p90_pd` are `derived` or `synthetic`.
+- Benchmark tests were excluded from the coverage run because the latency gate is flaky under instrumentation; they remain part of the default suite configuration.
+- No commit or push has been performed for Stage 3; authorization is requested per `.agents/workflows/git_ops.md`.
+
 

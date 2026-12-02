@@ -168,7 +168,7 @@ All must hold before Stage 0 starts:
 
 ---
 
-### Stage 5 — Offline Acceptance & Exit-Criteria Verification
+### Stage 5 — Offline Acceptance & Exit-Criteria Verification ✅ **PASSED 2026-12-02**
 
 **Goal.** Turn the phase's exit criteria and invariants into permanent, deterministic evidence, and independently test whether the suite can detect a broken control.
 

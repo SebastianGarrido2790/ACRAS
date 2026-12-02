@@ -1,6 +1,6 @@
 # Phase 5 — Evaluation Harness & Governance Gates
 
-**Status:** Draft for owner review; Batches 1 and 2 approved. Batch 3 remains pending.
+**Status:** All decision batches approved; qualification results and implementation authorization remain pending.
 **Planning baseline:** 2026-12-02
 **Phase status:** Planning; no Phase 5 implementation authorized by this document.
 
@@ -95,7 +95,7 @@ Candidates are planning hypotheses, not approved commitments. Create SDD specs o
 
 ## 5. Decision Log Summary
 
-**Batches 1 and 2 were approved by the owner on 2026-12-02.** Batch 3 remains proposed or unresolved. Approval of the Batch 2 evaluation method does not pre-approve a final numeric threshold.
+**Batches 1–3 were approved by the owner on 2026-12-02.** Approval of the Batch 2 evaluation method does not pre-approve a final numeric threshold. Batch 3 approves a grounding qualification, not a mandatory grounding gate.
 
 | ID | Decision | Approval required | Status |
 | --- | --- | --- | --- |
@@ -104,7 +104,7 @@ Candidates are planning hypotheses, not approved commitments. Create SDD specs o
 | **D5-03** | **Use the hybrid CI/DVC boundary: offline PR gate tests; DVC readiness qualification before deciding full-DVC CI placement.** | Yes | ✅ **Approved — 2026-12-02 (Batch 1)**; full-DVC placement remains evidence-gated |
 | **D5-04** | **Use labeled cases to select/report the divergence operating point; keep the confidence threshold provisional.** | Yes for divergence target/final threshold; no to retaining `.30` as provisional. | ✅ **Approved method — 2026-12-02 (Batch 2); final numeric criteria remain evidence-dependent** |
 | **D5-05** | **Use offline CI controls plus versioned provider-backed candidate evaluation before promotion-ready status.** | Yes | ✅ **Approved hybrid boundary — 2026-12-02 (Batch 2); merge-blocking policy must be verified** |
-| D5-06 | Decide qualitative grounding gate vs qualification vs deferral. | Yes if added to scope or any new LLM evaluation call is authorized. | Unresolved; recommend short qualification before commitment |
+| **D5-06** | **Run a bounded qualitative-grounding qualification before deciding whether to add a release gate.** | Qualification approved; execution parameters and authorization remain required before provider calls. | ✅ **Qualification approved — 2026-12-02 (Batch 3); gate decision remains evidence-dependent** |
 
 ### Recommended approval batches
 
@@ -112,7 +112,7 @@ Candidates are planning hypotheses, not approved commitments. Create SDD specs o
 | --- | --- | --- |
 | **1 — readiness and data** | **D5-01, D5-02, D5-03 — ✅ Approved / acknowledged 2026-12-02** | Establish what evidence is valid and whether a data-backed DVC job is feasible before designing gate execution. |
 | **2 — Tier 3 gate contract** | **D5-04, D5-05 — ✅ Approved 2026-12-02** | Agree on the success bar, threshold policy, evaluation inputs, and the boundary CI actually blocks. |
-| 3 — optional quality scope | D5-06 | Add qualitative grounding only if a small qualification shows sufficient value for its cost and reliability. |
+| **3 — optional quality scope** | **D5-06 — ✅ Qualification approved 2026-12-02** | Add qualitative grounding only if a small qualification shows sufficient value for its cost and reliability. |
 
 ## 6. Decisions
 
@@ -256,9 +256,9 @@ Candidates are planning hypotheses, not approved commitments. Create SDD specs o
 
 **Recommendation.** **C.** Do not add an unqualified judge to CI. Approve the qualification only if its scope and provider-call budget are accepted; otherwise choose B and record the metric as deferred rather than imply it is covered.
 
-**Approval.** Yes to the qualification if it makes live LLM calls; yes to adding any resulting gate. No approval is needed to preserve current deterministic numeric checks and defer qualitative judging.
+**Approval.** Owner approved option C on 2026-12-02 (Batch 3): conduct the bounded qualification. This does not approve a mandatory grounding gate or authorize implementation/provider calls; specify the case count, provider-call limit, and cost cap in the approved feature/execution plan before running it. No approval is needed to preserve current deterministic numeric checks and defer qualitative judging if the qualification does not justify a gate.
 
-**Decision status.** Unresolved; qualification is recommended, not authorized.
+**Decision status.** ✅ **Qualification approved — 2026-12-02 (Batch 3).** Whether to adopt a qualitative grounding release gate remains unresolved pending results and a separate owner decision.
 
 **Consequences.** The qualification must use synthetic data, route any model call through the existing gateway, keep the judge isolated from divergence/escalation, and report limitations. A grounding pass rate is not a population guarantee.
 

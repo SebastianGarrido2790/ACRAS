@@ -1,7 +1,7 @@
 # ACRAS Phase 4 — Staged Execution Plan
 
 **Phase:** 4 — Tier 3 Multi-Agent Persona Layer
-**Status:** ✅ **Stage 4 complete 2026-12-01** — Gates 0–3 passed; Gate 4 conditions evidenced, sign-off requested. Stages 5–6 not started.
+**Status:** ✅ **Stage 4 complete 2026-12-01** — Gates 0–3 passed; Gate 4 conditions evidenced, sign-off requested. Stage 5 implementation and verification complete 2026-12-02; Stage 6 not started.
 **Planning baseline:** Phase 3 closed 2026-10-19; pre-Phase-4 remediation Gate R-A items 1–4 closed; Phase 4 decisions D4-01…D4-09 approved/acknowledged 2026-11-02; baseline suite `233 passed, 5 skipped` (2026-11-01).
 **Feature SDD:** `001_tier3_persona_layer/{spec,plan,tasks}.md` — one integrated SDD for P4-01…P4-04 (implementation plan §4).
 
@@ -191,6 +191,8 @@ All must hold before Stage 0 starts:
 
 **Gate 5 — Exit criteria evidenced.** Full suite, Ruff, and Pyright pass; all five exit criteria have evidence; the independent mutation was detected and reverted; the tree is clean; no live call is required for CI.
 
+**Stage 5 evidence** → [stage evidence](stages_evidence.md#stage-5--offline-acceptance--exit-criteria-verification) (2026-12-02; tests, lint, type-check, module-size, serving-image build, and independent falsification passed; no suite-induced mutations; final repository status is checked separately on delivery).
+
 ---
 
 ### Stage 6 — ADR Consolidation & Phase Sign-Off
@@ -262,7 +264,7 @@ All must hold before Stage 0 starts:
 | 2 | Deterministic Convergence Core | Divergence, both proxies, escalation | None new | Convergence provable | ✅ Passed 2026-11-03 |
 | 3 | Persona Workers & Context Isolation | Three isolated workers + prompts | None new | Isolation proven | ✅ Passed 2026-12-01 — Gate 3 conditions evidenced, sign-off requested |
 | 4 | Orchestration, Report & Trace | Graph, report template, in-memory trace | None new | Orchestration auditable | ✅ Passed 2026-12-01 |
-| 5 | Offline Acceptance & Exit-Criteria Verification | Exit-criteria evidence + independent falsification | None new | Exit criteria evidenced | ⬜ Not started |
+| 5 | Offline Acceptance & Exit-Criteria Verification | Exit-criteria evidence + independent falsification | None new | Exit criteria evidenced | ✅ Implementation and verification complete 2026-12-02 |
 | 6 | ADR Consolidation & Phase Sign-Off | PIR, consolidation, sign-off | None new | Phase closed | ⬜ Not started |
 
 | Artifact / control | Status |
@@ -271,9 +273,9 @@ All must hold before Stage 0 starts:
 | Integrated SDD (`001_tier3_persona_layer`) | ✅ Approved 2026-11-02 |
 | This Execution Plan | ✅ Approved 2026-11-02 |
 | Clarification gate (Q-1) | ✅ Closed 2026-11-03 — Q-1(`b`), Q-2, Q-3, Q-4 resolved |
-| Implementation authorization | 🟡 Stages 0–4 granted; Stages 5–6 not granted |
-| Stages 0–6 | 🟡 Stages 0–4 complete; 5–6 not started |
+| Implementation authorization | 🟡 Stages 0–5 granted; Stage 6 not granted |
+| Stages 0–6 | 🟡 Stages 0–5 implementation/verification complete; Stage 6 not started |
 
-**Next gate.** Stage 5 requires explicit implementation authorization. Stages 0–4 are complete; their gates passed under the frozen Q-1 criterion in `spec.md` §7.
+**Next gate.** Stage 5 implementation and verification are recorded. Stage 6 requires its own explicit implementation authorization; Git writes remain separately authorized.
 
-**Approval status.** Package approved 2026-11-02; clarification gate closed 2026-11-03; Stages 0 and 1 authorized and implemented. Approval of this plan does not authorize Stage 2 or later; each stage's work requires explicit, operation-scoped authorization, and Git writes remain separately authorized.
+**Approval status.** Package approved 2026-11-02; clarification gate closed 2026-11-03; Stage 5 implementation authorization granted by the owner on 2026-12-02. Each stage's work requires explicit, operation-scoped authorization, and Git writes remain separately authorized.

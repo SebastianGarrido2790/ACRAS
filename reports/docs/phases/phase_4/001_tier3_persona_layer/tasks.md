@@ -1,6 +1,6 @@
 # Tasks — 001 Tier 3 Persona Layer
 
-**Status:** ✅ **APPROVED — 2026-11-02**; Stage 0 complete 2026-11-03 (T3-T01); Stage 1 complete 2026-11-03 (T3-T02 … T3-T05), **Gate 1 passed**. Stages 2+ not authorized.
+**Status:** ✅ **APPROVED — 2026-11-02**; Stages 0–4 implementation complete; T3-T16 complete 2026-12-02. Stage 5 verification is evidenced. Stage 6 not authorized.
 
 Execution order and per-stage hard gates are controlled by `../execution_plan.md`. A task may span a stage boundary only where the execution plan says so; no task starts before its stage's predecessor gate passes.
 
@@ -19,7 +19,7 @@ Execution order and per-stage hard gates are controlled by `../execution_plan.md
 - [x] **T3-T13 — Implement the graph.** Static LangGraph fan-out → join → convergence → report with a typed state and the verified concurrency mechanism. *Stage 4. T3-FR-05/10/13.* → Done 2026-12-01 — `src/agents/orchestration/graph.py`; static `START → {cro, growth, capital} → converge → report`; exactly three LLM nodes, no agent-to-agent edges; `Tier3Outcome` rejects a report on `incomplete`.
 - [x] **T3-T14 — Implement the report template.** Deterministic Markdown + structured model; every number bound to a typed field; rationale verbatim and attributed; no LLM call. *Stage 4. T3-FR-15/16.* → Done 2026-12-01 — `src/agents/orchestration/report.py`; typed `Tier3Report`; fixed-order Markdown; all numbers from `EvidenceBundle`/convergence fields; persona rationale verbatim under attribution; no gateway import.
 - [x] **T3-T15 — Implement the trace and bounds.** In-memory `Tier3Trace`; enforce call/token/time/cost bounds; incomplete outcomes carry reasons and no report. *Stage 4. T3-FR-17/18.* → Done 2026-12-01 — `src/agents/orchestration/trace.py`; correlation id, per-persona attempts, provider events, divergence inputs/output, proxy/value, outcome/reasons; bound breach or unknown cost stops with `incomplete` (never a truncated report).
-- [ ] **T3-T16 — Extend the offline harness and prove exit criteria.** Drive the real convergence/report path from recorded fixtures; cover converge, diverge, and injected persona failure; run the full suite, Ruff, and Pyright; record evidence. *Stage 5. Exit criteria 1–7.*
+- [x] **T3-T16 — Extend the offline harness and prove exit criteria.** Drive the real convergence/report path from recorded fixtures; cover converge, diverge, and injected persona failure; run the full suite, Ruff, and Pyright; record evidence. *Stage 5. Exit criteria 1–7.* ✅ Done 2026-12-02 — `test_offline_harness.py` replays SC-01/SC-02 through production convergence/report functions and injects a typed gateway failure; 9 harness tests, 108 focused invariant tests, full suite 399 passed/5 skipped, Ruff/Pyright/module-size pass, independent incomplete-guard mutation detected. Evidence: `../stages_evidence.md` Stage 5.
 
 ## Evidence convention
 

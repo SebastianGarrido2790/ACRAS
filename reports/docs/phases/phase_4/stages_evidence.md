@@ -501,5 +501,60 @@ All tests use `PersonaGateway`, a per-persona fake gateway; no provider SDK, net
 - `build_tier3_graph` returns `Any` because the LangGraph nodes are registered through a local `_StateNode` protocol; the graph surface is otherwise typed.
 - No commit or push has been performed for Stage 4; authorization is requested per `.agents/workflows/git_ops.md`.
 
+---
 
+### Stage 5 — Offline Acceptance & Exit-Criteria Verification
 
+**Status:** Implementation and verification complete 2026-12-02. The Stage 5 acceptance criteria are evidenced. Final repository cleanliness is checked and reported separately from this implementation evidence.
+
+#### 1. Offline acceptance harness (`T3-T16` / T3-FR-10…16)
+
+`tests/unit/test_offline_harness.py` now replays fixture verdicts through `converge_results`, which invokes the production deterministic divergence, confidence, and escalation functions, and assembles reports with `build_report`. No gateway or live provider is used.
+
+| Case | Evidence |
+| --- | --- |
+| SC-01 converge | `success`; structured PD/rating/band fields match the fixture; attributed verdicts/rationales are preserved; report states human decision authority and no automatic approval. |
+| SC-02 engineered divergence | Distinct `reject` / `approve` / `conditional` verdicts; divergence reaches the configured provisional threshold; `escalate`, `divergence_threshold`, HITL flag, and flagged report. |
+| Injected persona failure | A typed `GATEWAY_FAILURE` replaces Capital's result; outcome is `incomplete`, divergence is absent, and report is `None`. Attempting report construction with two remaining verdicts raises; no partial/averaged report. |
+| SC-04 evidence gaps | All three recorded verdicts are present; missing evidence is not conflated with a worker failure. The harness no longer labels this fixture as the incomplete execution case. |
+| Outcome coverage | An explicit acceptance test asserts `success`, `escalate`, and `incomplete` are all exercised. |
+
+The harness increased from 6 to 9 tests. The first red run caught an incorrect exact-zero divergence expectation: the unanimous recommendations have different leans, so actual divergence is positive but below threshold. The assertion was corrected to reflect the approved formula, not to change production behavior.
+
+#### 2. Independent falsification
+
+A fresh reviewer pass used one scratch pytest plugin (outside the repository) to monkeypatch `graph.evaluate_escalation` to return a valid `success` outcome, simulating a disabled incomplete/failure guard. Command: `uv run pytest -q -p reviewer_mutation tests/unit/test_offline_harness.py::test_offline_harness_injected_persona_failure_has_no_partial_report` with `PYTHONPATH` including the temporary plugin directory. The test failed as expected (exit 1 at the report-path invariant, `divergence is not None`). The plugin and temporary directory were removed. No repository files were changed by the pass; status remained the expected single modified test file.
+
+#### 3. Invariant boundary evidence
+
+| Invariant | Evidence |
+| --- | --- |
+| INV-1 — LLM output cannot enter Tier 1/Tier 2 calculations | Source scan found no `src.agents`, `src.gateway`, or `PersonaVerdict` references in `src/tier1_ml/` or `src/tier2_simulation/`; Tier 1/Tier 2 regression tests passed in the full suite. |
+| INV-2 — one versioned evidence bundle | Persona digest and graph tests prove the shared bundle boundary and exclude peer verdicts/raw features from persona context; Stage 5 replay uses one validated fixture bundle. |
+| INV-5 — uniform persona temperature | `test_request_shape_is_uniform_across_personas` and `test_every_persona_uses_temperature_zero`; both in the focused run. |
+| INV-6 — provider calls stay behind the gateway | `test_agents_package_imports_no_provider_sdk`; all replay tests are offline and inject no gateway/provider. No gateway implementation changed. |
+| INV-9/10 — review and no auto-approval | Exhaustive escalation tests, graph incomplete/no-report tests, `test_no_outcome_implies_approval`, `test_two_persona_averaged_report_is_impossible`, and explicit Stage 5 report assertions. |
+
+#### 4. Verification
+
+| Check | Command | Result |
+| --- | --- | --- |
+| Offline harness | `uv run pytest tests/unit/test_offline_harness.py -q` | 9 passed |
+| Focused invariant/control tests | `uv run pytest tests/unit/test_offline_harness.py tests/unit/test_tier3_graph.py tests/unit/test_divergence.py tests/unit/test_escalation.py tests/unit/test_convergence_purity.py tests/unit/test_persona_worker.py tests/unit/test_persona_isolation.py -q` | 108 passed |
+| Full suite + coverage | `uv run pytest --ignore=tests/benchmarks -q --cov=src` | 399 passed, 5 skipped, 71 dependency deprecation warnings; 87.74% coverage; exit 0; 136.97 s |
+| Ruff | `uv run ruff check .` | All checks passed |
+| Pyright | `uv run pyright` | 0 errors, 0 warnings |
+| Module size | `uv run python scripts/check_module_size.py` | Pass; all files under 1,000 lines |
+| Diff whitespace | `git diff --check` | Pass |
+| Dependencies | Manifest/lock diff and text check | `pyproject.toml` and `uv.lock` unchanged; no `pydantic-ai` declaration or lock entry; serving dependency set unchanged |
+| Secret/log hygiene | Pattern scan of `src/`, `tests/`, `logs/` | No Google/Groq/OpenAI key or secret-assignment pattern matches; `logs/` is empty; fixtures are synthetic SC-01…SC-05 cases |
+| Docker image | `docker info --format '{{.ServerVersion}}'`; `docker build --tag acras:stage5-verification .`; `docker image inspect acras:stage5-verification --format '{{.Id}} {{.Config.User}}'` | Docker Desktop Linux Engine 29.1.3; build passed; image ID `sha256:0a66b2bbf438d617e388bd0e82fb461cd15b0a07fcfa6081730364256461a4c7`; configured runtime user `acras` |
+| Live provider smoke | Not run | Optional, not a Stage 5 gate; no credentials or live calls used |
+
+The full suite reported five skips and 71 NumPy/joblib deprecation warnings; no test failures. No GX fixture or other suite-induced working-tree mutation occurred. At evidence-capture time, only the intended Stage 5 test and evidence/status files were modified.
+
+#### 5. Scope and limitations
+
+- Only the offline harness and Stage 5 evidence/status records changed; no production code, thresholds, dependencies, provider configuration, or Tier 1/Tier 2 behavior changed.
+- Seed-case outcomes prove contract behavior only. They do not establish threshold calibration, grounding quality, or population performance; those remain Phase 5 work.
+- Final clean-tree state is reported from the delivery check; Stage 6 remains unauthorized.

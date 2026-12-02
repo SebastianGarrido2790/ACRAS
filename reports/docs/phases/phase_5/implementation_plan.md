@@ -1,6 +1,6 @@
 # Phase 5 — Evaluation Harness & Governance Gates
 
-**Status:** All decision batches approved; qualification results and implementation authorization remain pending.
+**Status:** All decision batches approved; all candidate features accepted. SDD drafting, qualification results, and implementation authorization remain pending.
 **Planning baseline:** 2026-12-02
 **Phase status:** Planning; no Phase 5 implementation authorized by this document.
 
@@ -22,7 +22,7 @@ It is intentionally not a feature specification, execution plan, or claim that a
 | Upstream dependencies | Phase 1 promotion function and pinned model/data; Phase 4 divergence, confidence, escalation, configuration, and SC-01…SC-05 fixtures. |
 | Downstream dependencies | Phase 6 consumes the Phase 4 trace contract and depends on the governance gates being available; Phase 7 validates the integrated system. |
 | Constraints | No real customer data; synthetic/public data only. Avoid routine provider calls, retraining, network dependence, new evaluation infrastructure, and unsupported population-performance claims. Preserve the approved deterministic/probabilistic boundary. |
-| Entry conditions | Reconcile the current DVC/CI and readiness records in §2; identify the approved evaluation data sources; obtain owner decisions in §5 before drafting executable feature specs. |
+| Entry conditions | Use the approved decisions in §5; reconcile current DVC/CI and readiness records in §2; resolve evidence-dependent thresholds and qualification budgets in the relevant SDD before implementation. |
 | Exit evidence | Both roadmap negative controls fail closed through the approved CI boundary; accepted quality bars and thresholds are recorded; tests and CI behavior are reproducible; material limitations and the post-implementation review are complete. A red/green test alone does not establish population calibration or persona quality. |
 
 **Scope interpretation:** Phase 5 evaluates and enforces gates; it does not inherently authorize Tier 1 retraining, model replacement, new serving behavior, Tier 2 changes, or promotion of a new artifact. Those remain separate decisions.
@@ -57,7 +57,7 @@ Read-only repository inspection for this draft. No tests, training, DVC reproduc
 
 ## 3. Phase Scope and Requirement Assessment
 
-### In scope, subject to approval
+### Accepted Phase 5 scope
 
 - Versioned, labeled evaluation evidence sufficient to exercise the Tier 1 and Tier 3 gates.
 - A hermetic CI path that proves a Tier 1 candidate failing either required metric is not exported/promoted.
@@ -77,21 +77,21 @@ Read-only repository inspection for this draft. No tests, training, DVC reproduc
 ### Requirement qualifications
 
 1. PRD FR12 is already implemented at the function and export layers. The Phase 5 gap is reliable CI evidence at the actual promotion boundary and a declared evaluation-data policy.
-2. PRD FR13 and the roadmap require a Tier 3 divergence gate, but recorded verdict replay does not prove that changed prompts/model settings will generate divergent verdicts. The gate's inputs and promotion boundary need explicit approval.
+2. PRD FR13 and the roadmap require a Tier 3 divergence gate, but recorded verdict replay does not prove that changed prompts/model settings will generate divergent verdicts. The hybrid evaluation boundary is approved; the SDD must specify its inputs and enforcement details.
 3. A hand-authored 20–40-case persona set can test engineered converge/diverge behavior. It cannot estimate a Tier 1 Brier score: that requires labeled outcomes and candidate PDs. These are distinct evaluation assets and must not be conflated.
-4. Scoping proposes at least 90% detection on engineered-divergence cases but marks this as requiring owner sign-off. A recall-only target is unsafe as a sole gate because “always escalate” could pass; report false escalation on expected-converge cases as well.
+4. Scoping proposes at least 90% detection on engineered-divergence cases. The owner approved it as a candidate bar for evaluation, not as a final pass threshold. A recall-only target is unsafe as a sole gate because “always escalate” could pass; report false escalation on expected-converge cases as well.
 5. Phase 4 evidence explicitly says five synthetic fixtures prove mechanism behavior only, not calibration, grounding, or population performance. Phase 5 must preserve that distinction.
 
 ## 4. Candidate Feature Register
 
-Candidates are planning hypotheses, not approved commitments. Create SDD specs only for accepted candidates; combine closely related tasks rather than creating one spec per check.
+**Owner decision, 2026-12-02:** All four candidate features are accepted into Phase 5 scope. Acceptance authorizes progressing to concise SDD specifications; it does not authorize implementation, provider calls, training, or artifact promotion. Keep closely related work together rather than creating one spec per check.
 
 | Candidate ID / proposed SDD folder | Candidate feature | Requirement / need | Current-state gap | Dependencies | Acceptance evidence | Disposition / SDD depth |
 | --- | --- | --- | --- | --- | --- | --- |
-| `P5-01` / `001-evaluation-evidence` | Separate, versioned evaluation assets and a small shared harness contract | PRD FR12/13; roadmap golden dataset; INV-3/4 | Tier 1 uses labeled arrays; Tier 3 has five synthetic bundles with recorded verdicts; no Phase 5 corpus or common evaluation record exists. | D5-01; D5-03; D5-04 | Data provenance, labels, expected outcome, model/config version, and evaluator result are recoverable; Tier 1 labels are not replaced by persona labels. | Candidate. One concise integrated spec section; no separate asset feature per tier unless an interface requires it. |
-| `P5-02` / `002-tier1-promotion-ci-gate` | Prove the dual gate blocks the actual artifact-export path in CI | PRD FR12; INV-3; ADR-003/027 | Pure gate negative tests run in pytest; the export-path test may skip without local processed data; no dedicated evaluation job. | D5-02; D5-03; approved CI/DVC boundary | Deliberately miscalibrated high-AUC candidate cannot write/export an artifact; valid control passes; checks run in clean CI without silently skipping. | Candidate. SDD only after D5-02 resolves training/data execution. |
-| `P5-03` / `003-tier3-divergence-gate` | Evaluate calibrated divergence/escalation behavior and enforce the approved promotion check | PRD FR8/13; roadmap exit; INV-4/5/9/10; ADR-004/005 | Production convergence exists, but thresholds remain provisional; current replay does not regenerate persona outputs; no Tier 3 promotion mechanism or golden-set gate exists. | D5-01; D5-04; D5-05 | Expected-diverge controls meet the approved detection bar; expected-converge cases report false escalation; a deliberately non-divergent control is blocked; HITL/no-auto-approval behavior remains intact. | Candidate. One cohesive spec may cover dataset, evaluator, and gate if the approved boundary is a single workflow. |
-| `P5-04` / `004-grounding-qualification` | Qualify whether qualitative grounding warrants a release gate | PRD/scoping success metric; blueprint validator sandwich; runbook §6 | Current reports structurally ground numeric fields; no accepted qualitative grounding method or baseline exists. | D5-06; gateway and cost boundary if an LLM judge is evaluated | Small annotated adversarial set compares candidate checks for missed/false claims, repeatability, and cost; result and recommendation recorded before any gate is added. | Conditional candidate, not yet a feature commitment. Keep it out of the divergence evaluator. |
+| `P5-01` / `001-evaluation-evidence` | Separate, versioned evaluation assets and a small shared harness contract | PRD FR12/13; roadmap golden dataset; INV-3/4 | Tier 1 uses labeled arrays; Tier 3 has five synthetic bundles with recorded verdicts; no Phase 5 corpus or common evaluation record exists. | D5-01; D5-03; D5-04 | Data provenance, labels, expected outcome, model/config version, and evaluator result are recoverable; Tier 1 labels are not replaced by persona labels. | **Accepted for Phase 5 SDD.** One concise integrated spec section; no separate asset feature per tier unless an interface requires it. |
+| `P5-02` / `002-tier1-promotion-ci-gate` | Prove the dual gate blocks the actual artifact-export path in CI | PRD FR12; INV-3; ADR-003/027 | Pure gate negative tests run in pytest; the export-path test may skip without local processed data; no dedicated evaluation job. | D5-02; D5-03; approved CI/DVC boundary | Deliberately miscalibrated high-AUC candidate cannot write/export an artifact; valid control passes; checks run in clean CI without silently skipping. | **Accepted for Phase 5 SDD.** Respect the approved no-retrain posture and DVC/CI boundary. |
+| `P5-03` / `003-tier3-divergence-gate` | Evaluate calibrated divergence/escalation behavior and enforce the approved promotion check | PRD FR8/13; roadmap exit; INV-4/5/9/10; ADR-004/005 | Production convergence exists, but thresholds remain provisional; current replay does not regenerate persona outputs; no Tier 3 promotion mechanism or golden-set gate exists. | D5-01; D5-04; D5-05 | Expected-diverge controls meet the approved detection bar; expected-converge cases report false escalation; a deliberately non-divergent control is blocked; HITL/no-auto-approval behavior remains intact. | **Accepted for Phase 5 SDD.** One cohesive spec may cover dataset, evaluator, and gate if the approved boundary is a single workflow. |
+| `P5-04` / `004-grounding-qualification` | Qualify whether qualitative grounding warrants a release gate | PRD/scoping success metric; blueprint validator sandwich; runbook §6 | Current reports structurally ground numeric fields; no accepted qualitative grounding method or baseline exists. | D5-06; gateway and cost boundary if an LLM judge is evaluated | Small annotated adversarial set compares candidate checks for missed/false claims, repeatability, and cost; result and recommendation recorded before any gate is added. | **Accepted as qualification only.** No qualitative grounding release gate is approved; keep qualification out of the divergence evaluator. |
 
 ## 5. Decision Log Summary
 
@@ -267,7 +267,7 @@ Candidates are planning hypotheses, not approved commitments. Create SDD specs o
 1. Record the owner's choices and date in the relevant decision sections. Keep rejected options and the evidence that ruled them out.
 2. Reconcile the DVC, R-15, A-04, and calibration-bound records identified in §2. If their authoritative status remains disputed, stop the affected implementation scope.
 3. Decide whether any approved choice meets the project's ADR threshold; create no speculative ADR and assign no ADR number before approval.
-4. Create concise `spec.md` files only for accepted candidates in §4. Each spec must define data/label provenance, the CI failure contract, accepted thresholds, and observable evidence; no spec is authorized by this draft.
+4. Draft concise `spec.md` files for the accepted candidates in §4. Each spec must define data/label provenance, the CI failure contract, approved thresholds or unresolved evidence gates, and observable evidence. SDD approval is still required before implementation.
 5. Create the phase execution plan and task breakdown from the approved specs and decisions. Include stage gates, validation, the DVC/CI boundary, and recovery for generated artifacts.
 6. Obtain separate implementation authorization. Approval of this plan or a decision does not authorize training, artifact promotion, provider calls, or unrelated code changes.
 7. Validate the approved exit criteria in CI, inspect the resulting diff and working-tree effects, and complete §8 before phase sign-off. Any material change to scope, data, thresholds, provider use, or promotion semantics returns for approval.

@@ -79,7 +79,7 @@ FR12 and FR13 exist specifically to prevent the two failure modes flagged during
 
 ## System Architecture
 
-Frozen Tier 1 (FastAPI-served PD model) → Tier 2 (vectorized Monte Carlo over Tier 1's scalar PD output plus deterministic financial ratios, no retraining dependency) → Tier 3 (LangGraph fan-out to CRO / Growth / Capital persona nodes reading one Pydantic evidence bundle, fan-in to a convergence node) → Orchestrator (aggregates into the executive report) → Dashboard (Risk Manager–facing input/output). An LLM gateway with a circuit breaker sits in front of all LLM calls; a Great Expectations gate sits in front of the DVC training pipeline. Full component detail lives in `reports/docs/architecture/system_design.md`, the actual-state record.
+Frozen Tier 1 (FastAPI-served PD model) → Tier 2 (vectorized Monte Carlo over Tier 1's scalar PD output plus deterministic financial ratios, no retraining dependency) → Tier 3 (LangGraph fan-out to CRO / Growth / Capital persona nodes reading one Pydantic evidence bundle, fan-in to a convergence node) → Orchestrator (aggregates into the executive report) → Dashboard (Risk Manager–facing input/output). An LLM gateway with a circuit breaker sits in front of all LLM calls; a Great Expectations gate sits in front of the DVC training pipeline. Target architecture and standards live in `reports/docs/architecture/blueprint.md`; the actual implemented state and ADR history live in `reports/docs/architecture/system_design.md`.
 
 ## Data Sources
 

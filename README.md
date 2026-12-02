@@ -198,7 +198,7 @@ ACRAS/
 ├── reports/
 │   ├── docs/
 │   │   ├── implementation_roadmap.md  # Non-authoritative phase sequencing & exit criteria
-│   │   ├── architecture/      # system_design.md (Living ADR ledger: ADR-001 through ADR-033)
+│   │   ├── architecture/      # blueprint.md (target architecture) + system_design.md (actual state + ADR ledger)
 │   │   ├── grounding/      # scoping_doc.md, prd.md, user_story.md
 │   │   ├── evaluations/       # model_leaderboard.md, capability_profile_gates.md
 │   │   ├── phases/            # Per-phase implementation plans, execution plans & PIRs
@@ -231,7 +231,8 @@ The complete architectural, product, and governance documentation set is organiz
 | **[User Stories & Problem Framing](reports/docs/grounding/user_story.md)** | Stakeholder personas, 5 Whys root cause analysis, Jobs-to-be-Done, and user journeys. |
 | **[Product Requirements Document (PRD)](reports/docs/grounding/prd.md)** | Functional requirements (FR1–FR13), non-functional requirements, release gates, and governance rules. |
 | **[Implementation Roadmap](reports/docs/implementation_roadmap.md)** | Non-authoritative phase sequencing (Phase 0 through Phase 7): capabilities, dependency order, and evidence-based exit criteria. |
-| **[System Design & ADRs](reports/docs/architecture/system_design.md)** | Living system architecture specification and formal decision ledger (**ADR-001 through ADR-033**). |
+| **[Architecture & Engineering Blueprint](reports/docs/architecture/blueprint.md)** | Target architecture, contracts, deployment shape, security and quality standards, and blueprint acceptance criteria. |
+| **[System Design & ADRs](reports/docs/architecture/system_design.md)** | Implemented-state record and formal decision ledger (**ADR-001 through ADR-034**). |
 | **[Model Evaluation Leaderboard](reports/docs/evaluations/model_leaderboard.md)** | Auditable benchmark report of all 12 trained/calibrated model configurations with sample density caveats. |
 | **[Challenges & Solutions Guide](reports/docs/runbooks/challenges_and_solutions_guide.md)** | Operational runbook mapping anticipated/encountered failure modes to validated solutions. |
 

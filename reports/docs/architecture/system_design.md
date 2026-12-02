@@ -1,29 +1,39 @@
-# System Design — Architectural Decision Record
+# System Design & Architectural Decision Record
 
 **Project:** ACRAS (Agentic Credit Risk & Analysis System)
-**Author:** Sebastián Garrido Arévalo · **Date:** 2026-08-28 (Phase 0 closed: 2026-09-21, Phase 1 closed: 2026-10-02, Phase 2 closed: 2026-10-08, Phase 3 closed: 2026-10-19) · **Status:** Phase 0, Phase 1, Phase 2 & Phase 3 complete
+**Author:** Sebastián Garrido Arévalo · **Date:** 2026-08-28 (Phase 0 closed: 2026-09-21, Phase 1 closed: 2026-10-02, Phase 2 closed: 2026-10-08, Phase 3 closed: 2026-10-19) · **Status:** Phases 0–3 complete; Phase 4 in progress
 
-> This document reflects the **actual implemented state** of the system. At Phase 0, that state is "not yet built" — every component and diagram below is a planning-stage placeholder, explicitly marked as such, not a description of working code. It is updated at the close of each roadmap phase per the Update Protocol in §8; nothing here should be read as "done" until a phase's exit criteria have actually been demonstrated.
+> This document reflects the **actual implemented state** of the system and the immutable history of architectural decisions. It is not a plan: target architecture, component intent, and pre-implementation standards live in [`blueprint.md`](blueprint.md). Where this document and the blueprint disagree, this document and the code are the evidence of what exists.
+>
+> Accepted ADRs are **never edited or deleted**. A changed decision is recorded as a new, dated ADR that explicitly supersedes the old one, so the decision history stays visible.
 
 ---
 
 ## Document Overview
 
-- **What it is:** The primary System Design specification and Architectural Decision Record (ADR) detailing system topology, data flow, component interfaces, evidence-bundle contracts, and formal architectural decisions (ADR-001 through ADR-034, all accepted).
-- **Why it exists:** Codifies the immutable architectural boundaries (deterministic ML/simulation core vs. non-deterministic LLM reasoning layer), maintains a living record of implementation progress, and preserves technical decision rationale.
-- **How to use it:** Refer to this document during component design and integration to adhere to architectural boundaries and interface schemas; update the status table and architecture specifications at the close of each development phase per the Update Protocol (§8).
+- **What it is:** The implemented-state record — what actually exists, how it is wired, and the full Accepted ADR history (ADR-001 through ADR-034).
+- **Why it exists:** To keep an honest record of build progress separate from design intent, and to preserve the rationale behind every architectural decision.
+- **How to use it:** Read §2 before trusting any claim about the system; read §6 before changing behavior in a governed area; follow §8 when the system changes.
+- **Relationship to other artifacts:** `spec.md` = WHAT a feature must do · `plan.md` = HOW · `tasks.md` = EXECUTION · `blueprint.md` = target architecture and standards · this document = ACTUAL SYSTEM + ADR history.
 
 ---
 
-## 1. Architecture Overview
+## 1. System Scope and Sources of Truth
 
-ACRAS is a three-tier decision-support system built on one non-negotiable boundary: **Tiers 1 and 2 are deterministic and versioned; Tier 3 is the only layer where non-deterministic (LLM) reasoning is permitted.** A single typed evidence-bundle contract is the sole channel through which information crosses tier boundaries — no tier reads another tier's internal state directly, and no LLM output is allowed to become an input to a deterministic calculation. Tier 1 produces a calibrated probability of default; Tier 2 expands that into a risk distribution; Tier 3 fans out to three independently-mandated persona agents that interpret the same evidence in parallel and converge (or explicitly diverge) into one executive report.
+ACRAS is a three-tier, human-in-the-loop credit-risk decision-support system. Tiers 1 and 2 are deterministic and version-pinned; Tier 3 is the only layer permitted non-deterministic LLM reasoning, and its output is confined to interpretation. One typed evidence bundle is the sole inter-tier channel, and no LLM output may become an input to a deterministic calculation.
+
+- **Target architecture and pre-implementation standards:** [`blueprint.md`](blueprint.md).
+- **Mandatory constraints:** `invariants.md`.
+- **Requirements:** approved PRD and per-feature `spec.md` files under `reports/docs/phases/`.
+- **What exists:** §2 below, then §§3–5; **why it exists:** §6 ADRs.
+
+---
 
 ## 2. Current Implementation Status
 
 | Component                                                 | Status       | Notes                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
 | --------------------------------------------------------- | ------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Planning docs (Scoping, PRD, User Story, Roadmap) | **Complete** | This ADR is the next artifact in that sequence.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| Planning docs (Scoping, PRD, User Story, Roadmap) | **Complete** | This document is the next artifact in that sequence.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
 | Phase 0 — Scaffolding & data contracts                    | **Complete** | Closed 2026-09-21. Deliverables: uv-managed env (Python 3.12), Docker base image (`python:3.12-slim`), DVC-tracked dataset (6,819 × 96, SHA-256 pinned, local filesystem remote, ADR-012), GX 1.21 data contract (ADR-013), pre-v0 evidence-bundle schema (ADR-014), MLflow tracking wired, CI (Ruff + Pyright + module-size + 15-test suite, ADR-015). Docker CI verified green on Actions run #5 (a47709a), 2026-09-24. Exit criterion demonstrated: corrupted fixture halts pipeline; falsification confirms test sensitivity. ADR-010 through ADR-015 all filed. |
 | Phase 1 — Tier 1 ML core                                  | **Complete** | Closed 2026-10-02. Deliverables: deterministic feature pipeline (Yeo-Johnson transform fit strictly on train split, exact duplicate dropped per ADR-024, zero outlier removal per ADR-026); 12 candidate configurations trained, calibrated (5-fold CV Platt & Isotonic), and logged to MLflow; winning XGBoost unweighted isotonic model promoted (Brier=0.020766, AUC=0.959496, KS=0.793182, ADR-027); standalone promotion gate function (INV-3 / FR12); PD-to-rating mapping module (ADR-021); FastAPI serving layer (ADR-023) with zero MLflow dependency (ADR-022); hardened multi-stage Docker serving image; 53 automated unit/integration tests green. Exit criterion demonstrated in both directions. |
 | Phase 2 — Tier 2 Monte Carlo                              | **Complete** | Closed 2026-10-08. Deliverables: typed simulation config and benchmark gate (ADR-028, ADR-030); vectorized Monte Carlo engine with deterministic seeded output, Cholesky correlated macro shocks, and strict percentile monotonicity (ADR-029); deterministic financial ratio extractor with zero-division safety clamps (ADR-033); decoupled in-memory orchestration service (ADR-031); EvidenceBundle schema v1 migration enforcing non-null Tier 1 and Tier 2 outputs (ADR-032); sub-5ms latency regression benchmark ($P_{95}=1.20\text{ ms}$ core engine, $P_{95}=2.88\text{ ms}$ full in-memory pipeline); and comprehensive 81-test automated suite green. Phase 2 exit criteria demonstrated in both directions. ADR-028 through ADR-033 all filed. |
@@ -35,89 +45,9 @@ ACRAS is a three-tier decision-support system built on one non-negotiable bounda
 
 This table is the authoritative "what actually exists" record. It is the first thing updated at the close of each phase — see §8.
 
-## 3. High-Level Architecture Diagram
+---
 
-_(Planned — Tier 1 and Tier 2 are implemented; the LLM gateway is implemented as of Phase 3; Tier 3–7 remain planned)_
-
-```
-                         ┌─────────────────────────┐
-                         │     Company Profile      │
-                         │   (dashboard / API in)   │
-                         └────────────┬─────────────┘
-                                      ▼
-                    ┌──────────────────────────────────┐
-                    │  TIER 1 — Frozen ML Core (det.)   │
-                    │  FastAPI-served PD model          │
-                    └────────────────┬───────────────────┘
-                                     ▼
-                    ┌──────────────────────────────────┐
-                    │  TIER 2 — Monte Carlo Engine (det.)│
-                    │  P10 / P50 / P90 risk distribution │
-                    └────────────────┬───────────────────┘
-                                     ▼
-                    ┌──────────────────────────────────┐
-                    │      Evidence Bundle (typed)      │
-                    │  PD + MC bands + financial ratios │
-                    └───────────────┬────────────────────┘
-                                    ▼
-        ┌───────────────────────────────────────────────────────┐
-        │        LLM GATEWAY (circuit breaker + fallback)        │
-        └───────────────┬───────────────┬───────────────┬────────┘
-                         ▼               ▼               ▼
-                 ┌──────────┐    ┌──────────────┐  ┌───────────┐
-                 │   CRO    │    │    Growth     │  │  Capital  │
-                 │  Persona │    │    Persona    │  │  Persona  │
-                 └────┬─────┘    └───────┬───────┘  └─────┬─────┘
-                      └──────────────┬───┴────────────────┘
-                                     ▼
-                    ┌──────────────────────────────────┐
-                    │   Convergence Node (deterministic  │
-                    │   divergence score, HITL branch)   │
-                    └────────────────┬───────────────────┘
-                                     ▼
-                    ┌──────────────────────────────────┐
-                    │           Orchestrator            │
-                    │      (final executive report)     │
-                    └────────────────┬───────────────────┘
-                                     ▼
-                    ┌──────────────────────────────────┐
-                    │   Dashboard (Risk Manager view)   │
-                    └──────────────────────────────────┘
-
-     Side systems: GX data-contract gate → DVC pipeline (feeds Tier 1 training)
-                   Golden dataset + calibration/divergence gates (feed CI, block promotion)
-```
-
-## 4. Component Descriptions
-
-| Component                            | Planned Responsibility                                                                               | Status   |
-| ------------------------------------ | ---------------------------------------------------------------------------------------------------- | -------- |
-| Tier 1 FastAPI service               | Serve the frozen, calibrated PD model                                                                | Complete |
-| Tier 2 Monte Carlo module            | Convert Tier 1 output into P10/P50/P90 bands                                                         | Complete |
-| Evidence-bundle schema               | Single typed contract shared by all tiers (v1 contract active)                                       | Complete |
-| LLM Gateway                          | Custom, `pybreaker`-backed interface over Gemini (primary) and Groq-direct `openai/gpt-oss-20b` (fallback) — ADR-009 (gateway) / ADR-034 (fallback) | Complete |
-| Circuit breaker                      | Halts calls to a failing provider, triggers fallback                                                 | Complete |
-| Tier 3 persona nodes (LLM)           | Exactly three independently-mandated nodes — CRO, Growth, Capital — each emits a `PersonaVerdict`; these are the only LLM nodes in the graph | Planned  |
-| Convergence node                     | Deterministic divergence scoring + HITL escalation branch                                            | Planned  |
-| Orchestrator                         | Aggregates all agent output into the executive report                                                | Planned  |
-| Dashboard                            | Risk Manager–facing input/output interface                                                           | Planned  |
-| GX/DVC pipeline                      | Data-contract gate in front of model training                                                        | Complete |
-| Evaluation harness                   | Golden dataset, calibration gate, divergence gate, regression tests                                  | Planned  |
-
-## 5. Data Flow
-
-_(Planned sequence, referencing the evidence-bundle schema versions defined in the roadmap; steps 1–3 are implemented by Phases 1–2, the gateway of step 5 by Phase 3, and steps 5–7 remain Phase 4 work)_
-
-1. A company profile (structured financials, requested loan terms, qualitative fields) enters via the dashboard or API.
-2. Tier 1 returns a PD — evidence bundle reaches **schema v0**.
-3. Tier 2 expands the PD into P10/P50/P90 bands — evidence bundle reaches **schema v1**.
-4. Tier 1 attaches the PD → credit-rating mapping and Tier 2 attaches the computed ratios; neither is an agent or an LLM node.
-5. The completed evidence bundle is broadcast to the three persona nodes in parallel (fan-out) through the LLM Gateway; each returns a structured `PersonaVerdict` — evidence bundle reaches **schema v2**.
-6. The convergence node computes a deterministic divergence score over the three verdicts and either finalizes or routes to HITL.
-7. The Orchestrator assembles the final report; a full machine-readable trace (tool calls, fallback events, bands, verdicts, divergence score) is persisted alongside it.
-8. The dashboard displays the report and, where applicable, the escalation state.
-
-## 6. Architectural Decision Records
+## 3. Architectural Decision Records
 
 Each entry below is a decision already made during planning — accepted, not placeholder — even though the code that implements it doesn't exist yet.
 
@@ -245,7 +175,7 @@ _Status:_ Accepted. _Context:_ the Tier 2 module needs a deterministic, audit-fr
 **ADR-034 — Groq Cloud Direct as Secondary/Fallback Provider (D3-02 Groq pivot; supersedes ADR-009's fallback designation)**
 _Status:_ Accepted 2026-10-12 (D3-02 pin approval; Groq-leg qualification evidence complete — see acceptance record below). _Context:_ ADR-009 designated Hugging Face Inference API as the fallback. D3-02 qualification exhausted the $0 HF paths with evidence: `hf-inference` serves neither candidate (HTTP 400 both, plus zero `hf-inference` entries in the 127-model live router listing); HF-routed billing requires purchased credits (HTTP 402, free accounts get none); the Novita custom key carries no balance (HTTP 403 `NOT_ENOUGH_BALANCE`) and its funding requires a credit card the operator does not hold; Cerebras and DeepInfra cardless leads both failed at signup (payment-gated). ADR-009's custom-gateway, `pybreaker`, and Gemini-primary decisions are unaffected — only the fallback-provider designation changes. _Decision:_ designate **Groq Cloud direct** (`https://api.groq.com/openai/v1`, OpenAI-compatible) as the fallback, authenticated by a free-tier `GROQ_API_KEY`, targeting the Llama 3.1 8B family with the exact Groq model ID confirmed via authenticated `GET /v1/models` before any completion legs. The approved D3-01 Option B transport (`httpx`, provider-neutral contract, no inference SDK) is unchanged — Groq's OpenAI compatibility preserves the adapter shape, error taxonomy, and test matrix. _Consequences:_ the fallback leaves the HF billing/routing regime entirely (free-tier rate limits apply; usage/cost evidence comes from Groq response metadata, unknown stays unknown per D3-04); the exact model pin still requires its own qualification record; Mistral-v0.3's fate remains separately open. **Acceptance record (2026-10-12):** authenticated `GET /v1/models` confirmed no Llama chat/instruct ID servable on the free key (Enterprise tag confirmed as excluding); `openai/gpt-oss-20b` completion legs returned HTTP 200 at ~410ms with rich usage metadata and a clean 400 on malformed input — **pinned as the fallback model** (D3-02). The Llama/Mistral shortlist is closed with documented causes; Mistral-v0.3 dropped as unservable on every verified $0 route.
 
-## 7. Open Implementation Notes
+## 4. Open Implementation Notes
 
 Decisions deliberately deferred to implementation time, not yet resolved:
 
@@ -256,22 +186,13 @@ Decisions deliberately deferred to implementation time, not yet resolved:
 - **Tier 3 schema fields — closed by ADR-016 (Phase 4, P4-01):** `covenant_flags`, `revenue_growth_rate`, `pipeline_value_estimate`, `concentration_flag`, and `PersonaVerdict.limitations` are now typed fields on `v2` (ADR-016). The additions are optional and additive, so no version bump was required; `p90_pd` remains computed by reference to `pd_band.p90`. `tail_loss_estimate` and `capital_consumption_estimate` remain excluded (FR3/W-A2).
 - **Recommendation enum canonical spelling:** `"reject"` is the locked value (not `"decline"`). This is enforced by the `Literal` type in `src/schemas/evidence_bundle.py` `PersonaVerdict.recommendation`. Phase 4 system prompts and rubrics must use `"reject"` exactly.
 
-## 8. Update Protocol
+## 5. Update Protocol
 
 This document is updated **at the close of each roadmap phase**, not continuously during one. At each phase close:
 
-1. Update the §2 status table row for that phase from "Not started" to its actual outcome (including partial/blocked, if honest reporting requires it — this table does not get rounded up).
-2. Any decision made during that phase that confirms, refines, or reverses an existing ADR gets a **new** ADR entry that explicitly supersedes the old one; existing ADR entries are never silently edited or deleted, so the decision history stays intact.
-3. Any item resolved from §7 Open Implementation Notes is removed from that list and recorded as a new ADR entry.
-4. §3 (diagram) and §5 (data flow) are updated to describe the actual code structure once it exists, replacing the planning-stage version rather than annotating it.
-5. §9 (below) is reviewed and pruned of anything that shipped during the phase.
-
-## 9. Future Enhancements
-
-Explicitly out of current scope, held here rather than in the PRD's non-goals so they aren't lost:
-
-- Loan-size-scaled divergence thresholds (deferred from MVP per the PRD's resolved decisions).
-- Self-consistency majority voting across repeated persona calls (deferred from MVP per the PRD's resolved decisions).
-- Long-term drift monitoring on persona "voice" (e.g., detecting a persona growing systematically more conservative across model/prompt updates).
-- RAG-based ingestion of unstructured qualitative sources, if a future iteration moves beyond structured input fields.
-- Portfolio-level aggregation across multiple reports, as opposed to the current single-file scope.
+1. Update the §2 status table row for that phase from "Not started" to its actual outcome, including partial or blocked outcomes. This table is not rounded up.
+2. Record any decision that confirms, refines, or reverses an existing ADR as a **new, dated** ADR entry that explicitly supersedes the old one. Existing entries are never silently edited or deleted.
+3. Remove any item resolved from §7 Open Implementation Notes and record it as a new ADR entry.
+4. Replace §3 (diagram) and §5 (data flow) with the actual code structure instead of annotating the planning-stage version.
+5. Update [`blueprint.md`](blueprint.md) only if the target architecture or a standing standard changed; it is not a progress log.
+6. Keep every ADR identifier stable. Never renumber or reuse an ADR ID.

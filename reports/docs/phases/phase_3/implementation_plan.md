@@ -3,7 +3,7 @@
 **Phase:** 3 — LLM Gateway & Provider Resilience  
 **Document status:** ✅ Approved 2026-10-12 (all material decisions, both SDDs, and the execution plan). Implemented 2026-10-12 through execution-plan Stages 0–8; Post-Implementation Review completed and exit criteria audited 2026-10-19 (Stage 9) — see §8, §9 and §11.  
 **Intended repository location:** `reports/docs/phases/phase_3/implementation_plan.md`  
-**Authority:** Phase-specific actionable design under the PRD, accepted ADRs in `reports/docs/architecture/system_design.md` §6, standing invariants in `README.md`  
+**Authority:** Phase-specific actionable design under the PRD, accepted ADRs in `reports/docs/architecture/system_design.md` §3, standing invariants in `README.md`
 **Baseline verification:** Reported live by the project operator immediately before this draft; this document does not independently re-run the repository checks
 
 > **Approval rule:** Recommendations below are proposals. Decisions marked **Human approval required** remain open until explicitly accepted. Implementation must not begin for a decision-dependent feature until its material decisions and the relevant execution stage are approved. If repository evidence contradicts this document, stop and reconcile it rather than silently overriding the repository or an accepted ADR.
@@ -37,7 +37,7 @@ The following baseline was reported as freshly verified against the repository:
 **In scope**
 
 1. Provider-neutral gateway request/response and error contracts.
-2. Gemini primary and Groq-direct fallback, with the fallback model pinned as `openai/gpt-oss-20b` (approved 2026-10-12; the superseding ADR was filed and consolidated as ADR-034 in `reports/docs/architecture/system_design.md` §6 on 2026-10-12).
+2. Gemini primary and Groq-direct fallback, with the fallback model pinned as `openai/gpt-oss-20b` (approved 2026-10-12; the superseding ADR was filed and consolidated as ADR-034 in `reports/docs/architecture/system_design.md` §3 on 2026-10-12).
 3. Timeouts, bounded retry policy (if any), per-provider circuit-breaker behavior, fallback routing, and controlled dual-provider failure.
 4. Configuration for provider/model identifiers and resilience limits; secrets supplied outside version-controlled configuration.
 5. Minimal provider event/cost/latency logging sufficient for Phase 3 acceptance and troubleshooting.
@@ -64,7 +64,7 @@ Phase 3 is complete only when evidence demonstrates all of the following:
 5. Events record provider/model selection, outcome, latency, fallback/breaker transitions, and usage/cost when trustworthy provider usage data is available; sensitive content and credentials are excluded.
 6. The configured fallback model is pinned and its endpoint, access, response shape, and operational availability are verified at implementation time.
 7. Existing deterministic Tier 1–2 behavior and the current EvidenceBundle v1 contract remain unchanged; the baseline test suite and static checks pass.
-8. The Phase 3 PIR is completed, accepted ADRs are consolidated in `system_design.md` §6, and all exit criteria have evidence links or exact test references.
+8. The Phase 3 PIR is completed, accepted ADRs are consolidated in `system_design.md` §3, and all exit criteria have evidence links or exact test references.
 
 ---
 
@@ -238,7 +238,7 @@ ADR-009's "Hugging Face Inference API" is ambiguous across three non-interchange
 **Cerebras/DeepInfra dead-ends (2026-10-12, operator screenshots):** Cerebras signup gates on payment ("Add credits to get started"; pay-or-limited-credits choice); DeepInfra pricing page shows pay-per-use with no claimable free credit — both closed at $0 without a card.
 
 **Groq-direct decision (approved 2026-10-12):** fallback moves to **Groq Cloud direct**, OpenAI-compatible endpoint `https://api.groq.com/openai/v1`, free-tier API key (no card per third-party reports — verify at signup), Llama 3.1 8B family as the candidate. What survives unchanged: approved D3-01 Option B transport (`httpx` + OpenAI-compatible contract — Groq is OpenAI-compatible, so adapter shape, error taxonomy, and test matrix stand). What changes and needs explicit handling:
-- **Route designation:** exits the approved R1/HF-router designation. This conflicted with ADR-009's HF fallback designation as written — a **new ADR superseding the fallback designation was required at Phase 3 consolidation** (§7 step 6); it was recorded here as a known pending ADR impact, not implemented silently. **Resolved 2026-10-12:** ADR-034 (Groq Cloud Direct as fallback) was accepted and consolidated in `reports/docs/architecture/system_design.md` §6; ADR-009's custom-gateway, `pybreaker`, and Gemini-primary decisions remain unmodified, and its body is preserved as decision history. The R1/HF findings above are retained verbatim for traceability.
+- **Route designation:** exits the approved R1/HF-router designation. This conflicted with ADR-009's HF fallback designation as written — a **new ADR superseding the fallback designation was required at Phase 3 consolidation** (§7 step 6); it was recorded here as a known pending ADR impact, not implemented silently. **Resolved 2026-10-12:** ADR-034 (Groq Cloud Direct as fallback) was accepted and consolidated in `reports/docs/architecture/system_design.md` §3; ADR-009's custom-gateway, `pybreaker`, and Gemini-primary decisions remain unmodified, and its body is preserved as decision history. The R1/HF findings above are retained verbatim for traceability.
 - **Model ID form:** Groq uses its own IDs (e.g. `llama-3.1-8b-instant`). Caution from live Groq docs (fetched 2026-10-12): `llama-3.1-8b-instant` is currently tagged **Enterprise / ContactSales**, with priced production models listed as GPT-OSS and others — free-tier servability of the Llama 3.1 8B ID is **unverified** and MUST be established before any completion legs.
 - **Auth:** `GROQ_API_KEY` from Groq console, same secret discipline as `HF_TOKEN` (session env only, never chat/repo); `HF_TOKEN`/Novita key no longer needed for this leg.
 - **Qualification order:** (0) authenticated `GET /v1/models` — confirm which IDs this free key can actually serve; (1) valid-minimal + malformed legs against the confirmed ID; (2) latency vs D3-03 budgets; (3) usage/cost metadata (free-tier accounting). Stop and request a new decision if the Llama ID is not servable on the free tier.
@@ -394,7 +394,7 @@ The current architecture diagram reportedly includes agents that call Tier 1 and
 3. Create the Phase 3 `execution_plan.md` from the approved decisions, with staged dependencies and evidence gates. No stage may depend on an unresolved material decision.
 4. Confirm the repository's existing feature-SDD path convention before creating feature directories. Create only the SDDs needed for the approved substantial features.
 5. Implement one approved execution stage at a time. Stop if actual repository evidence changes the decision basis or if a material architecture/scope/cost/security trade-off emerges.
-6. Update accepted ADRs in `reports/docs/architecture/system_design.md` §6 only after the corresponding decision is approved and the implementation evidence supports it. Do not treat this phase plan as a second ADR source of truth.
+6. Update accepted ADRs in `reports/docs/architecture/system_design.md` §3 only after the corresponding decision is approved and the implementation evidence supports it. Do not treat this phase plan as a second ADR source of truth.
 
 ---
 
@@ -425,7 +425,7 @@ Phase 3 can be closed only after:
 - [x] Events demonstrate route selection, failure/fallback, latency, breaker behavior, and usage/cost-known status without leaking secrets or sensitive content. (Stage 4 + Stage 7/8 redaction and event-completeness tests.)
 - [x] Existing 81-pass / 3-skip baseline is reconciled against post-change test results; Ruff and Pyright remain clean, with any change explained. (81/3 → 169/3 at Stage 6 → **191 passed / 4 skipped** at Stage 8; the 4th skip is the opt-in live smoke; Ruff clean; Pyright 0 errors.)
 - [x] EvidenceBundle v1 and Tier 1–2 deterministic behavior remain unchanged. (Empty source diff vs baseline 166ec738; Stage 8 comparison and boundary falsification.)
-- [x] ADR updates are consolidated in `reports/docs/architecture/system_design.md` §6; no competing ADR source is created. (ADR-034 present in §6; ADR-009 body preserved with a status-line supersession note; no other ADR source created.)
+- [x] ADR updates are consolidated in `reports/docs/architecture/system_design.md` §3; no competing ADR source is created. (ADR-034 present in §3; ADR-009 body preserved with a status-line supersession note; no other ADR source created.)
 - [x] PIR rows are completed with evidence; no `_pending_` remains unless a formally accepted exception is recorded. (All eight rows completed in §8; no `_pending_` remains.)
 - [x] The Phase 3 exit criteria are explicitly marked satisfied or not satisfied with reasons. (§11.1 traceability table.)
 
@@ -466,7 +466,7 @@ Please record approval explicitly; silence is not approval.
 | 5 | Events record provider/model, outcome, latency, fallback/breaker transitions, and usage/cost when trustworthy, excluding sensitive content and credentials | ✅ Satisfied | `::test_event_sequence_and_metadata_on_fallback_success`, `::test_redaction_prevents_prompt_response_secret_borrower_leakage`, `::test_unknown_usage_keeps_cost_unknown`, 10 Stage 4 captured-log tests |
 | 6 | The fallback model is pinned and its endpoint, access, response shape, and availability are verified at implementation time | ✅ Satisfied | `openai/gpt-oss-20b` @ `https://api.groq.com/openai/v1` via `GROQ_API_KEY`; qualification 2026-10-12 (HTTP 200 ×2 at ~410 ms, usage metadata present, clean 400 on malformed); re-verified in the Stage 0 baseline and locked by `tests/unit/test_groq_adapter.py` |
 | 7 | Deterministic Tier 1–2 behavior and EvidenceBundle v1 remain unchanged; baseline suite and static checks pass | ✅ Satisfied | Empty diff for `src/schemas src/tier1_ml src/tier2_simulation src/pipelines` vs baseline 166ec738; 191 passed / 4 skipped; Ruff clean; Pyright 0 errors; Stage 8 boundary falsification |
-| 8 | PIR completed, accepted ADRs consolidated in `system_design.md` §6, and all exit criteria carry evidence | ✅ Satisfied | §8 PIR complete; ADR-034 present in §6; this table |
+| 8 | PIR completed, accepted ADRs consolidated in `system_design.md` §3, and all exit criteria carry evidence | ✅ Satisfied | Phase 3 §8 PIR complete; ADR-034 present in current ADR §3; this table |
 
 ### 11.2 Requirement coverage — SDD requirement → implementation → verification
 
@@ -504,11 +504,11 @@ Please record approval explicitly; silence is not approval.
 
 **ADRs**
 
-- **ADR-034** is present in `reports/docs/architecture/system_design.md` §6 with its acceptance record (verified 2026-10-19; no edit required).
+- **ADR-034** is present in `reports/docs/architecture/system_design.md` §3 with its acceptance record (verified 2026-10-19; no edit required).
 - **ADR-009** was **not** rewritten: its decision body is preserved verbatim, and only its status line records the supersession ("fallback designation superseded by ADR-034; gateway architecture, `pybreaker` direction, and Gemini-primary decisions stand unmodified").
 - **No new ADR was created** in Phase 3: implementation required no new architectural decision, and this plan was not used as a second ADR source of truth (§7 step 6).
-- **Stale HF-fallback references** were corrected in active normative records only: removed from the `system_design.md` §7 open-notes list (resolved item, per §8 protocol item 3), the `.env.example` secret placeholder, the Phase 3 package README status, and the SDD/plan/tasks authorization lines. Historical records are preserved in ADR-009's body, ADR-034's context, and the D3-02 qualification narrative.
-- **Status records updated** to reflect actual implementation: `system_design.md` §2 phase table and §4 component statuses, §3/§5 annotations, `reports/docs/implementation_roadmap.md` Phase 3 entry, the project `README.md` milestone table, and the Phase 3 package README.
+- **Stale HF-fallback references** were corrected in active normative records only: removed from the `system_design.md` §4 open-notes list (resolved item, per §5 update protocol item 3), the `.env.example` secret placeholder, the Phase 3 package README status, and the SDD/plan/tasks authorization lines. Historical records are preserved in ADR-009's body, ADR-034's context, and the D3-02 qualification narrative.
+- **Status records updated** to reflect actual implementation: `system_design.md` §2 as-built status, the then-current architecture/component annotations (now separated into `blueprint.md` and `system_design.md`), `reports/docs/implementation_roadmap.md` Phase 3 entry, the project `README.md` milestone table, and the Phase 3 package README.
 
 **Invariants**
 

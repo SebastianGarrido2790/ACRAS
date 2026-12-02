@@ -1,7 +1,7 @@
 # ACRAS Phase 4 — Staged Execution Plan
 
 **Phase:** 4 — Tier 3 Multi-Agent Persona Layer
-**Status:** ✅ **Stage 4 complete 2026-12-01** — Gates 0–3 passed; Gate 4 conditions evidenced, sign-off requested. Stage 5 implementation and verification complete 2026-12-02; Stage 6 not started.
+**Status:** **Phase 4 closed 2026-12-02.** Stages 0–6 passed; explicit owner sign-off recorded. Phase 5 may enter planning; implementation remains separately authorized.
 **Planning baseline:** Phase 3 closed 2026-10-19; pre-Phase-4 remediation Gate R-A items 1–4 closed; Phase 4 decisions D4-01…D4-09 approved/acknowledged 2026-11-02; baseline suite `233 passed, 5 skipped` (2026-11-01).
 **Feature SDD:** `001_tier3_persona_layer/{spec,plan,tasks}.md` — one integrated SDD for P4-01…P4-04 (implementation plan §4).
 
@@ -45,7 +45,7 @@ All must hold before Stage 0 starts:
 2. Re-run `uv run pytest -q`, `uv run ruff check .`, and `uv run pyright`; record exact counts, skips, duration, and exit codes rather than copying the 2026-11-01 baseline.
 3. Immediately re-check `git status --porcelain`. Any tracked-file mutation caused by the suite (notably `gx/expectations/bankruptcy_data_suite.json`) fails the stage — that is an R-15 regression.
 4. Verify the plan's state claims against the repository, not against the document: the four fields and `limitations` are absent; `params.yaml` has no `tier3` block; `src/agents/{prompts,orchestration}` are docstring-only; the offline harness has 6 passing tests; fixtures validate as v2. Any mismatch is a blocker to reconcile, never something to "fix" silently.
-5. Verify ADR-016 is still reserved with no body, `system_design.md` §3 still lists the duplicate Data Scientist / Financial Analyst rows, and the Phase 4 status row reads "Not started". Record exact line references for the later corrections.
+5. Record the pre-implementation baseline: ADR-016 was reserved, the then-current architecture section listed duplicate analyst rows, and Phase 4 was "Not started". These historical architecture rows were later corrected before the system-design/blueprint split.
 6. Verify approvals and the clarification gate: plan batches, SDD package, this execution plan, explicit implementation authorization, and the owner's **Q-1** choice (plus Q-2/Q-3/Q-4). An unresolved Q-1 blocks Stages 1–2.
 7. Dependency check: resolve a candidate `langgraph` pin with a dry-run (no install, no lockfile write), confirm Python 3.12 compatibility, confirm it belongs in `[dependency-groups] tier3` **and** `[tool.uv] default-groups` (so CI installs it) while `uv sync --no-default-groups` in the Dockerfile keeps it out of serving. Confirm `pydantic-ai` stays absent.
 8. Concurrency spike: with a throwaway, uncommitted script, measure whether the pinned LangGraph version executes the three fan-out branches concurrently or serially under sync `invoke`. Record measured wall time with sleep stubs. If serial, record that `ainvoke` + `asyncio.to_thread` is required; do not modify Phase 3 gateway code.
@@ -77,7 +77,7 @@ All must hold before Stage 0 starts:
 3. Contract tests: valid parse; `None` preserved and provably distinct from `0.0`/`False`/`[]`; `limitations` round-trip; unknown fields still rejected; v1 contract and `p90_pd` equality unchanged.
 4. Apply the approved Q-1/Q-3 seed-case decisions: repair SC-01's rating/PD/band incoherence and SC-04's role label, or add SC-05, exactly as approved. Populate the four fields from evidenced values or explicit tagged-synthetic values. Record the field-by-field mapping table. Do **not** rewrite verdicts or financial ratios.
 5. Add a fixture-integrity test: `credit_rating` equals the deterministic mapping of `pd`; every `derived` tag has a defined derivation; every `synthetic` tag has an assumption entry.
-6. Write ADR-016 into `system_design.md` §6 (additive v2 change, `limitations`, excluded loss fields, supersession of the §7 version-bump note) and submit it for owner acceptance.
+6. Write ADR-016 into `system_design.md` §3 (additive v2 change, `limitations`, excluded loss fields, superseding the former reserved-field/version-bump note) and submit it for owner acceptance.
 7. Record the P4-01 Post-Implementation Review row with actual evidence.
 
 **Inputs / dependencies.** Stage 0 gate; approved Q-1/Q-3; `evidence_bundle_v2_contract.md`; fixtures.
@@ -111,7 +111,7 @@ All must hold before Stage 0 starts:
 
 **Falsification.** Flip the zero-weight fail-safe to `0.0` and invert one `lean` sign in the formula; confirm the property tests fail; restore and re-run green.
 
-**Stage 2 evidence** → [stage evidence](stages_evidence.md#stage-2--deterministic-convergence-core-p4-03) (2026-11-03; proxy B selected under the approved Q-1 criterion; 354 passed / 5 skipped; Ruff and Pyright clean; both falsifications detected and restored; Gate 2 sign-off requested).
+**Stage 2 evidence** → [stage evidence](stages_evidence.md#stage-2--deterministic-convergence-core-p4-03) (2026-11-03; proxy B selected under the approved Q-1 criterion; 354 passed / 5 skipped; Ruff and Pyright clean; both falsifications detected and restored; Gate 2 passed and included in Phase 4 sign-off 2026-12-02).
 
 **Gate 2 — Convergence is deterministic and provable.** Divergence and both proxies pass property and edge tests; the selected proxy and its evidence are recorded under the approved criterion; every escalation row is covered; no path implies approval; the pure modules have no I/O dependency.
 
@@ -128,7 +128,7 @@ All must hold before Stage 0 starts:
 3. Implement `persona_worker.py`: `GatewayRequest` with `json_mode=True`, `temperature=0.0`, configured token bound; `GatewayService.complete`; `with_bounded_repair(..., max_repairs=1)`; typed result with failure reason and attempt metadata; one-line schema mismatch note on re-ask without echoing invalid output.
 4. Tests with a fake gateway only: request shape, success, one-repair recovery, double failure → incomplete, missing-field `limitations`, uniform temperature, and no direct provider SDK import under `src/agents/`.
 5. Isolation test: inspect each outbound request and fail if any other persona key, verdict, or rationale appears. Also assert the digest is identical across personas apart from the rubric section.
-6. Correct `system_design.md` §3: remove the duplicate Data Scientist / Financial Analyst rows; only the three persona LLM nodes remain. Record the diff.
+6. Correct the then-current architecture section: remove duplicate Data Scientist / Financial Analyst rows; only the three persona LLM nodes remain. After the later document split, current status is in `system_design.md` §2 and the target diagram/components are in `blueprint.md` §3–4. Record the diff.
 7. Record the P4-02 Post-Implementation Review row.
 
 **Inputs / dependencies.** Stage 1 gate; Stage 2 gate (for the verdict contract); Phase 3 `GatewayService`; approved lean anchors (Q-4).
@@ -137,7 +137,7 @@ All must hold before Stage 0 starts:
 
 **Falsification.** Inject another persona's rationale into one persona's prompt payload and confirm the isolation test fails; remove the injection. Separately, return invalid JSON twice and confirm the worker reports failure rather than coercing a verdict.
 
-**Stage 3 evidence** → [stage evidence](stages_evidence.md#stage-3--persona-workers--context-isolation-p4-02) (2026-12-01; shared digest + three persona builders with approved anchors; worker fixed at `temperature=0.0`, `json_mode=True`, one repair; 29 fake-gateway tests; cross-persona injection falsification failed 5 isolation assertions then restored green; full suite 383 passed / 2 skipped at 86.65% coverage; Ruff and Pyright clean; Gate 3 sign-off requested).
+**Stage 3 evidence** → [stage evidence](stages_evidence.md#stage-3--persona-workers--context-isolation-p4-02) (2026-12-01; shared digest + three persona builders with approved anchors; worker fixed at `temperature=0.0`, `json_mode=True`, one repair; 29 fake-gateway tests; cross-persona injection falsification failed 5 isolation assertions then restored green; full suite 383 passed / 2 skipped at 86.65% coverage; Ruff and Pyright clean; Gate 3 passed and included in Phase 4 sign-off 2026-12-02).
 
 **Gate 3 — Personas are isolated and bounded.** Three validated isolated calls are demonstrated; one repair maximum is proven; temperature is uniform; no cross-persona content appears in any request; the architecture data flow matches the implemented boundary.
 
@@ -164,7 +164,7 @@ All must hold before Stage 0 starts:
 
 **Gate 4 — Orchestration is bounded and auditable.** All three outcomes are demonstrated end-to-end offline; every report number traces to a typed field; the trace is complete for each outcome; bounds stop rather than truncate; no incomplete path yields a report.
 
-**Stage 4 evidence** → [stage evidence](stages_evidence.md#stage-4--orchestration-report--trace-p4-04) (2026-12-01; static three-persona LangGraph pinned at 1.2.19; deterministic report and in-memory trace; 16 fake-gateway tests covering success/escalate/incomplete, numeric traceability, trace completeness, three LLM nodes, no peer context, and every bound; missing-persona falsification passed; full suite 396 passed / 5 skipped at 87.74% coverage; Ruff and Pyright clean; Gate 4 sign-off requested).
+**Stage 4 evidence** → [stage evidence](stages_evidence.md#stage-4--orchestration-report--trace-p4-04) (2026-12-01; static three-persona LangGraph pinned at 1.2.19; deterministic report and in-memory trace; 16 fake-gateway tests covering success/escalate/incomplete, numeric traceability, trace completeness, three LLM nodes, no peer context, and every configured bound; missing-persona falsification passed; full suite 396 passed / 5 skipped at 87.74% coverage; Ruff and Pyright clean; Gate 4 passed and included in Phase 4 sign-off 2026-12-02).
 
 ---
 
@@ -191,17 +191,19 @@ All must hold before Stage 0 starts:
 
 **Gate 5 — Exit criteria evidenced.** Full suite, Ruff, and Pyright pass; all five exit criteria have evidence; the independent mutation was detected and reverted; the tree is clean; no live call is required for CI.
 
-**Stage 5 evidence** → [stage evidence](stages_evidence.md#stage-5--offline-acceptance--exit-criteria-verification) (2026-12-02; tests, lint, type-check, module-size, serving-image build, and independent falsification passed; no suite-induced mutations; final repository status is checked separately on delivery).
+**Stage 5 evidence** → [stage evidence](stages_evidence.md#stage-5--offline-acceptance--exit-criteria-verification) (2026-12-02; tests, lint, type-check, module-size, serving-image build, and independent falsification passed; no suite-induced mutations; clean tree verified after the ordered tests/docs pushes).
+
+**Stage 6 evidence** → [stage evidence](stages_evidence.md#stage-6--adr-consolidation--phase-sign-off) (2026-12-02; ADR-016 and PIR reconciled, exit criteria evidenced, residual limitations assigned/accepted; explicit Phase 4 sign-off recorded).
 
 ---
 
-### Stage 6 — ADR Consolidation & Phase Sign-Off
+### Stage 6 — ADR Consolidation & Phase Sign-Off ✅ **PASSED 2026-12-02**
 
 **Goal.** Close the loop between decided, built, verified, and recorded before Phase 5 planning begins.
 
 **Actions**
 
-1. Confirm ADR-016 is present, accurate, and consistent with the implemented contract; verify the `system_design.md` §7 reserved-field note is closed and §3 lists only the three persona LLM nodes.
+1. Confirm ADR-016 is present, accurate, and consistent with the implemented contract; verify the former reserved-field note is removed, §4 contains only unresolved future notes, the §2 as-built status is current, and the target diagram in `blueprint.md` §3 shows exactly three persona LLM nodes.
 2. Reconcile the implementation diff against the approved plan, the SDD requirements, the invariants, and every stage gate. Any deviation without an approved change record blocks closure.
 3. Complete every Post-Implementation Review row in the Phase 4 Implementation Plan with actual results, deviations, and references. No `Pending` row survives without a formally approved exception.
 4. Record the empirical evidence: seed-case outcomes, divergence and confidence values, escalation decisions, run counts, and the recorded limitation that the seed set cannot establish calibration or population performance.
@@ -217,7 +219,9 @@ All must hold before Stage 0 starts:
 
 **Falsification.** Documentation-to-reality audit: trace every closure claim to a test result, diff, configuration, or recorded stage evidence. An unsupported claim fails the gate.
 
-**Gate 6 — Phase 4 closed; Phase 5 may enter its own planning.** Every stage passed; ADRs consolidated; PIR complete; exit criteria evidenced; residual risks owned; next-phase entry conditions recorded; human sign-off granted. Phase 5 work is not authorized by this closure alone.
+**Gate 6 — Phase 4 closed; Phase 5 may enter its own planning.** Every stage passed; ADRs consolidated; PIR complete; exit criteria evidenced; residual risks owned; next-phase entry conditions recorded; human sign-off granted. Phase 5 implementation is not authorized by this closure alone.
+
+**Gate 6 result:** Passed 2026-12-02. The owner approved Phase 4 closure with the residual limitations recorded in the Stage 6 evidence.
 
 ---
 
@@ -231,27 +235,27 @@ All must hold before Stage 0 starts:
 6. **Secret hygiene.** No credentials in source, `params.yaml`, fixtures, prompts, logs, chat, or generated artifacts. Live runs use out-of-band environment variables.
 7. **Live-provider boundary.** Routine CI makes no provider call. The live smoke is opt-in, credential-safe, and never a gate.
 8. **Scope walls.** Do not change Tier 1/Tier 2 behavior, `EvidenceBundle` v1, gateway behavior, provider/model pins, promotion gates, or add calibration claims. Do not add a dependency beyond the approved `tier3` group.
-9. **Cost and time bounds.** The D4-07 caps are enforced, not advisory. Exceeding a bound yields `incomplete`.
+9. **Cost and time bounds.** D4-07 settings are evaluated after persona calls finish; a breach yields `incomplete` with no report. The owner accepted on 2026-12-02 that this does not preempt in-flight calls and that the token ceiling is per attempt. This is a Phase 4 limitation, not a preventive hard cap.
 
 ---
 
 ## 8. Acceptance Evidence Checklist
 
-- [ ] Contract: four typed fields + `limitations` validate; `None` preserved and distinct from zero/false/empty; v1 and `p90_pd` unchanged.
-- [ ] Seed cases: internally consistent (`credit_rating` matches `pd`; provenance matches value; synthetic values tagged); mapping table recorded.
-- [ ] ADR-016: accepted, accurate, consolidated; §7 note closed; §3 data flow corrected.
-- [ ] Divergence: deterministic, bounded, permutation-invariant, monotone in lean spread, zero-weight fail-safe `1.0`.
-- [ ] Tier 1 confidence: both proxies implemented; selection recorded under the owner-approved criterion; thresholds marked provisional.
-- [ ] Escalation: every table row tested; fixed precedence; no implicit approval; incomplete never produces a report.
-- [ ] Personas: three isolated invocations; uniform temperature; one repair maximum; no cross-persona context; rubric fields read from the bundle.
-- [ ] Report: deterministic template; every number traced to a typed field; rationale verbatim and attributed; no LLM call.
-- [ ] Trace: provider events, per-persona attempts, usage/cost (or explicit unknown), divergence, proxy, and outcome recorded in memory.
-- [ ] Bounds: call/token/time/cost caps enforced; breach yields `incomplete`.
-- [ ] Offline harness: converge, diverge, and incomplete covered without network access.
-- [ ] Quality: full `pytest`, Ruff, and Pyright green; skips explained; `git status` clean after the run.
-- [ ] Dependencies: only the approved `tier3` group; serving image dependency set unchanged; `pydantic-ai` absent.
-- [ ] Independent falsification: one mutation detected, recorded, reverted, and green re-verified.
-- [ ] PIR: all Phase 4 rows complete; residual risks owned; exit criteria signed.
+- [x] Contract: four typed fields + `limitations` validate; `None` preserved and distinct from zero/false/empty; v1 and `p90_pd` unchanged.
+- [x] Seed cases: internally consistent (`credit_rating` matches `pd`; provenance matches value; synthetic values tagged); mapping table recorded.
+- [x] ADR-016: accepted and accurate in `system_design.md` §3; former reserved-field note removed; target diagram in `blueprint.md` §3 and as-built status in `system_design.md` §2.
+- [x] Divergence: deterministic, bounded, permutation-invariant, monotone in lean spread, zero-weight fail-safe `1.0`.
+- [x] Tier 1 confidence: both proxies implemented; selection recorded under the owner-approved criterion; thresholds marked provisional.
+- [x] Escalation: every table row tested; fixed precedence; no implicit approval; incomplete never produces a report.
+- [x] Personas: three isolated invocations; uniform temperature; one repair maximum; no cross-persona context; rubric fields read from the bundle.
+- [x] Report: deterministic template; every number traced to a typed field; rationale verbatim and attributed; no LLM call.
+- [x] Trace: provider events, per-persona attempts, usage/cost (or explicit unknown), divergence, proxy, and outcome recorded in memory.
+- [x] Bounds: configured call/token/time/cost conditions were exercised; breaches yield `incomplete`. Post-run time/cost measurement and per-attempt token semantics are documented and owner-accepted as Phase 4 limitations.
+- [x] Offline harness: converge, diverge, and incomplete covered without network access.
+- [x] Quality: full `pytest`, Ruff, and Pyright green; skips explained; `git status` clean after the run.
+- [x] Dependencies: only the approved `tier3` group; serving image dependency set unchanged; `pydantic-ai` absent.
+- [x] Independent falsification: one mutation detected, recorded, reverted, and green re-verified.
+- [x] PIR: all Phase 4 rows complete; residual risks owned or formally deferred; exit criteria signed by the owner on 2026-12-02.
 
 ---
 
@@ -262,10 +266,10 @@ All must hold before Stage 0 starts:
 | 0 | Pre-Implementation Verification & Dependency Check | Baseline, dependency pin, concurrency mechanism, Q-1 disposition | None new | Baseline accepted | ✅ Passed 2026-11-03 |
 | 1 | Evidence Contract & Seed-Case Integrity | Typed fields + `limitations`, coherent seed cases | **ADR-016** | Contract complete | ✅ Passed 2026-11-03 |
 | 2 | Deterministic Convergence Core | Divergence, both proxies, escalation | None new | Convergence provable | ✅ Passed 2026-11-03 |
-| 3 | Persona Workers & Context Isolation | Three isolated workers + prompts | None new | Isolation proven | ✅ Passed 2026-12-01 — Gate 3 conditions evidenced, sign-off requested |
+| 3 | Persona Workers & Context Isolation | Three isolated workers + prompts | None new | Isolation proven | ✅ Passed 2026-12-01 — Gate 3 sign-off included in Phase 4 closure 2026-12-02 |
 | 4 | Orchestration, Report & Trace | Graph, report template, in-memory trace | None new | Orchestration auditable | ✅ Passed 2026-12-01 |
-| 5 | Offline Acceptance & Exit-Criteria Verification | Exit-criteria evidence + independent falsification | None new | Exit criteria evidenced | ✅ Implementation and verification complete 2026-12-02 |
-| 6 | ADR Consolidation & Phase Sign-Off | PIR, consolidation, sign-off | None new | Phase closed | ⬜ Not started |
+| 5 | Offline Acceptance & Exit-Criteria Verification | Exit-criteria evidence + independent falsification | None new | Exit criteria evidenced | ✅ Passed 2026-12-02 |
+| 6 | ADR Consolidation & Phase Sign-Off | PIR, consolidation, sign-off | None new | Phase closed | ✅ Passed 2026-12-02 — owner sign-off recorded |
 
 | Artifact / control | Status |
 | --- | --- |
@@ -273,9 +277,9 @@ All must hold before Stage 0 starts:
 | Integrated SDD (`001_tier3_persona_layer`) | ✅ Approved 2026-11-02 |
 | This Execution Plan | ✅ Approved 2026-11-02 |
 | Clarification gate (Q-1) | ✅ Closed 2026-11-03 — Q-1(`b`), Q-2, Q-3, Q-4 resolved |
-| Implementation authorization | 🟡 Stages 0–5 granted; Stage 6 not granted |
-| Stages 0–6 | 🟡 Stages 0–5 implementation/verification complete; Stage 6 not started |
+| Implementation authorization | ✅ Stages 0–6 granted; Stage 6 granted 2026-12-02 |
+| Stages 0–6 | ✅ All stages passed; Phase 4 owner sign-off recorded 2026-12-02 |
 
-**Next gate.** Stage 5 implementation and verification are recorded. Stage 6 requires its own explicit implementation authorization; Git writes remain separately authorized.
+**Next gate.** Phase 5 may enter planning. Phase 5 implementation still requires its own explicit authorization. Git writes remain separately authorized.
 
-**Approval status.** Package approved 2026-11-02; clarification gate closed 2026-11-03; Stage 5 implementation authorization granted by the owner on 2026-12-02. Each stage's work requires explicit, operation-scoped authorization, and Git writes remain separately authorized.
+**Approval status.** Package approved 2026-11-02; clarification gate closed 2026-11-03; Stage 6 implementation and Phase 4 closure approved by the owner on 2026-12-02. Phase 5 implementation remains unauthorized.

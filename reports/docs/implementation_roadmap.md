@@ -1,6 +1,6 @@
 # Implementation Roadmap — ACRAS (Agentic Credit Risk & Analysis System)
 
-**Author:** Sebastián Garrido Arévalo · **Date:** 2026-08-28 (rechartered 2026-10-09) · **Status:** Phases 0–2 complete; Phases 3–7 sequenced
+**Author:** Sebastián Garrido Arévalo · **Date:** 2026-08-28 (rechartered 2026-10-09) · **Status:** Phases 0–4 complete; Phases 5–7 sequenced
 
 ---
 
@@ -80,25 +80,33 @@ It answers: *what major capabilities do we expect to build, in what dependency o
 **Exit criteria:**
 - forced primary-provider failure results in automatic fallback with no unhandled exception, logged and observable.
 
-**Exit evidence:** 110 deterministic mock-transport tests plus a green 191-test suite, Ruff and Pyright clean. Primary `gemini-2.5-flash` (15 s) with Groq-direct `openai/gpt-oss-20b` fallback (20 s) over one injectable `httpx` transport; bounded routing (one primary + at most one fallback, zero same-provider retries); typed dual-provider failure; independent per-provider `pybreaker` breakers (3 failures / 30 s / 1 probe); versioned redacted provider events with usage/cost-known semantics. Deterministic Tier 1–2 and EvidenceBundle v1 unchanged; ADR-034 (fallback designation) consolidated in `system_design.md` §6. Evidence: `reports/docs/phases/phase_3/` (execution plan stages 0–9, PIR, exit-criteria audit). Human Phase 3 sign-off recorded 2026-10-19.
+**Exit evidence:** 110 deterministic mock-transport tests plus a green 191-test suite, Ruff and Pyright clean. Primary `gemini-2.5-flash` (15 s) with Groq-direct `openai/gpt-oss-20b` fallback (20 s) over one injectable `httpx` transport; bounded routing (one primary + at most one fallback, zero same-provider retries); typed dual-provider failure; independent per-provider `pybreaker` breakers (3 failures / 30 s / 1 probe); versioned redacted provider events with usage/cost-known semantics. Deterministic Tier 1–2 and EvidenceBundle v1 unchanged; ADR-034 (fallback designation) consolidated in `system_design.md` §3. Evidence: `reports/docs/phases/phase_3/` (execution plan stages 0–9, PIR, exit-criteria audit). Human Phase 3 sign-off recorded 2026-10-19.
 
 **Dependencies:** none technically; sequenced here because Phase 4 needs it in place.
 
 ---
 
-## Phase 4 — Tier 3 Multi-Agent Persona Layer
+## Phase 4 — Tier 3 Multi-Agent Persona Layer ✅ **Complete** (closed 2026-12-02)
+
+**Status:** Complete; closed 2026-12-02 after evidence review and owner sign-off.
 
 **Goal:** Build the persona nodes and the deterministic convergence node — the structural heart of the system.
 
-**Possible capabilities:**
+**Delivered capabilities:**
 - persona agents with rubric-conditioned interpretation
 - structured verdict contract
 - deterministic divergence scoring and HITL escalation
-- orchestrator assembling the executive report
+- bounded LangGraph orchestration, deterministic executive report, and in-memory trace
 
 **Exit criteria:**
-- happy-path case produces a coherent end-to-end report;
-- engineered-divergence case produces genuinely different verdicts across personas.
+- happy path produces a coherent report;
+- engineered divergence yields distinct persona verdicts and HITL escalation;
+- injected persona failure produces `incomplete` with no report;
+- invariant and offline harness tests cover `success`, `escalate`, and `incomplete`.
+
+**Evidence:** Phase 4 Stage 5 full suite: 399 passed / 5 skipped, 87.74% coverage; Ruff, Pyright, module-size check, independent falsification, and serving-image build passed. See `reports/docs/phases/phase_4/stages_evidence.md`.
+
+**Limitations:** Five synthetic fixtures evidence behavior, not calibration or population performance. Tier 1 confidence/divergence thresholds remain provisional; trace persistence and Tier 3 promotion remain Phase 5/6 work. Gate R-B prerequisites still block the raw-row demo and Phase 5 promotion.
 
 **Dependencies:** Phase 1 (evidence data), Phase 2 (P10/P50/P90 fields), Phase 3 (gateway).
 

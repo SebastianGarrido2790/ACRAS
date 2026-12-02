@@ -2,7 +2,7 @@
 
 *Status: **ALL DECISIONS APPROVED — Batch 1 (D4-01, D4-04, D4-07) ✅, Batch 2 (D4-02, D4-03, D4-05) ✅, Batch 3 (D4-06, D4-08, D4-09) ✅ (2026-11-02); Batch 3 items were record-only (one viable option each). Rejected alternatives and trade-off text preserved unedited for traceability. No implementation authorized by this document.*
 
-*Baseline verified 2026-11-01: `233 passed, 5 skipped` (`uv run pytest -q`). Evidence base: `remediation_plan.md` §6/§9, `wave_a_return.md`, `evidence_bundle_v2_contract.md`, `tier3_contracts.md`, `tier3_persona_architecture.md`, `system_design.md` §6, `src/schemas/{evidence_bundle,persona_verdict}.py`, `src/gateway/*`, `tests/fixtures/sc_01..04`, `tests/unit/test_offline_harness.py`.*
+*Baseline verified 2026-11-01: `233 passed, 5 skipped` (`uv run pytest -q`). Evidence base: `remediation_plan.md` §6/§9, `wave_a_return.md`, `evidence_bundle_v2_contract.md`, `tier3_contracts.md`, `tier3_persona_architecture.md`, `system_design.md` §6 at the time (ADR ledger; now §3), `src/schemas/{evidence_bundle,persona_verdict}.py`, `src/gateway/*`, `tests/fixtures/sc_01..04`, `tests/unit/test_offline_harness.py`.*
 
 ---
 
@@ -13,7 +13,7 @@
 | Objective | Build the three persona nodes, the deterministic divergence/escalation node, and bounded report assembly over the existing gateway. No Tier 1/Tier 2 behavior change. |
 | Requirements | PRD FR6 (parallel personas, shared typed bundle), FR7 (convergence + quantitative divergence), FR8 (HITL on divergence / low Tier 1 confidence), FR9 (machine-readable trace). FR13 (Tier 3 promotion gate) is Phase 5. |
 | Invariants | INV-1 (no LLM input to calculations), INV-2 (single versioned bundle), INV-4 (deterministic divergence over `recommendation`/`lean`/`confidence`), INV-5 (uniform low temperature), INV-6 (all calls via gateway breaker), INV-8 (CRO/Growth/Capital), INV-9 (HITL, never silent resolve), INV-10 (never auto-approve). |
-| ADRs | ADR-002 (bundle), ADR-004 (deterministic divergence), ADR-005 (structural divergence), ADR-006/009/034 (gateway + fallback), ADR-033 (deterministic ratios), ADR-014/032 (schema versioning), ADR-016 (pending, §6 D4-01). |
+| ADRs | ADR-002 (bundle), ADR-004 (deterministic divergence), ADR-005 (structural divergence), ADR-006/009/034 (gateway + fallback), ADR-033 (deterministic ratios), ADR-014/032 (schema versioning), ADR-016 (accepted 2026-11-03). |
 | Constraints | 3–5-case smoke set (D-04); no statistical claim; divergence weights/threshold calibration deferred to Phase 5 (D-03); qualitative LLM-judge grounding deferred (D-06); no retrain, no feature-policy change, no promotion-gate change, no provider/model swap. |
 | Entry conditions | Gate R-A 1–3 closed; v2 contract + SC fixtures + offline harness pass; gateway structured-output qualified (W-A4: 15/15 schema-valid per provider). Gate R-A 4 is this approval. |
 | Exit criteria | (1) happy-path case yields a coherent end-to-end report; (2) engineered-divergence case yields genuinely different verdicts and routes to HITL; (3) incomplete/invalid persona yields no report, not a silent average; (4) invariant tests pass; (5) offline harness covers converge, diverge, incomplete. |
@@ -22,7 +22,7 @@
 
 ---
 
-## 2. Current State Audit
+## 2. Baseline State Audit (2026-11-01)
 
 **Verified present**
 
@@ -38,12 +38,12 @@
 | Gap | Evidence | Impact |
 | --- | --- | --- |
 | Four rubric fields are **tags only**, not typed bundle fields | `provenance` requires `covenant_flags`, `revenue_growth_rate`, `pipeline_value_estimate`, `concentration_flag`, but `EvidenceBundle` defines none; fixtures store values only as free-text in `synthetic_assumptions` | Personas cannot read their mandated evidence from the contract |
-| `PersonaVerdict.limitations` absent | `tier3_persona_architecture.md` §5; `system_design.md` §7 "deferred to Phase 4" | Structured evidentiary gaps cannot be surfaced |
+| `PersonaVerdict.limitations` absent | `tier3_persona_architecture.md` §5; then-current `system_design.md` §7 "deferred to Phase 4" (now §4) | Structured evidentiary gaps cannot be surfaced |
 | No persona worker / prompt code | `src/agents/{orchestration,prompts,tools}` are docstring-only `__init__` files | FR6 unbuilt |
 | No divergence, escalation, or convergence code | no `src/**` implementation | FR7/FR8 unbuilt |
 | No report assembly or Tier 3 trace | none | FR9 unbuilt |
 | No `tier3` configuration or dependency group | `params.yaml` has only `gateway`; `pyproject.toml` has no agent deps | No thresholds, call bounds, or orchestration runtime |
-| Architecture data-flow still lists duplicate analyst nodes | `system_design.md` §3 table: "Data Scientist Agent" / "Financial/Domain Analyst Agent" = Planned | Conflicts with approved D-02; doc correction required at Phase 4 start |
+| Architecture data-flow still lists duplicate analyst nodes | Then-current `system_design.md` §3 table: "Data Scientist Agent" / "Financial/Domain Analyst Agent" = Planned | Conflicts with approved D-02; corrected during Phase 4; target diagram/components now live in `blueprint.md` §3–4 |
 | `system_design.md` Phase 4 row | "Not started" | Update at phase open/close per §8 protocol |
 
 ---
@@ -121,7 +121,7 @@ One integrated Phase 4 SDD spec is the recommended minimum (remediation plan §5
 
 **Context.** `evidence_bundle_v2_contract.md` §3 specifies `covenant_flags` (`list[str]|None`), `revenue_growth_rate` (`float|None`), `pipeline_value_estimate` (`float|None`), `concentration_flag` (`bool|None`). `EvidenceBundle` implements none; only `provenance` tags exist. Fixtures encode the values as prose. `PersonaVerdict.limitations` is specified in the architecture and deferred to Phase 4.
 
-**Governing.** INV-2 (single schema, no ad hoc context), D-01 (no silent zero/default), A-05 v2 lock, ADR-014 (versioning), ADR-016 note (`system_design.md` §7).
+**Governing.** INV-2 (single schema, no ad hoc context), D-01 (no silent zero/default), A-05 v2 lock, ADR-014 (versioning), and the former ADR-016 reserved-field note.
 
 **Options.**
 - **A.** Add the four optional typed fields to `EvidenceBundle` v2 and add `limitations: list[str] = []` to `PersonaVerdict`; file ADR-016. No version bump: additions are optional and backward compatible (`extra="forbid"` unaffected; existing fixtures validate with `None`).
@@ -134,7 +134,7 @@ One integrated Phase 4 SDD spec is the recommended minimum (remediation plan §5
 
 **Approval.** Owner: yes (canonical contract change). **Status.** ✅ **Approved 2026-11-02** (Batch 1).
 
-**Consequences.** ADR-016 filed at approval; `system_design.md` §7 deferred-field note closed; P4-02 may consume `bundle.<field>` directly. Any future field addition still follows ADR-014.
+**Consequences.** ADR-016 filed at approval; the former deferred-field note is removed from current open notes; P4-02 may consume `bundle.<field>` directly. Any future field addition still follows ADR-014.
 
 ---
 
@@ -323,18 +323,28 @@ One integrated Phase 4 SDD spec is the recommended minimum (remediation plan §5
 
 ## 8. Post-Implementation Review & Remediation
 
-Filled after implementation; the plan stays open until reviewed against approved decisions.
+Completed during Stage 6 against the approved decisions; Phase 4 owner sign-off recorded 2026-12-02.
 
 | Item | Expectation | Actual | Finding | Severity | Remediation | Status |
 | --- | --- | --- | --- | --- | --- | --- |
 | P4-01 contract | Four typed fields + `limitations`; `None` preserved | Four fields + `limitations` added on v2; provenance narrowed (`derived` = `financial_ratios`/`p90_pd`; every `synthetic` tag needs an assumption); 19 contract/integrity checks green; falsification with default `0.0` failed the null-preservation test, then passed after restore | Seed set had a second latent incoherence (SC-03 `credit_rating` BBB vs deterministic BB) and SC-04's label conflated persona-level gaps with low Tier 1 confidence | Low | SC-01/SC-03 ratings corrected, SC-04 relabelled, SC-05 added; no verdict or financial-ratio rewrite | ✅ Complete 2026-11-03 |
 | P4-02 personas | 3 isolated parallel calls; uniform temp; one repair max | Shared digest + per-persona rubric; worker fixed at `temperature=0.0`, `json_mode=True`, one repair; 29 fake-gateway tests green | Isolation test failed 5 assertions under injected peer rationale, then restored green; no provider SDK import under `src/agents/` | Low | None required | ✅ Complete 2026-12-01 |
-| P4-03 divergence | Deterministic, permutation-invariant, bounded; truth table covered | — | — | — | — | Pending |
-| P4-04 report/trace | Numbers trace to bundle; incomplete → no report; trace complete | Static 3-persona LangGraph (`langgraph==1.2.19`), deterministic report, in-memory trace; 16 fake-gateway tests cover success/escalate/incomplete, numeric traceability, trace completeness, exactly three LLM nodes, no peer context, and every bound; missing-persona falsification passed | Bounds are measured at convergence and a breach returns `incomplete` rather than pre-empting in-flight calls; the call bound is structurally guaranteed and no report is truncated | Low | None required; recorded in Stage 4 evidence | ✅ Complete 2026-12-01 |
-| Exit criteria | Happy path + engineered divergence + incomplete + invariants | — | — | — | — | Pending |
-| Docs | ADR-016 filed; D-02 data-flow corrected; status updated | ADR-016 filed 2026-11-03; D-02 duplicate analyst rows removed and §5 step 4 corrected 2026-12-01; Phase 4 status row updated | §5 step 4 still described the removed analyst agents; corrected in the same change | Low | None | ✅ Complete 2026-12-01 |
+| P4-03 divergence | Deterministic, permutation-invariant, bounded; both confidence proxies and escalation truth table covered | `compute_divergence` and both proxies are pure; proxy B (`rating_boundary_margin`) selected under Q-1(b). Seed outputs: SC-01 `0.033351`, SC-02 `0.586197`, SC-03 `0.540199`, SC-04 `0.097917`, SC-05 `0.016597`. Confidence B: SC-01 `1.000`, SC-02 `0.286`, SC-03 `0.571`, SC-04 `0.300`, SC-05 `0.100`. Escalation: SC-01/04 `success`, SC-02/03 `escalate` by divergence, SC-05 `escalate` by low confidence; 26 divergence + 36 proxy + 22 escalation tests green. | Values are provisional and five synthetic seed cases cannot establish calibration or population performance. | Low — owner reaffirmed the provisional scope at Phase 4 sign-off on 2026-12-02. | Keep `calibration: provisional-phase5`; Phase 5 owns golden-set calibration and promotion gates. | ✅ Complete 2026-12-02 |
+| P4-04 report/trace | Numbers trace to bundle; incomplete → no report; trace complete | Static 3-persona LangGraph (`langgraph==1.2.19`), deterministic report, in-memory trace; 16 fake-gateway tests cover success/escalate/incomplete, numeric traceability, trace completeness, exactly three LLM nodes, no peer context, and configured bounds; missing-persona falsification passed. Stage 5 extends offline evidence and builds the serving image. | Time and cost conditions are measured after fan-out completes; in-flight calls are not cancelled. Token ceiling is per attempt; a repair can add another bounded attempt. No partial report is returned. | Low — explicitly accepted by the owner as a Phase 4 limitation on 2026-12-02; do not describe these as preventive hard caps. | Retain provider timeouts, fixed call/repair limits, post-run incomplete outcomes and this limitation in operational context; any hard-cancellation requirement needs a separately approved change. | ✅ Complete 2026-12-02 |
+| Exit criteria | Happy path + engineered divergence + incomplete + invariants | SC-01 produces coherent `success`; SC-02/03 yield distinct verdicts and divergence escalation; SC-05 low-confidence escalates; SC-04's three valid conditional verdicts succeed; injected gateway failure yields `incomplete` with no report. Stage 5 offline harness covers all three outcomes; invariant/control suite 108 passed; full suite 399 passed / 5 skipped, 87.74% coverage; independent mutation detected. | Five synthetic fixtures evidence contracts only; they do not establish calibration, grounding quality, or population performance. | Low — calibration/grounding are explicit Phase 5 non-goals for this phase. | Preserve the provisional marker and make no statistical claim; Phase 5 owns the golden set and promotion gate. | ✅ Complete 2026-12-02 |
+| Docs | ADR-016 filed; D-02 data-flow corrected; status and source-of-truth references current | ADR-016 verified in `system_design.md` §3; ADR history remains ADR-001…ADR-034 with no new decision; system design, roadmap, README, phase index, SDD metadata, scoping reference and Stage 5/6 status records reconciled. | Stage 5/6 and post-split architecture/status references had become stale; corrected in closeout records. | Low | No ADR or code change; updated as-built and phase records only. | ✅ Complete 2026-12-02 |
 
-**PIR gates:** every material finding resolved, accepted, or escalated; exit criteria independently verified; no auto-approval path (INV-10); no LLM input to Tier 1/2 (INV-1).
+### Accepted limitations and downstream prerequisites
+
+| Finding / deferred work | Owner | Phase 4 disposition | Downstream condition |
+| --- | --- | --- | --- |
+| Time/cost are measured after persona calls finish; no in-flight cancellation; 1,024 completion-token limit applies per attempt, including bounded repair attempts. | Project owner | **Accepted as a Phase 4 limitation on 2026-12-02.** An overrun yields `incomplete`/no report after completion; these are not preventive hard caps. | Any stricter execution/cost cap requires a separately approved change before production use. |
+| Gate R-B: R-15 GX suite-mutation remediation, R-14 DVC remote/clean-clone walk, and A-04 Tier 1 freeze/retrain decision remain open in the remediation record. | Project owner | Existing approved classification: non-blocking for this decoupled Tier 3 phase; not marked resolved by Phase 4. | Must be resolved or explicitly re-approved before the raw-row demo and Phase 5 model-promotion work. |
+| R-12 optional ADR comments adjacent to Tier 2 simulation settings in `params.yaml`. | Project owner | Remains an optional documentation follow-up unless the project retains this code-link convention; no Phase 4 behavior impact. | Revisit with the parameter/configuration documentation policy; not a Phase 4 or Phase 5 promotion prerequisite. |
+| Threshold/golden-set calibration and Tier 3 promotion gate. | Phase 5 owner | Approved deferral; current values remain provisional and no calibration claim is made. | Phase 5 planning only after Phase 4 sign-off; implementation separately authorized. |
+| Durable trace persistence and dashboard. | Phase 6 owner | Approved deferral under D4-06; Phase 4 returns an in-memory `Tier3Trace`. | Phase 6 consumes the trace contract; persistence remains out of scope here. |
+
+**PIR gates:** all findings resolved, owner-accepted, or explicitly deferred with an owner and downstream condition; exit criteria independently verified; no auto-approval path (INV-10); no LLM input to Tier 1/2 (INV-1). Owner approved Phase 4 closure with the recorded residuals on 2026-12-02.
 
 ---
 

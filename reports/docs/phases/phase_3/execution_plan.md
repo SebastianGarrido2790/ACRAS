@@ -20,7 +20,7 @@ The following must be satisfied before Stage 0 starts:
 - [x] Overall Phase 3 Implementation Plan explicitly approved 2026-10-12 (verified in plan §10).
 - [x] Both feature SDDs (`001_llm_gateway` and `002_provider_resilience`) explicitly approved 2026-10-12, including their contracts, failure policy, tasks, and validation criteria.
 - [x] Clarification decisions are resolved and recorded 2026-10-12; no material provider, schema, secret, retry, breaker, or error-handling question remains open.
-- [x] ADR-034 is accepted and consolidated in `reports/docs/architecture/system_design.md` §6 (verified 2026-10-12); ADR-009 body intact, supersession noted on its status line only.
+- [x] ADR-034 is accepted and consolidated in `reports/docs/architecture/system_design.md` §3 (verified 2026-10-12); ADR-009 body intact, supersession noted on its status line only.
 - [x] Implementation authorization explicitly granted after plan approval.
 - [x] Repository SDD, source-module, test, and configuration paths confirmed from the live repository 2026-10-12 (SDDs, `src/gateway/` scaffold, `params.yaml`, `tests/{unit,benchmarks}` all present).
 - [x] Gemini primary confirmed as `gemini-2.5-flash` (200 ×2 at ~1.3–2.2s vs 15s budget, usage metadata, clean 400 on malformed) — full evidence in D3-02.
@@ -291,7 +291,7 @@ Close the loop between approved decisions, implementation, validation evidence, 
 **Actions**
 
 1. Reconcile the final implementation and dependency diff against the approved Phase 3 Implementation Plan, both SDDs, accepted ADRs, invariants, and execution-stage gates.
-2. Verify accepted ADR-034 is present in `reports/docs/architecture/system_design.md` §6 (already consolidated 2026-10-12; verify-only). Preserve its scope: Groq-direct fallback pin only; do not silently rewrite ADR-009's custom gateway, `pybreaker`, or Gemini-primary decisions.
+2. Verify accepted ADR-034 is present in `reports/docs/architecture/system_design.md` §3 (already consolidated 2026-10-12; verify-only). Preserve its scope: Groq-direct fallback pin only; do not silently rewrite ADR-009's custom gateway, `pybreaker`, or Gemini-primary decisions.
 3. Verify that ADR cross-references accurately describe the fallback designation supersession and that no stale HF-fallback references remain in active Phase 3 planning artifacts. Preserve historical records when appropriate; correct active normative references only through the approved documentation workflow.
 4. Update architecture/status records to mark Phase 3 complete only after all exit criteria pass.
 5. Complete every Post-Implementation Review row in the Phase 3 Implementation Plan with actual test results, measured behavior, provider qualification evidence, deviations, and exact references. No `_pending_` row may remain unless a formally approved exception explains why.

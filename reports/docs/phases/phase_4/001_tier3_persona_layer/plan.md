@@ -1,6 +1,6 @@
 # Technical Plan — 001 Tier 3 Persona Layer
 
-**Status:** ✅ **APPROVED — 2026-11-02**; clarification gate closed 2026-11-03; Stage 0 complete; Stage 1 complete 2026-11-03 (**Gate 1 passed**, ADR-016 accepted). Stages 2+ not authorized.
+**Status:** ✅ **APPROVED — 2026-11-02**; clarification gate closed 2026-11-03; ADR-016 accepted. Phase 4 closed 2026-12-02 after Stages 0–6 passed and owner sign-off.
 **Inputs:** `spec.md` (requirements T3-FR-01…18), `../implementation_plan.md` §6 (D4-01…D4-09), `../../pre-phase_4_remediation/tier3_contracts.md`, `../../architecture/tier3_persona_architecture.md`.
 **Constraint:** this plan adds no architectural decision beyond those approved. Where a required detail was left open by an approved decision it is completed here and flagged (§7).
 
@@ -49,7 +49,7 @@ No new package directory is created: `persona_worker.py` sits in the existing `s
 2. A field tagged `derived` is rejected unless it is one of the contract's defined derivations — `financial_ratios` (from `accounting_profile`) and `p90_pd` (from `pd_band.p90`). This closes the current SC-01…SC-04 inconsistency where `revenue_growth_rate`/`concentration_flag` are tagged `derived` with no derivation.
 3. No new cross-field requirement beyond the above: an absent value stays `None`, and `None` is not an error for Tier 3 fields (the persona records a limitation).
 
-**Versioning.** No `v3`. The additions are optional, no existing field changes meaning, and existing v2 fixtures already carry the provenance tags. ADR-016 records this and supersedes the `system_design.md` §7 note that expected a version bump.
+**Versioning.** No `v3`. The additions are optional, no existing field changes meaning, and existing v2 fixtures already carry the provenance tags. ADR-016 records this and supersedes the former reserved-field note that expected a version bump.
 
 **Seed-case completion.** Each of SC-01…SC-04 is populated from evidence already in the fixture or from an explicit synthetic value recorded in `synthetic_assumptions`. A mapping table is produced as stage evidence. SC-01's `credit_rating`/`pd` incoherence and SC-04's role label are resolved per clarification Q-1/Q-3. Verdicts and financial ratios are not rewritten.
 

@@ -25,7 +25,7 @@ Same discipline as Phase 0's plan: nothing below has been built, every decision 
 
 ## 2. Decision Log Summary (Inherited from Phase 0)
 
-Carried forward, not relitigated: dataset is Kaggle Company Bankruptcy Prediction, 6,819×96 (ADR-011); Python 3.12/`uv` (D-0.2); the `tier1_ml`/`pipelines/training` boundary — training code produces the artifact, `tier1_ml` only ever serves it (ADR-010); full CI-blocking automation for promotion gates was deliberately deferred to Phase 5 (D-0.7/ADR-015) — Phase 1 must _demonstrate_ its calibration gate works, but doesn't need to wire it into merge-blocking CI yet. The one item Phase 0 explicitly left open for this phase: the XGBoost-vs-LightGBM model choice (`system_design.md` §7) — that's resolved below, not inherited as a foregone conclusion.
+Carried forward, not relitigated: dataset is Kaggle Company Bankruptcy Prediction, 6,819×96 (ADR-011); Python 3.12/`uv` (D-0.2); the `tier1_ml`/`pipelines/training` boundary — training code produces the artifact, `tier1_ml` only ever serves it (ADR-010); full CI-blocking automation for promotion gates was deliberately deferred to Phase 5 (D-0.7/ADR-015) — Phase 1 must _demonstrate_ its calibration gate works, but doesn't need to wire it into merge-blocking CI yet. The one item Phase 0 explicitly left open for this phase: the XGBoost-vs-LightGBM model choice (then-current `system_design.md` §7; resolved in ADR-027, now in the ADR ledger §3) — that's resolved below, not inherited as a foregone conclusion.
 
 ## 3. Roadmap Assessment for Phase 1
 

@@ -149,4 +149,4 @@ Unchanged from the earlier decision: exact prompt text and few-shot examples, th
 
 ## Note for Stage 6 / Future ADR
 
-If approved, the `limitations` field addition to `PersonaVerdict` and the six evidence-bundle fields in §4 should be folded into `system_design.md` as a new ADR entry (ADR-016) when Stage 6 or Phase 4 formalizes the schema — consistent with how every other decision in this project has been logged at the point it's actually implemented, not before.
+**Resolution:** ADR-016 was accepted on 2026-11-03 and records the additive v2 fields, `PersonaVerdict.limitations`, and the excluded loss fields in `system_design.md` §3. The implemented contract and phase evidence are maintained in their respective source-of-truth documents.

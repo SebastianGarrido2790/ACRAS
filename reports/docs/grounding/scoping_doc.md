@@ -26,7 +26,7 @@ Full detail in `user_story.md`. In brief: an SME credit analyst, a Head of Credi
 
 ## 3. Goal
 
-Reduce SME file turnaround from 5–10 days to under 15 minutes; replace a single PD point estimate with a full risk distribution; produce genuinely divergent, auditable interpretation rather than one blended recommendation; keep every quantitative claim traceable to a deterministic calculation; route contested files to a human rather than auto-resolving them. Tied to the certificate's own timeline: full system through Phase 7 by late September 2026 (Implementation Roadmap, with the schedule risk already documented there).
+Reduce SME file turnaround from 5–10 days to under 15 minutes; replace a single PD point estimate with a full risk distribution; produce genuinely divergent, auditable interpretation rather than one blended recommendation; keep every quantitative claim traceable to a deterministic calculation; route contested files to a human rather than auto-resolving them. The original certificate timeline targeted the full system through Phase 7 by late September 2026; that date has elapsed, and the schedule risk remains in the Implementation Roadmap.
 
 ## 4. End State
 
@@ -77,7 +77,7 @@ An earlier, single-tier version of ACRAS (a direct PD-model-plus-FastAPI proof o
 - [x] Evidence an LLM/agentic approach is the right tool — `capability_profile_gates.md`, completed independently of this document.
 - [x] Goals and metrics aligned with stakeholder priorities — Ana/Rodrigo/Marcela's stories in `user_story.md` map directly onto §3's goals.
 - [ ] Scope shared with relevant stakeholders — honestly: N/A in the conventional sense. This is a solo portfolio build; the "stakeholder review" that exists is this document's own approval cycle, not a team sign-off. Marked unchecked rather than checked dishonestly.
-- [x] Decisions and trade-offs recorded in a decision log — `system_design.md`'s ADR ledger, ADR-001 through ADR-016 (pending).
+- [x] Decisions and trade-offs recorded in a decision log — `system_design.md`'s ADR ledger, ADR-001 through ADR-034 (accepted).
 
 ## 12. What Could Go Wrong
 

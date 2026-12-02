@@ -1,6 +1,6 @@
 # ACRAS Phase 4 — Tier 3 Multi-Agent Persona Layer
 
-**Status:** ✅ **Stage 3 complete 2026-12-01** — Gate 2 passed; all Stage 3 deliverables implemented and verified; Gate 3 conditions evidenced, sign-off requested. Stages 4–6 not started.
+**Status:** ✅ Phase 4 closed 2026-12-02; Stages 0–6 passed and owner sign-off recorded. Phase 5 planning may begin; implementation still requires separate authorization.
 
 Contents:
 
@@ -13,6 +13,6 @@ Contents:
 
 Scope boundary: Phase 4 delivers the Tier 3 persona interpretation layer only — evidence-contract completion, three isolated persona workers, deterministic divergence/escalation, and one bounded report plus in-memory trace. Tier 1 retraining, Tier 2 behavior, threshold calibration and the golden set (Phase 5), durable trace storage and dashboards (Phase 6), and Tier 3 promotion remain out of scope.
 
-Known blockers before implementation: the clarification gate in `001_tier3_persona_layer/spec.md` §7, including Q-1 (the approved Tier 1-confidence selection check cannot pass on the current seed set) and Q-3 (seed-case integrity edits). Gate R-B items remain open but are non-blocking for this decoupled Tier 3 build.
+Clarification gates Q-1–Q-4 are closed and the Phase 4 implementation is verified. Gate R-B upstream items remain open: they do not block this decoupled Tier 3 build, but block the raw-row demo and Phase 5 model-promotion work. See the remediation plan for owner actions.
 
 No credentials are stored in this repository; the live-provider smoke test is opt-in and never part of CI.

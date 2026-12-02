@@ -208,7 +208,7 @@ Stage 5 already includes one deliberate falsification: disabling the data-contra
 **Falsification:** not applicable. This stage checks that documentation reflects what was built — a behavioral mutation has nothing to act on here; the equivalent discipline is simply not accepting a "matches as designed" finding without having actually looked at the file it claims to describe.
 
 **Gate 9 result (2026-09-21):**
-- **ADR-010 through ADR-015:** all filed in `system_design.md` §6, each in Accepted format, verified by line-number check.
+- **ADR-010 through ADR-015:** all filed in the then-current ADR section `system_design.md` §6 (now §3), each in Accepted format, verified by line-number check.
 - **Implementation status table:** Phase 0 row updated from "Not started" → **Complete** with full deliverable inventory and documented exception.
 - **Post-Implementation Review:** all 7 rows populated with real findings; 6 × None severity, 1 × Low (documented Docker CI exception, accepted). No unresolved severities.
 - **Final exit criterion re-run:** `uv run pytest tests/ -v` — **15/15 passed** (Ruff + Pyright + module-size all clean). No regressions since Stage 5.

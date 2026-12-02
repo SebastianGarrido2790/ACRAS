@@ -59,7 +59,7 @@ This package:
 
 ### Gate R-A — hard prerequisites before Phase 4 Tier 3 planning
 
-- [x] **FR3 / loss-field / `p90_pd` reconciliation.** Contract + change note delivered (W-A2) and **applied 2026-11-01** (A-06) across the PRD, Tier 3 architecture, ADR-026, `system_design.md` §7, README, and the schema docstring.
+- [x] **FR3 / loss-field / `p90_pd` reconciliation.** Contract + change note delivered (W-A2) and **applied 2026-11-01** (A-06) across the PRD, Tier 3 architecture, ADR-026, the then-current `system_design.md` §7 deferred-field list (now §4), README, and the schema docstring.
 - [ ] **Tier 3 contracts resolved or explicitly deferred.** Input (W-A2) and verdict (W-A4) resolved; divergence formula/threshold, escalation truth table, qualitative grounding, and fallback-near-threshold policy remain evidence-gated (D-03/D-06). D-02 doc/graph reflection not yet applied.
 - [ ] **Seed-set scope + metrics approved; offline harness can exercise recorded verdicts.** Seed contract locked in §5 (A-05); fixtures + harness are Wave C.
 - [ ] **Required decisions recorded; owner approves Phase 4 planning.** Recorded in §1.1 and §7 (approved 2026-10-23).
@@ -127,14 +127,14 @@ The remaining rows (PRD FR3/rubric, tier3 §3–§4, ADR-026 body, README lines 
 
 ### 6.1 Execution record (2026-11-01)
 
-Applied files: `reports/docs/grounding/prd.md` (FR3, FR5, rubric), `reports/docs/architecture/tier3_persona_architecture.md` (§3 table, §4 field list, §5 schema), `reports/docs/architecture/system_design.md` (ADR-026 body, §7 deferred-field list), `README.md` (lines 37/67/96), `src/schemas/evidence_bundle.py` (`financial_ratios` docstring), and `evidence_bundle_v2_contract.md` §3.
+Applied files: `reports/docs/grounding/prd.md` (FR3, FR5, rubric), `reports/docs/architecture/tier3_persona_architecture.md` (§3 table, §4 field list, §5 schema), `reports/docs/architecture/system_design.md` (ADR-026 body, then-current §7 deferred-field list; now §4), `README.md` (lines 37/67/96), `src/schemas/evidence_bundle.py` (`financial_ratios` docstring), and `evidence_bundle_v2_contract.md` §3.
 
 Two consistency fixes were approved with the execution (owner, 2026-11-01) because the change note alone left the PRD contradicting A-01/A-05:
 
 1. **PRD FR5** — ratios derive from the validated `accounting_profile`, never from `raw_features`.
 2. **PRD rubric (Capital)** — `concentration_flag` + `p90_pd`/rating evidence, replacing "capital consumption" (FR3 amendment 1).
 
-Mechanical consequences: `system_design.md` §7 no longer lists the two excluded loss-denominated fields, and `tier3_persona_architecture.md` §4 counts five fields, not six. No behavior or code logic changed; the only code edit is a Pydantic field docstring.
+Mechanical consequences: the then-current `system_design.md` §7 deferred-field list (now §4) no longer includes the two excluded loss-denominated fields, and `tier3_persona_architecture.md` §4 counts five fields, not six. No behavior or code logic changed; the only code edit is a Pydantic field docstring.
 
 ## 7. Decision register
 
@@ -174,4 +174,4 @@ Only the decisions Wave A evidence actually requires are listed. Everything else
 - **W-A5 terminology:** the 3.47% figure is the **mean predicted PD**, not the observed base rate. The test set has 1,364 rows / 44 defaults → observed base rate **3.2258%**. The δ\* shift and Brier/AUC results are unaffected; the post-shift mean PD is 3.47% + 4.10% = 7.57%.
 - **W-A2 source line:** `financial_ratios` is corrected to `accounting_profile` (§5.1); the v2 contract table should be read with this correction.
 - **Tier 3 doc drift:** `decline` → `reject` (D-03), added to the change note (§6) and applied 2026-11-01.
-- **A-06 execution:** PRD FR5 and the Capital rubric clause were corrected alongside the change note (owner-approved 2026-11-01); `system_design.md` §7 field list updated to match the exclusion set (§6.1).
+- **A-06 execution:** PRD FR5 and the Capital rubric clause were corrected alongside the change note (owner-approved 2026-11-01); the then-current system-design field list (now §4 Open Implementation Notes) was updated to match the exclusion set (§6.1).

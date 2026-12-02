@@ -28,7 +28,7 @@ The architectural intent is *bounded authority*: the LLM layer is assumed untrus
 
 ## 2. Architecture Decisions Before Implementation
 
-These are the standing decisions the implementation must satisfy. Their full rationale and consequences are recorded as Accepted ADRs in `system_design.md` §6; this section is the pre-implementation contract, not a duplicate of the ADR log.
+These are the standing decisions the implementation must satisfy. Their full rationale and consequences are recorded as Accepted ADRs in `system_design.md` §3; this section is the pre-implementation contract, not a duplicate of the ADR log.
 
 | Decision | Constraint it imposes | ADR |
 | --- | --- | --- |

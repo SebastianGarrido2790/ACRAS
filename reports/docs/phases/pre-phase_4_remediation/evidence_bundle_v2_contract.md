@@ -75,12 +75,12 @@ A `v2` fixture is rejected when any of the following hold:
 | `reports/docs/architecture/tier3_persona_architecture.md` §3 (Capital row) | "Capital-consumption estimate, concentration flag" | "concentration flag and `p90_pd`/rating evidence (PD-based cost-of-capital proxy)." |
 | `reports/docs/architecture/tier3_persona_architecture.md` §3 (CRO row) | "P90 loss band, covenant/qualitative risk flags" | "`p90_pd` (scenario-conditional PD), covenant/qualitative risk flags." |
 | `reports/docs/architecture/tier3_persona_architecture.md` §4 (field list) | `tail_loss_estimate` and `capital_consumption_estimate` listed | Remove both; add `p90_pd` (reference to `pd_band.p90`). |
-| `reports/docs/architecture/system_design.md` §6 ADR-026 body | "P90 loss distribution / tail-loss interpretation" | Restate as PD-percentile interpretation with the R-07 "no removal without provenance" rationale. |
+| `reports/docs/architecture/system_design.md` §3 ADR-026 body | "P90 loss distribution / tail-loss interpretation" | Restate as PD-percentile interpretation with the R-07 "no removal without provenance" rationale. |
 | `README.md` lines 37/67 | "P10/P50/P90 loss and default bands" / "Loss & Default Distributions" | "P10/P50/P90 default-probability bands" (loss deferred). |
 | `README.md` line 96 (persona rubric) | "tail loss, covenants" | "`p90_pd` (scenario-conditional PD), covenants". |
 | `reports/docs/grounding/prd.md` line 58 (FR5) — added at execution | "from verified raw features (ADR-033)" | "from the validated `accounting_profile` (ADR-033), never from `raw_features`" (A-01/A-05). |
 | `reports/docs/grounding/prd.md` line 125 (Capital rubric) — added at execution | "Capital weighted toward capital consumption and concentration" | "Capital weighted toward `concentration_flag` and `p90_pd`/rating evidence (PD-based cost-of-capital proxy)" (FR3 amendment 1). |
-| `reports/docs/architecture/system_design.md` §7 deferred-field list — added at execution | lists `tail_loss_estimate` and `capital_consumption_estimate` | `p90_pd` by reference to `pd_band.p90`; the two loss-denominated fields noted as excluded. |
+| Then-current `reports/docs/architecture/system_design.md` §7 deferred-field list (now §4; note closed by ADR-016) | listed `tail_loss_estimate` and `capital_consumption_estimate` | `p90_pd` by reference to `pd_band.p90`; the two loss-denominated fields are excluded. |
 
 Line numbers were verified at application time after the `cb979d4` docs refactor (`groundedness/` → `grounding/`).
 

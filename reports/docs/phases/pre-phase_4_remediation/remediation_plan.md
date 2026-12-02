@@ -243,9 +243,9 @@ Then present a human decision on whether to retain the frozen artifact with that
 
 ### R-12 · Documentation drift sweep
 
-- `system_design.md` §6 introduction says implementing code does not exist, despite completed Phase 1–3 implementation and ADR-034.
-- README's ADR ledger/tree references should be reconciled with current ADR-034 and `reports/docs/phases/phase_3/` structure.
-- `scoping_doc.md` retains a late-September target and says ADR-001 through ADR-016 are pending; both are stale relative to Phase 3 closure and the accepted ledger.
+- **Resolved 2026-12-02:** the `system_design.md` §3 introduction now describes the accepted ADR ledger and points implementation truth to §2, rather than claiming that implementation does not exist.
+- **Resolved:** README ADR/tree references reflect ADR-034 and the Phase 3 document structure; the architecture blueprint and implemented-state/ADR record are separately indexed.
+- **Resolved 2026-12-02:** `scoping_doc.md` no longer says ADR-001 through ADR-016 are pending; it points to the accepted ADR-001…ADR-034 ledger and labels the late-September 2026 schedule as an elapsed original target.
 - `params.yaml` simulation settings lack nearby ADR references for the implemented simulation/extraction behavior; add references only if the project retains the code-link convention for configuration.
 - Other routing-file typo/duplication cleanup is unrelated to the Phase 4 gate; keep it out of this remediation unless separately requested.
 
@@ -364,7 +364,7 @@ Remaining inputs are the evidence-first returns under §4, the W-A2 contract tab
 - **Amendment 1 — apply consistently.** `capital_consumption_estimate` has the same LGD/EAD and risk-weight dependency as `tail_loss_estimate`. W-A2 decides **all loss-denominated fields as a set** and defaults to excluding both; any retained field is `synthetic` with tagged assumptions, or the consuming rubric is reworded.
 - **Amendment 2 — bind, don't copy, and label.** `p90_pd` references `pd_band.p90` (no duplicate value); `pd_tail_spread` is added only if a rubric consumes it; schema and rubric label it a **scenario-conditional PD under assumed parameters (R-09)**, not estimation uncertainty. PRD's "weighted toward P90 tail loss" rubric line changes accordingly. The FR3 clarification stays minimal: Tier 2 emits P10/P50/P90 default-probability bands; loss bands are deferred until LGD/EAD are in scope. It proceeds through change-management.
 
-**Flagged for change-management (not edited by this approval):** `system_design.md` §6 ADR-026 body ("P90 loss distribution / tail-loss interpretation") must be restated with the R-07 "no removal without provenance" rationale; `tier3_persona_architecture.md` §3–§4; README "loss/default bands" references (lines 37/67/96). The minimal FR3 scope is approved; the wider loss-language sweep remains in R-12.
+**Flagged for change-management (not edited by this approval):** `system_design.md` §3 ADR-026 body ("P90 loss distribution / tail-loss interpretation") must be restated with the R-07 "no removal without provenance" rationale; `tier3_persona_architecture.md` §3–§4; README "loss/default bands" references (lines 37/67/96). The minimal FR3 scope is approved; the wider loss-language sweep remains in R-12.
 
 ### 9.3 Wave A return approval (2026-10-23)
 

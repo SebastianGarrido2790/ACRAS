@@ -1,6 +1,6 @@
 # Phase 5 — Evaluation Harness & Governance Gates
 
-**Status:** Draft for owner review. Recommendations are not approvals or implementation authorization.
+**Status:** Draft for owner review; Batch 1 decisions approved/acknowledged. Batch 2 and 3 remain pending.
 **Planning baseline:** 2026-12-02
 **Phase status:** Planning; no Phase 5 implementation authorized by this document.
 
@@ -51,7 +51,7 @@ Read-only repository inspection for this draft. No tests, training, DVC reproduc
 | --- | --- | --- |
 | DVC topology | Live `dvc.yaml` contains the three-stage graph, while its header and older Wave A records describe a draft and a live `validate → stub_train` graph. The remote remains absent. | Reconcile the as-built record and determine whether Phase 5 CI should execute the graph. Do not infer reproducibility from the YAML alone. |
 | R-15 status | Current source/tests implement an ephemeral, non-mutating suite build; remediation and Phase 4 residual records still say the GX mutation is open. | Verify the non-mutation behavior in the approved test run, then update the status record through the normal documentation closeout. |
-| A-04 model disposition | The remediation approval records retain/no-retrain for the frozen model; the calibration disclosure and Phase 4 residuals still say the freeze/retrain decision is pending/open. | Confirm which owner decision is in force and distinguish “retain/no retrain” from “independent final model evaluation complete.” |
+| A-04 model disposition | The remediation approval and this Phase 5 Batch 1 approval retain/no-retrain for the frozen model; the calibration disclosure and Phase 4 residuals still say the freeze/retrain decision is pending/open. | Reconcile the stale status wording. Retaining the model does not mean an independent final model evaluation is complete. |
 | Calibration bound | Current config and Phase 1 decision records use Brier `0.030` and AUC `0.850`; the scoping document still calls the numeric calibration bound unfixed. | Preserve the implemented/accepted thresholds unless the owner explicitly supersedes them; correct the stale requirement wording during phase closeout. |
 | Grounding scope | The PRD/scoping/runbook and blueprint mention a grounding metric/check; the Phase 4 feature spec deferred qualitative LLM-judge grounding and implemented deterministic numeric grounding only. | Decide whether qualitative grounding is a Phase 5 release gate, a qualification experiment, or deferred. Do not bundle it into divergence scoring. |
 
@@ -95,13 +95,13 @@ Candidates are planning hypotheses, not approved commitments. Create SDD specs o
 
 ## 5. Decision Log Summary
 
-All Phase 5 decisions below are proposed or unresolved; none is approved by this draft.
+**Batch 1 decisions D5-01…D5-03 were approved/acknowledged by the owner on 2026-12-02.** Batch 2 and Batch 3 decisions remain proposed or unresolved.
 
 | ID | Decision | Approval required | Status |
 | --- | --- | --- | --- |
-| D5-01 | Keep model-calibration evidence and Tier 3 persona-golden evidence as separate versioned assets. | No — one viable option under the metric semantics. | Proposed record-only |
-| D5-02 | Preserve the current Tier 1 thresholds and model disposition unless separately superseded. | No to preserving; yes to any change or retraining. | Proposed record-only; A-04 status needs reconciliation |
-| D5-03 | Decide whether/how full DVC training/promotion runs in CI, given the missing remote, absent lock evidence, and no retraining authorization. | Yes | Unresolved; recommend bounded readiness qualification |
+| **D5-01** | **Keep model-calibration evidence and Tier 3 persona-golden evidence as separate versioned assets.** | No — one viable option under the metric semantics. | ✅ **Approved / acknowledged — 2026-12-02 (Batch 1)** |
+| **D5-02** | **Preserve the current Tier 1 thresholds and frozen model; no retraining or threshold change.** | No to preserving; yes to any change or retraining. | ✅ **Approved — 2026-12-02 (Batch 1)**; reconcile stale A-04 status wording |
+| **D5-03** | **Use the hybrid CI/DVC boundary: offline PR gate tests; DVC readiness qualification before deciding full-DVC CI placement.** | Yes | ✅ **Approved — 2026-12-02 (Batch 1)**; full-DVC placement remains evidence-gated |
 | D5-04 | Approve Tier 3 divergence operating target and threshold-selection protocol; retain Tier 1 confidence threshold only as provisional. | Yes for divergence target/final threshold; no to retaining `.30` as provisional. | Proposed / unresolved on numeric value |
 | D5-05 | Decide which Tier 3 evaluation is required for CI and what “promotion blocked” means without a Tier 3 promotion service. | Yes | Unresolved; recommend offline + separately authorized candidate evaluation |
 | D5-06 | Decide qualitative grounding gate vs qualification vs deferral. | Yes if added to scope or any new LLM evaluation call is authorized. | Unresolved; recommend short qualification before commitment |
@@ -110,7 +110,7 @@ All Phase 5 decisions below are proposed or unresolved; none is approved by this
 
 | Batch | Decisions | Why this order |
 | --- | --- | --- |
-| 1 — readiness and data | D5-01, D5-02, D5-03 | Establish what evidence is valid and whether a data-backed DVC job is feasible before designing gate execution. |
+| **1 — readiness and data** | **D5-01, D5-02, D5-03 — ✅ Approved / acknowledged 2026-12-02** | Establish what evidence is valid and whether a data-backed DVC job is feasible before designing gate execution. |
 | 2 — Tier 3 gate contract | D5-04, D5-05 | Agree on the success bar, threshold policy, evaluation inputs, and the boundary CI actually blocks. |
 | 3 — optional quality scope | D5-06 | Add qualitative grounding only if a small qualification shows sufficient value for its cost and reliability. |
 
@@ -131,11 +131,11 @@ All Phase 5 decisions below are proposed or unresolved; none is approved by this
 
 **Trade-offs.** A is superficially simpler but would make calibration results invalid or misleading. B adds a small amount of asset organization while preserving the meaning and provenance of each metric.
 
-**Recommendation.** **B.** Treat model calibration and persona divergence as different evaluation problems. Keep the current public dataset's entity-type caveat visible; do not claim population representativeness from the Tier 3 fixtures.
+**Recommendation.** **B. Treat model calibration and persona divergence as different evaluation problems.** Keep the current public dataset's entity-type caveat visible; do not claim population representativeness from the Tier 3 fixtures.
 
-**Approval.** No approval required — only one viable option exists under the metric semantics.
+**Approval.** No approval required — only one viable option exists under the metric semantics. Owner acknowledged 2026-12-02 (Batch 1).
 
-**Decision status.** Proposed record-only; approval not required.
+**Decision status.** ✅ **Approved / acknowledged — 2026-12-02 (Batch 1).**
 
 **Consequences.** SDDs must identify separate labels, provenance, and limitations for each asset. A numerical Brier result must never be computed from the persona golden set.
 
@@ -154,11 +154,11 @@ All Phase 5 decisions below are proposed or unresolved; none is approved by this
 
 **Trade-offs.** A is narrow, preserves the accepted model/promotion contract, and supports an offline negative control. B may improve the model or criterion but expands scope, risks reusing selection-contaminated evidence, and is not required to prove the gate works.
 
-**Recommendation.** **A.** Preserve the current thresholds and no-retrain posture. The calibration bar in the scoping document should be reconciled with the existing accepted configuration; do not silently interpret its stale “not yet fixed” note as permission to change values.
+**Recommendation.** **A. Preserve the current thresholds and no-retrain posture.** The calibration bar in the scoping document should be reconciled with the existing accepted configuration; do not silently interpret its stale “not yet fixed” note as permission to change values.
 
-**Approval.** No approval required to preserve the current accepted values. Owner approval is required before any retraining, threshold change, or new model promotion.
+**Approval.** No approval required to preserve the current accepted values. Owner approval is required before any retraining, threshold change, or new model promotion. Owner approval recorded 2026-12-02 (Batch 1).
 
-**Decision status.** Proposed record-only. **A-04 disposition is not treated as settled until the conflicting records are reconciled.**
+**Decision status.** ✅ **Approved — 2026-12-02 (Batch 1).** A-04 retain/no-retrain is confirmed for Phase 5; the independent final evaluation remains incomplete, and stale record wording must be reconciled.
 
 **Consequences.** The Phase 5 Tier 1 negative control should exercise the actual export guard without requiring a fresh model fit. Report the current model's selection-leakage limitation accurately.
 
@@ -166,7 +166,7 @@ All Phase 5 decisions below are proposed or unresolved; none is approved by this
 
 **Question.** Should each PR run the full `validate → train → evaluate_gate` DVC graph, or should CI remain hermetic and test promotion with controlled inputs?
 
-**Context.** The accepted CI plan deferred full DVC reproduction to Phase 5. The current workflow does not run DVC. The live `dvc.yaml` has a three-stage graph, but there is no `dvc.lock`, the configured local remote is absent, and the Phase 4 readiness record says A-04/R-14 remain open. A full reproduction trains and promotes; it is not a read-only gate test.
+**Context.** The accepted CI plan deferred full DVC reproduction to Phase 5. The current workflow does not run DVC. The live `dvc.yaml` has a three-stage graph, but there is no `dvc.lock` and the configured local remote is absent. An older Phase 4 readiness record lists A-04/R-14 as open; Batch 1 now confirms retain/no-retrain for A-04, while R-14 remains open. A full reproduction trains and promotes; it is not a read-only gate test.
 
 **Governing requirements.** PRD FR11/12; INV-3/7; ADR-007/010/015/027; A-04 and R-14/R-15 records.
 
@@ -180,9 +180,9 @@ All Phase 5 decisions below are proposed or unresolved; none is approved by this
 
 **Recommendation.** **C, with the full-DVC placement unresolved until readiness evidence exists.** First reconcile the live graph and stale records, verify clean-clone data access and R-15 non-mutation, then propose a bounded DVC run. Do not run training or promotion as part of this planning work. If full `dvc repro` remains out of CI, record the approved disposition rather than silently dropping the earlier deferral.
 
-**Approval.** Yes — owner approval is required for the DVC qualification run and the eventual CI execution boundary. Any DVC run that trains/promotes also needs operation-scoped authorization.
+**Approval.** The owner approved the hybrid boundary and readiness-qualification approach on 2026-12-02 (Batch 1). This does not authorize remote provisioning, a DVC reproduction that trains/promotes, or any artifact promotion; those require separate authorization.
 
-**Decision status.** Unresolved; recommendation pending owner approval and readiness evidence.
+**Decision status.** ✅ **Approved — 2026-12-02 (Batch 1), with full-DVC CI placement still evidence-gated.**
 
 **Consequences.** Candidate SDDs must not depend on data that a clean CI runner cannot retrieve. Keep an offline negative control even if a DVC job is later added. Reconcile the DVC graph/header and A-04/R-14/R-15 status before claiming CI reproducibility.
 

@@ -1,6 +1,6 @@
 # Phase 5 — Evaluation Harness & Governance Gates
 
-**Status:** Draft for owner review; Batch 1 decisions approved/acknowledged. Batch 2 and 3 remain pending.
+**Status:** Draft for owner review; Batches 1 and 2 approved. Batch 3 remains pending.
 **Planning baseline:** 2026-12-02
 **Phase status:** Planning; no Phase 5 implementation authorized by this document.
 
@@ -95,15 +95,15 @@ Candidates are planning hypotheses, not approved commitments. Create SDD specs o
 
 ## 5. Decision Log Summary
 
-**Batch 1 decisions D5-01…D5-03 were approved/acknowledged by the owner on 2026-12-02.** Batch 2 and Batch 3 decisions remain proposed or unresolved.
+**Batches 1 and 2 were approved by the owner on 2026-12-02.** Batch 3 remains proposed or unresolved. Approval of the Batch 2 evaluation method does not pre-approve a final numeric threshold.
 
 | ID | Decision | Approval required | Status |
 | --- | --- | --- | --- |
 | **D5-01** | **Keep model-calibration evidence and Tier 3 persona-golden evidence as separate versioned assets.** | No — one viable option under the metric semantics. | ✅ **Approved / acknowledged — 2026-12-02 (Batch 1)** |
 | **D5-02** | **Preserve the current Tier 1 thresholds and frozen model; no retraining or threshold change.** | No to preserving; yes to any change or retraining. | ✅ **Approved — 2026-12-02 (Batch 1)**; reconcile stale A-04 status wording |
 | **D5-03** | **Use the hybrid CI/DVC boundary: offline PR gate tests; DVC readiness qualification before deciding full-DVC CI placement.** | Yes | ✅ **Approved — 2026-12-02 (Batch 1)**; full-DVC placement remains evidence-gated |
-| D5-04 | Approve Tier 3 divergence operating target and threshold-selection protocol; retain Tier 1 confidence threshold only as provisional. | Yes for divergence target/final threshold; no to retaining `.30` as provisional. | Proposed / unresolved on numeric value |
-| D5-05 | Decide which Tier 3 evaluation is required for CI and what “promotion blocked” means without a Tier 3 promotion service. | Yes | Unresolved; recommend offline + separately authorized candidate evaluation |
+| **D5-04** | **Use labeled cases to select/report the divergence operating point; keep the confidence threshold provisional.** | Yes for divergence target/final threshold; no to retaining `.30` as provisional. | ✅ **Approved method — 2026-12-02 (Batch 2); final numeric criteria remain evidence-dependent** |
+| **D5-05** | **Use offline CI controls plus versioned provider-backed candidate evaluation before promotion-ready status.** | Yes | ✅ **Approved hybrid boundary — 2026-12-02 (Batch 2); merge-blocking policy must be verified** |
 | D5-06 | Decide qualitative grounding gate vs qualification vs deferral. | Yes if added to scope or any new LLM evaluation call is authorized. | Unresolved; recommend short qualification before commitment |
 
 ### Recommended approval batches
@@ -111,7 +111,7 @@ Candidates are planning hypotheses, not approved commitments. Create SDD specs o
 | Batch | Decisions | Why this order |
 | --- | --- | --- |
 | **1 — readiness and data** | **D5-01, D5-02, D5-03 — ✅ Approved / acknowledged 2026-12-02** | Establish what evidence is valid and whether a data-backed DVC job is feasible before designing gate execution. |
-| 2 — Tier 3 gate contract | D5-04, D5-05 | Agree on the success bar, threshold policy, evaluation inputs, and the boundary CI actually blocks. |
+| **2 — Tier 3 gate contract** | **D5-04, D5-05 — ✅ Approved 2026-12-02** | Agree on the success bar, threshold policy, evaluation inputs, and the boundary CI actually blocks. |
 | 3 — optional quality scope | D5-06 | Add qualitative grounding only if a small qualification shows sufficient value for its cost and reliability. |
 
 ## 6. Decisions
@@ -204,9 +204,9 @@ Candidates are planning hypotheses, not approved commitments. Create SDD specs o
 
 **Recommendation.** **B for the selection method; C for the final number until the cases are scored.** Use the proposed `>= 90%` engineered-divergence detection target as a candidate bar, not an approved threshold. Report false escalation on expected-converge cases alongside it. If the set cannot support an acceptable operating point, return to the owner; do not lower the bar or force escalation silently.
 
-**Approval.** Yes — owner approval is required for the 90% target and any acceptable false-escalation bar. The final numeric threshold remains evidence-dependent.
+**Approval.** Owner approved the evidence-based selection/reporting method on 2026-12-02 (Batch 2). The `>= 90%` figure remains a candidate for evaluation, not a final pass threshold; any final detection target or false-escalation limit requires review of the scored evidence.
 
-**Decision status.** Proposed method; numeric target and operating point unresolved.
+**Decision status.** ✅ **Approved method — 2026-12-02 (Batch 2).** Candidate metric targets and the numeric operating point remain unresolved pending evaluation evidence and owner review.
 
 #### D5-04b — Tier 1 confidence threshold
 
@@ -234,9 +234,9 @@ Candidates are planning hypotheses, not approved commitments. Create SDD specs o
 
 **Recommendation.** **C, subject to owner approval of the promotion boundary.** Keep regular PR checks offline. For the roadmap exit demonstration, include a negative control that simulates a deliberately non-divergent candidate and proves the evaluator rejects it. Do not claim that this control proves live prompt quality. Require a versioned candidate evaluation before any Tier 3 configuration is called promotion-ready.
 
-**Approval.** Yes — the owner must approve the boundary, whether provider-backed evaluation is a required check, and whether repository branch protection must require the check.
+**Approval.** Owner approved the hybrid boundary on 2026-12-02 (Batch 2): offline CI controls plus versioned provider-backed evaluation before promotion-ready status. Repository branch-protection settings were not changed; verify the required-check policy before claiming that a failing job blocks merges.
 
-**Decision status.** Unresolved; recommendation pending approval.
+**Decision status.** ✅ **Approved hybrid boundary — 2026-12-02 (Batch 2).** Merge-blocking policy and provider-backed evaluation execution details remain to be verified/defined in the approved SDD.
 
 **Consequences.** The SDD must define the candidate identity, expected labels, evaluator failure contract, artifact/version record, and the exact CI/release action blocked. Any LLM evaluation call must use the existing gateway; divergence itself remains deterministic and is never scored by an LLM judge.
 

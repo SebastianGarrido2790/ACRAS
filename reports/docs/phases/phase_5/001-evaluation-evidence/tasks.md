@@ -1,10 +1,10 @@
 # Tasks — 001 Evaluation Evidence
 
-**Status:** APPROVED — owner approved 2026-12-02. Tasks are not executable until the Phase 5 execution plan and Stage 0 gate are approved.
+**Status:** APPROVED — owner approved 2026-12-02. Stage 1 authorization recorded 2026-12-03; EV-T01 is complete and remaining tasks are pending.
 
 Phase-level order and gates are controlled by [`../execution_plan.md`](../execution_plan.md). These tasks implement only P5-01 and do not replace phase stages.
 
-## EV-T01 — Add the test-only evaluation record validator
+## EV-T01 — Add the test-only evaluation record validator ✅ **Complete 2026-12-03**
 
 - **Objective:** Parse and validate the Tier 1 control records and Tier 3 case manifest without changing `EvidenceBundle`.
 - **Requirements:** P5-EV-01/03/04/05.
@@ -12,7 +12,8 @@ Phase-level order and gates are controlled by [`../execution_plan.md`](../execut
 - **Dependencies:** Approved P5-01 `spec.md` and `plan.md`.
 - **Affected components:** `tests/evaluation_support.py`.
 - **Done when:** Unknown labels, missing version metadata, duplicate IDs, and missing fixture references are rejected; existing v2 bundles still validate unchanged.
-- **Validation:** Focused unit tests for valid and invalid records; Ruff/Pyright.
+- **Validation:** `uv run pytest tests/unit/test_evaluation_evidence.py -q` — 19 passed; `uv run ruff check tests/evaluation_support.py tests/unit/test_evaluation_evidence.py` — passed; `uv run pyright` — 0 errors/warnings; module-size check — passed.
+- **Evidence:** Test-first red collection failed because `tests.evaluation_support` did not yet exist; after adding the validator/loader, the focused suite passed. Existing EvidenceBundle v2 fixtures load unchanged.
 
 ## EV-T02 — Version Tier 1 gate-control cases
 

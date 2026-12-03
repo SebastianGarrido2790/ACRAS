@@ -109,4 +109,4 @@ These paths are proposed implementation boundaries, not new architectural compon
 - **Approved scope:** start with 20 Tier 3 cases, retain SC-01…SC-05, include converge/diverge/boundary/incomplete coverage, and expand toward 40 only when the coverage review demonstrates a gap.
 - **No new ADR proposed.** These choices reuse the existing fixture, Git, DVC, and evidence-bundle boundaries.
 
-**Approval:** Owner approved 2026-12-02. Tasks are approved for the P5-01 scope but do not begin until the Phase 5 execution plan and Stage 0 gate are approved.
+**Approval:** Owner approved 2026-12-02. Stage 0 passed and Stage 1 was separately authorized 2026-12-03; remaining P5-01 tasks continue under the stage gates.

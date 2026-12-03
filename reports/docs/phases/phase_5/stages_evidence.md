@@ -1,7 +1,7 @@
 # Phase 5 — Stage Evidence
 
 **Phase:** 5 — Evaluation Harness & Governance Gates
-**Status:** Stage 0 passed 2026-12-03; Stages 1–8 not started.
+**Status:** Stage 0 passed; Stage 1 in progress (EV-T01 complete); Stages 2–8 not started.
 **Authority:** `execution_plan.md` controls the stage sequence and gates; this file records observed stage evidence and outcomes.
 
 ## Stage Index
@@ -9,7 +9,7 @@
 | Stage | Name | Status | Evidence |
 | --- | --- | --- | --- |
 | 0 | Pre-Implementation Verification & Dependency Check | Passed — 2026-12-03 | This record |
-| 1 | Evaluation Evidence & Contract Baseline | Not started | — |
+| 1 | Evaluation Evidence & Contract Baseline | In progress — EV-T01 complete; Gate 1 open | This record |
 | 2 | Tier 1 Promotion-Path Gate | Not started | — |
 | 3 | Tier 3 Offline Evaluation & Threshold Evidence | Not started | — |
 | 4 | Tier 3 Candidate Qualification | Not started | — |
@@ -71,4 +71,22 @@ No artificial fault was introduced in Stage 0. The evidence-to-repository checks
 
 **Passed 2026-12-03** for the approved offline Phase 5 scope. Baseline checks passed, SDD/decision approvals were recorded, and DVC/CI limitations are explicit. DVC clean-clone reproduction and repository required-check policy remain unverified; no DVC run or merge-blocking claim is made.
 
-**Stage 1 remains unauthorized.** This authorization and Gate 0 closure do not authorize feature implementation, provider calls, remote provisioning, training, artifact promotion, or any later stage.
+At Stage 0 close, Stage 1 had not yet been authorized. The owner separately authorized Stage 1 on 2026-12-03; Gate 0 itself does not authorize later stages.
+
+## Stage 1 — Evaluation Evidence & Contract Baseline (P5-01)
+
+**Status:** In progress — EV-T01 complete; Gate 1 remains open.
+**Authorization:** Stage 1 implementation authorized by the owner. Work is limited to approved P5-01 tasks.
+
+### EV-T01 — Test-only evaluation record validator
+
+| Item | Evidence |
+| --- | --- |
+| Contract | `tests/evaluation_support.py` validates versioned Tier 1 synthetic gate controls and Tier 3 case manifests; Tier 3 bundle references load as `EvidenceBundle` v2. |
+| Integrity boundaries | Duplicate IDs/references, unknown labels, missing version metadata, invalid vectors, POSIX/Windows path traversal, missing fixtures, and non-v2 bundles are rejected. |
+| TDD evidence | Initial test collection failed because `tests.evaluation_support` did not yet exist; after adding the validator/loader, the focused suite passed. |
+| Focused tests | `uv run pytest tests/unit/test_evaluation_evidence.py -q`: **19 passed**. |
+| Static/module checks | Targeted Ruff passed; Pyright 0 errors/warnings; module-size check passed. |
+| Scope | Test-only helper and unit tests. No evidence assets, production modules, schemas, DVC outputs, or provider calls changed. |
+
+**Remaining tasks:** EV-T02…EV-T05 not started. Tier 1/Tier 3 assets and manifest have not been created or owner-reviewed. Gate 1 is not passed.

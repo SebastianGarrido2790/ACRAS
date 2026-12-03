@@ -1,0 +1,221 @@
+"""Validation tests for the separate Phase 5 evaluation evidence contracts."""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+from typing import Any
+
+import pytest
+from pydantic import ValidationError
+
+from tests.evaluation_support import (
+    load_tier1_gate_controls,
+    load_tier3_golden_set,
+)
+
+FIXTURE_DIR = Path(__file__).parent.parent / "fixtures"
+
+
+def _write_json(path: Path, data: dict[str, Any]) -> Path:
+    path.write_text(json.dumps(data), encoding="utf-8")
+    return path
+
+
+def _tier1_controls() -> dict[str, Any]:
+    return {
+        "set_version": "tier1-controls-test-v1",
+        "source_type": "synthetic_gate_control",
+        "cases": [
+            {
+                "case_id": "T1-PASS",
+                "scenario": "pass",
+                "y_true": [0, 1],
+                "y_prob": [0.01, 0.99],
+                "expected_gate": "pass",
+            },
+            {
+                "case_id": "T1-CALIBRATION-FAIL",
+                "scenario": "calibration_failure",
+                "y_true": [0, 0, 1, 1],
+                "y_prob": [0.80, 0.90, 0.95, 0.99],
+                "expected_gate": "block",
+            },
+            {
+                "case_id": "T1-DISCRIMINATION-FAIL",
+                "scenario": "discrimination_failure",
+                "y_true": [0, 1],
+                "y_prob": [0.03, 0.03],
+                "expected_gate": "block",
+            },
+        ],
+    }
+
+
+def _tier3_manifest(cases: list[dict[str, Any]] | None = None) -> dict[str, Any]:
+    return {
+        "schema_version": "tier3-golden-v1",
+        "set_version": "tier3-golden-test-v1",
+        "cases": cases
+        if cases is not None
+        else [
+            {
+                "case_id": "SC-01",
+                "bundle_fixture": "sc_01_bundle.json",
+                "case_class": "converge",
+                "expected_divergence": "expected_converge",
+                "expected_review_reasons": [],
+                "label_rationale": "Clear-converge control with aligned recommendations.",
+                "source_type": "synthetic",
+            }
+        ],
+    }
+
+
+def test_tier1_control_set_loads_and_is_marked_synthetic(tmp_path: Path) -> None:
+    controls_path = _write_json(tmp_path / "tier1-controls.json", _tier1_controls())
+
+    controls = load_tier1_gate_controls(controls_path)
+
+    assert controls.set_version == "tier1-controls-test-v1"
+    assert controls.source_type == "synthetic_gate_control"
+    assert [case.expected_gate for case in controls.cases] == ["pass", "block", "block"]
+
+
+@pytest.mark.parametrize(
+    "case_update",
+    [
+        {"y_true": [0, 1], "y_prob": [0.5]},
+        {"y_true": [0, 2], "y_prob": [0.1, 0.9]},
+        {"y_true": [0, 1], "y_prob": [-0.1, 1.1]},
+        {"y_true": [0, 1], "y_prob": [float("nan"), 0.9]},
+        {"y_true": [], "y_prob": []},
+    ],
+)
+def test_tier1_controls_reject_invalid_vectors(
+    tmp_path: Path, case_update: dict[str, Any]
+) -> None:
+    data = _tier1_controls()
+    data["cases"][0].update(case_update)
+    controls_path = _write_json(tmp_path / "invalid-tier1-controls.json", data)
+
+    with pytest.raises(ValidationError):
+        load_tier1_gate_controls(controls_path)
+
+
+def test_tier1_controls_reject_duplicate_case_ids(tmp_path: Path) -> None:
+    data = _tier1_controls()
+    data["cases"][1]["case_id"] = data["cases"][0]["case_id"]
+    controls_path = _write_json(tmp_path / "duplicate-tier1-controls.json", data)
+
+    with pytest.raises(ValidationError, match="unique"):
+        load_tier1_gate_controls(controls_path)
+
+
+def test_tier1_controls_require_version_metadata(tmp_path: Path) -> None:
+    data = _tier1_controls()
+    data.pop("set_version")
+    controls_path = _write_json(tmp_path / "unversioned-tier1-controls.json", data)
+
+    with pytest.raises(ValidationError):
+        load_tier1_gate_controls(controls_path)
+
+
+def test_tier3_manifest_loads_referenced_v2_bundle_and_preserves_order(
+    tmp_path: Path,
+) -> None:
+    manifest_data = _tier3_manifest(
+        [
+            {
+                "case_id": "CASE-B",
+                "bundle_fixture": "sc_01_bundle.json",
+                "case_class": "converge",
+                "expected_divergence": "expected_converge",
+                "expected_review_reasons": [],
+                "label_rationale": "Converge control.",
+                "source_type": "synthetic",
+            },
+            {
+                "case_id": "CASE-A",
+                "bundle_fixture": "sc_02_bundle.json",
+                "case_class": "diverge",
+                "expected_divergence": "expected_diverge",
+                "expected_review_reasons": ["divergence_threshold"],
+                "label_rationale": "Engineered-divergence control.",
+                "source_type": "synthetic",
+            },
+        ]
+    )
+    manifest_path = _write_json(tmp_path / "tier3-manifest.json", manifest_data)
+
+    golden_set = load_tier3_golden_set(manifest_path, fixture_dir=FIXTURE_DIR)
+
+    assert golden_set.set_version == "tier3-golden-test-v1"
+    assert [case.record.case_id for case in golden_set.cases] == ["CASE-B", "CASE-A"]
+    assert all(case.bundle.schema_version == "v2" for case in golden_set.cases)
+
+
+def test_tier3_manifest_requires_version_metadata(tmp_path: Path) -> None:
+    data = _tier3_manifest()
+    data.pop("set_version")
+    manifest_path = _write_json(tmp_path / "unversioned-tier3-manifest.json", data)
+
+    with pytest.raises(ValidationError):
+        load_tier3_golden_set(manifest_path, fixture_dir=FIXTURE_DIR)
+
+
+@pytest.mark.parametrize(
+    "case_updates",
+    [
+        [{"case_id": "DUP"}, {"case_id": "DUP"}],
+        [
+            {"case_id": "ONE", "bundle_fixture": "sc_01_bundle.json"},
+            {"case_id": "TWO", "bundle_fixture": "sc_01_bundle.json"},
+        ],
+        [{"case_id": "BAD", "bundle_fixture": "../outside.json"}],
+        [{"case_id": "BAD", "bundle_fixture": "..\\outside.json"}],
+        [{"case_id": "BAD", "case_class": "unknown"}],
+        [{"case_id": "BAD", "expected_divergence": "maybe"}],
+        [{"case_id": "BAD", "source_type": "customer"}],
+    ],
+)
+def test_tier3_manifest_rejects_invalid_metadata(
+    tmp_path: Path, case_updates: list[dict[str, Any]]
+) -> None:
+    base = _tier3_manifest()["cases"][0]
+    cases = [{**base, **update} for update in case_updates]
+    manifest_path = _write_json(
+        tmp_path / "invalid-tier3-manifest.json",
+        _tier3_manifest(cases),
+    )
+
+    with pytest.raises((ValidationError, ValueError)):
+        load_tier3_golden_set(manifest_path, fixture_dir=FIXTURE_DIR)
+
+
+def test_tier3_manifest_rejects_missing_bundle_fixture(tmp_path: Path) -> None:
+    case = _tier3_manifest()["cases"][0]
+    case["bundle_fixture"] = "missing_bundle.json"
+    manifest_path = _write_json(
+        tmp_path / "missing-bundle-manifest.json",
+        _tier3_manifest([case]),
+    )
+
+    with pytest.raises(FileNotFoundError):
+        load_tier3_golden_set(manifest_path, fixture_dir=FIXTURE_DIR)
+
+
+def test_tier3_manifest_rejects_non_v2_bundle(tmp_path: Path) -> None:
+    bundle_path = tmp_path / "not-v2.json"
+    bundle = json.loads((FIXTURE_DIR / "sc_01_bundle.json").read_text(encoding="utf-8"))
+    bundle["schema_version"] = "v1"
+    _write_json(bundle_path, bundle)
+    case = _tier3_manifest()["cases"][0]
+    case["bundle_fixture"] = bundle_path.name
+    manifest_path = _write_json(
+        tmp_path / "not-v2-manifest.json",
+        _tier3_manifest([case]),
+    )
+
+    with pytest.raises(ValueError, match="v2"):
+        load_tier3_golden_set(manifest_path, fixture_dir=tmp_path)

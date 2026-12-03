@@ -1,6 +1,6 @@
 # Feature Specification — 003 Tier 3 Divergence Gate
 
-**Status:** DRAFT — owner approval required before planning or implementation.
+**Status:** APPROVED — owner approved 2026-12-02; planning authorization only.
 **Phase:** Phase 5 — Evaluation Harness & Governance Gates
 **Feature ID:** P5-03
 
@@ -63,7 +63,7 @@ The offline evaluator, negative control, versioned candidate evidence contract, 
 
 - The ≥90% detection level remains an evaluation hypothesis, per the owner's 2026-12-02 choice; it is not a pass/fail requirement yet.
 - The final false-escalation limit and selected numerical operating point are unresolved until the labeled cases are scored and reviewed.
-- The provider-backed case count and call/token/cost/time budget must be approved in the feature plan before a run.
+- **Resolved — provider-backed qualification budget, owner approved 2026-12-02:** evaluate 20 cases; at most 6 gateway calls per case (120 total), at most 60 seconds and $0.05 per case, and a $1.00 aggregate stop threshold. With up to 2 provider attempts per gateway call, the outer bound is 240 provider attempts. Because the current per-case cost check is post-run, this is not a hard in-flight spend ceiling: stop before starting another case when known spend reaches the threshold, record any current-case/unknown-cost overrun, and do not mark the candidate promotion-ready.
 - Verify repository required-check settings before claiming a failing CI job blocks a merge.
 
 ## References

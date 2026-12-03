@@ -1,0 +1,74 @@
+# Tasks — 003 Tier 3 Divergence Gate
+
+**Status:** APPROVED — owner approved 2026-12-02. Tasks are not executable until the Phase 5 execution plan and Stage 0 gate are approved.
+
+Phase-level order and gates are controlled by [`../execution_plan.md`](../execution_plan.md). These tasks implement only P5-03; provider-backed execution has an additional explicit run-authorization gate.
+
+## T3G-T01 — Define deterministic scorecard semantics
+
+- **Objective:** Calculate divergence detection and false divergence escalation without conflating other human-review reasons.
+- **Requirements:** P5-T3-01/03/08/09.
+- **Scope:** Implement pure aggregation over versioned expected labels and production divergence results; define denominators and exclude runtime-incomplete cases from divergence rates.
+- **Dependencies:** Approved P5-03 plan; P5-01 case manifest.
+- **Affected components:** `scripts/tier3_evaluation.py`; `tests/unit/test_tier3_evaluation.py`.
+- **Done when:** Case-level outcomes and aggregates are deterministic; confidence-only review is not counted as divergence false positive; no LLM judge participates.
+- **Validation:** Hand-computable unit cases, permutation/input-order stability, denominator edge cases, exact threshold boundary.
+
+## T3G-T02 — Replay the offline golden set
+
+- **Objective:** Exercise production divergence/escalation behavior against the versioned case set without provider calls.
+- **Requirements:** P5-T3-02/03/06.
+- **Scope:** Load P5-01 cases and recorded structured verdicts; emit a versioned scorecard and limitations.
+- **Dependencies:** T3G-T01; P5-01 Stage 1 gate.
+- **Affected components:** `scripts/tier3_evaluation.py`; `tests/fixtures/tier3_golden_manifest.json`; offline evaluation tests.
+- **Done when:** All eligible cases have a result; invalid/missing records fail closed; output includes case-set/evaluator versions and explicit denominators.
+- **Validation:** Deterministic replay twice produces identical scorecard; no provider/network is called.
+
+## T3G-T03 — Prove non-divergent candidate rejection
+
+- **Objective:** Verify an expected-diverge set with deliberately collapsed persona verdicts cannot be promotion-ready.
+- **Requirements:** P5-T3-04/07/08.
+- **Scope:** Add a fixture/control with unanimous persona verdicts on expected-diverge cases and exercise the scorecard failure path.
+- **Dependencies:** T3G-T01/T02; approved labels.
+- **Affected components:** `tests/unit/test_tier3_evaluation.py`.
+- **Done when:** The candidate is not ready; detection and false-escalation measures are reported separately; no threshold is changed to force a pass.
+- **Validation:** Run the negative control with the current provisional threshold; assert failure/non-readiness and preserve exact score evidence.
+
+## T3G-T04 — Produce operating-point evidence for owner review
+
+- **Objective:** Return the divergence/false-escalation trade-off without silently deciding the final threshold.
+- **Requirements:** P5-T3-03/07/08; D5-04.
+- **Scope:** Generate the scorecard and candidate threshold sweep over the labeled case set, including the proposed ≥90% value as a candidate only.
+- **Dependencies:** T3G-T02/T03.
+- **Affected components:** `scripts/tier3_evaluation.py`; Phase 5 execution-plan Stage 3 record.
+- **Done when:** Case-level scores, denominators, false-divergence counts, candidate operating points, and limitations are recorded; owner review decision is recorded before gate activation.
+- **Validation:** Recompute from the same versioned inputs; confirm no population-performance assertion is emitted.
+
+## T3G-T05 — Build bounded provider-backed candidate runner
+
+- **Objective:** Evaluate a changed candidate configuration on the full initial 20-case set and capture versioned evidence.
+- **Requirements:** P5-T3-05/06/09.
+- **Scope:** Add an explicit manual runner using the existing Tier 3 entry point and gateway; enforce the approved per-case limits and `$1.00` aggregate stop threshold; capture sanitized evidence.
+- **Dependencies:** T3G-T01/T02; Stage 0 and Stage 3 gates; owner authorization for the specific run.
+- **Affected components:** `scripts/evaluate_tier3_candidate.py`; fake-gateway tests.
+- **Done when:** Candidate commit/config/model and case-set versions are recorded; ≤6 calls, 60 seconds, and $0.05 are applied per case; no further case starts after known aggregate cost reaches $1; unknown cost/breach produces no promotion-ready result.
+- **Validation:** Fake-gateway tests cover success, gateway error, fallback, unknown cost, per-case limits, aggregate stop, and no raw completion retention. No live call in tests.
+
+## T3G-T06 — Verify CI remains offline and complete
+
+- **Objective:** Make offline controls part of the existing CI test run without secrets, DVC data, or provider access.
+- **Requirements:** P5-T3-02/04/06.
+- **Scope:** Ensure scorecard and non-divergent negative-control tests are collected by the default `pytest tests/` command; do not add live tests to CI.
+- **Dependencies:** T3G-T01…T03; Phase 5 Stage 0.
+- **Affected components:** `tests/unit/test_tier3_evaluation.py`; `.github/workflows/ci.yml` only if Stage 0 proves the current test job does not collect them.
+- **Done when:** Offline CI detects the non-divergent control; default CI requires no provider credentials or DVC pulls; merge-blocking claims match verified required-check settings.
+- **Validation:** Focused tests and `uv run pytest tests/ -v`; record skips and status.
+
+## Traceability
+
+| Requirement | Task | Validation |
+| --- | --- | --- |
+| P5-T3-01/02/03/09 | T3G-T01/T02 | Deterministic production scorer replay and metric tests |
+| P5-T3-04 | T3G-T03 | Collapsed candidate is not promotion-ready |
+| P5-T3-05/06 | T3G-T05/T06 | Versioned gateway-run evidence; normal CI offline |
+| P5-T3-07/08 | T3G-T03/T04 | Provisional thresholds retained; candidate target reported, not silently adopted |

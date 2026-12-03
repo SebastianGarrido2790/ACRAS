@@ -2,8 +2,8 @@
 
 **Status:** DRAFT — owner approval required before Stage 0. No implementation authorized.
 **Planning baseline:** 2026-12-02
-**Phase decisions:** `implementation_plan.md` D5-01…D5-06 approved/acknowledged; the numerical Tier 3 operating point and grounding qualification budget remain evidence-gated.
-**Feature SDDs:** `001-evaluation-evidence/`, `002-tier1-promotion-ci-gate/`, `003-tier3-divergence-gate/`, `004-grounding-qualification/` — specifications drafted; each remains DRAFT.
+**Phase decisions:** `implementation_plan.md` D5-01…D5-06 approved/acknowledged; the numerical Tier 3 operating point and grounding-gate decision remain evidence-gated. P5-03's 20-case/$1 stop threshold and P5-04's 10-case/$0.50 qualification budget are approved.
+**Feature SDDs:** P5-01…P5-04 spec/plan/tasks approved by 2026-12-03; P5-04 live execution remains separately authorized.
 
 ## 1. Purpose and Execution Discipline
 
@@ -24,14 +24,14 @@ All items below must be satisfied before Stage 0 begins. Pending items mean the 
 | Phase 4 is closed and its owner sign-off is recorded. | Satisfied — 2026-12-02 |
 | Phase 5 decisions D5-01…D5-06 and P5-01…P5-04 scope are approved. | Satisfied — 2026-12-02, subject to the evidence/authorization qualifications recorded in `implementation_plan.md`. |
 | This execution plan is approved. | Pending |
-| Each feature specification is approved. | Pending — all four are DRAFT. |
+| Each feature specification is approved. | Satisfied — P5-01…P5-04 approved. |
 | Workspace/tooling readiness and Stage 0 verification scope are approved. | Pending Stage 0 entry check; no checks run for this planning package. |
-| Feature `plan.md` and `tasks.md` artifacts exist, are approved after their specs, and have no blocking open questions. | Pending — not drafted before spec approval. |
+| Feature `plan.md` and `tasks.md` artifacts exist, are approved after their specs, and have no blocking open questions. | Satisfied for P5-01…P5-04; execution plan and Stage 0 approval remain pending. |
 | Implementation authorization for production changes is recorded separately. | Pending; Stage 0 is verification only. |
 
 If a precondition is unresolved, Stage 0 or the affected later stage remains open. Do not fill gaps with assumed threshold values, credentials, DVC access, or implicit owner consent.
 
-**Stage-specific blockers carried into execution:** the final Tier 3 scorecard bars are reviewed after Stage 3 evidence; the ≥90% value remains a candidate only. Grounding case count/call/token/cost/time limits must be approved before Stage 5. DVC full-reproduction placement and repository required-check policy remain evidence-gated; no remote provisioning or full `dvc repro` is authorized here.
+**Stage-specific blockers carried into execution:** the final Tier 3 scorecard bars are reviewed after Stage 3 evidence; the ≥90% value remains a candidate only. P5-03's provider-evaluation budget is approved as a best-effort aggregate stop threshold; an in-flight overrun is possible and must be recorded, with no promotion-ready result. P5-04's 10-case/$0.50 qualification budget is approved with judge repeatability unmeasured; any actual live run still requires stage authorization. DVC full-reproduction placement and repository required-check policy remain evidence-gated; no remote provisioning or full `dvc repro` is authorized here.
 
 ## 3. Approved Feature Set & Stage Mapping
 
@@ -39,10 +39,10 @@ Only the four accepted Phase 5 features are executable scope. Feature scope acce
 
 | Feature ID | Feature | Approved SDD location | Required stages | Dependencies | Status |
 | --- | --- | --- | --- | --- | --- |
-| `P5-01` | Separate, versioned evaluation evidence and harness contract | `001-evaluation-evidence/` | 0, 1, 3, 6, 8 | D5-01; Phase 1 and Phase 4 evidence | Accepted; spec DRAFT |
-| `P5-02` | Tier 1 dual-gate promotion control in CI | `002-tier1-promotion-ci-gate/` | 0, 2, 6, 7, 8 | D5-02/D5-03; P5-01 asset semantics | Accepted; spec DRAFT |
-| `P5-03` | Tier 3 divergence evaluator and promotion-readiness evidence | `003-tier3-divergence-gate/` | 0, 1, 3, 4, 6, 7, 8 | D5-01/D5-04/D5-05; Phase 4 scorer and fixtures | Accepted; spec DRAFT; operating point evidence-gated |
-| `P5-04` | Qualitative grounding qualification | `004-grounding-qualification/` | 0, 5, 6, 8 | D5-06; P5-01; approved qualification budget | Accepted as qualification only; spec DRAFT; no release gate approved |
+| `P5-01` | Separate, versioned evaluation evidence and harness contract | `001-evaluation-evidence/` | 0, 1, 3, 6, 8 | D5-01; Phase 1 and Phase 4 evidence | Accepted; spec/plan/tasks approved 2026-12-02 |
+| `P5-02` | Tier 1 dual-gate promotion control in CI | `002-tier1-promotion-ci-gate/` | 0, 2, 6, 7, 8 | D5-02/D5-03; P5-01 asset semantics | Accepted; spec/plan/tasks approved 2026-12-02 |
+| `P5-03` | Tier 3 divergence evaluator and promotion-readiness evidence | `003-tier3-divergence-gate/` | 0, 1, 3, 4, 6, 7, 8 | D5-01/D5-04/D5-05; Phase 4 scorer and fixtures | Accepted; spec/plan/tasks approved 2026-12-02; budget approved; operating point evidence-gated |
+| `P5-04` | Qualitative grounding qualification | `004-grounding-qualification/` | 0, 5, 6, 8 | D5-06; P5-01; approved qualification budget | Accepted as qualification only; spec/plan/tasks approved 2026-12-03; live run separately authorized; no release gate approved |
 
 ### 4. Stage Index
 
@@ -67,13 +67,21 @@ reports/docs/phases/phase_5/
 ├── implementation_plan.md
 ├── execution_plan.md
 ├── 001-evaluation-evidence/
-│   └── spec.md                 # DRAFT; plan/tasks after spec approval
+│   ├── spec.md                 # APPROVED 2026-12-02
+│   ├── plan.md                 # APPROVED 2026-12-02
+│   └── tasks.md                # APPROVED 2026-12-02
 ├── 002-tier1-promotion-ci-gate/
-│   └── spec.md                 # DRAFT; plan/tasks after spec approval
+│   ├── spec.md                 # APPROVED 2026-12-02
+│   ├── plan.md                 # APPROVED 2026-12-02
+│   └── tasks.md                # APPROVED 2026-12-02
 ├── 003-tier3-divergence-gate/
-│   └── spec.md                 # DRAFT; numeric bars are evidence-gated
+│   ├── spec.md                 # APPROVED 2026-12-02
+│   ├── plan.md                 # APPROVED 2026-12-02
+│   └── tasks.md                # APPROVED 2026-12-02
 └── 004-grounding-qualification/
-    └── spec.md                 # DRAFT; execution budget is approval-gated
+    ├── spec.md                 # APPROVED 2026-12-03
+    ├── plan.md                 # APPROVED 2026-12-03
+    └── tasks.md                # APPROVED 2026-12-03
 ```
 
 Feature sequencing: P5-01 establishes evidence contracts before P5-02/P5-03. P5-02 and P5-03 have independent deterministic gate controls, but the integrated CI stage waits for both. P5-04 is a bounded qualification only and cannot change the Tier 3 divergence gate.
@@ -111,7 +119,7 @@ Feature lifecycle: `specification → human approval → plan → tasks → impl
 
 **Actions**
 
-1. Define the minimal record shape and provenance for Tier 1 labeled outcomes, candidate PDs, Tier 3 company/evidence cases, expected converge/diverge labels, and any recorded persona responses.
+1. Define the minimal record shape and provenance for Tier 1 synthetic gate-control labels/predictions and Tier 3 company/evidence cases with expected converge/diverge labels. Do not create a fresh Tier 1 quality estimate in this stage.
 2. Keep Tier 1 labels separate from synthetic persona labels. Do not compute Brier score from the persona set.
 3. Preserve the public dataset caveat and the disclosed selection leakage. Gate-control synthetic arrays are control evidence, not model-quality evidence.
 4. Include the Phase 4 SC-01…SC-05 cases as seed/regression inputs where useful; do not label them representative population samples.

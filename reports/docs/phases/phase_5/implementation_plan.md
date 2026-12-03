@@ -103,8 +103,8 @@ Read-only repository inspection for this draft. No tests, training, DVC reproduc
 | **D5-02** | **Preserve the current Tier 1 thresholds and frozen model; no retraining or threshold change.** | No to preserving; yes to any change or retraining. | ✅ **Approved — 2026-12-02 (Batch 1)**; reconcile stale A-04 status wording |
 | **D5-03** | **Use the hybrid CI/DVC boundary: offline PR gate tests; DVC readiness qualification before deciding full-DVC CI placement.** | Yes | ✅ **Approved — 2026-12-02 (Batch 1)**; full-DVC placement remains evidence-gated |
 | **D5-04** | **Use labeled cases to select/report the divergence operating point; keep the confidence threshold provisional.** | Yes for divergence target/final threshold; no to retaining `.30` as provisional. | ✅ **Approved method — 2026-12-02 (Batch 2); final numeric criteria remain evidence-dependent** |
-| **D5-05** | **Use offline CI controls plus versioned provider-backed candidate evaluation before promotion-ready status.** | Yes | ✅ **Approved hybrid boundary — 2026-12-02 (Batch 2); merge-blocking policy must be verified** |
-| **D5-06** | **Run a bounded qualitative-grounding qualification before deciding whether to add a release gate.** | Qualification approved; execution parameters and authorization remain required before provider calls. | ✅ **Qualification approved — 2026-12-02 (Batch 3); gate decision remains evidence-dependent** |
+| **D5-05** | **Use offline CI controls plus versioned provider-backed candidate evaluation before promotion-ready status.** | Yes | ✅ **Approved hybrid boundary — 2026-12-02 (Batch 2); 20-case / $1 evaluation budget approved 2026-12-02; merge-blocking policy must be verified** |
+| **D5-06** | **Run a bounded qualitative-grounding qualification before deciding whether to add a release gate.** | Qualification and 10-case/$0.50 stop-threshold budget approved; separate run authorization remains required. | ✅ **Qualification approved 2026-12-02 (Batch 3); budget approved 2026-12-03; gate decision remains evidence-dependent** |
 
 ### Recommended approval batches
 
@@ -234,9 +234,9 @@ Read-only repository inspection for this draft. No tests, training, DVC reproduc
 
 **Recommendation.** **C, subject to owner approval of the promotion boundary.** Keep regular PR checks offline. For the roadmap exit demonstration, include a negative control that simulates a deliberately non-divergent candidate and proves the evaluator rejects it. Do not claim that this control proves live prompt quality. Require a versioned candidate evaluation before any Tier 3 configuration is called promotion-ready.
 
-**Approval.** Owner approved the hybrid boundary on 2026-12-02 (Batch 2): offline CI controls plus versioned provider-backed evaluation before promotion-ready status. Repository branch-protection settings were not changed; verify the required-check policy before claiming that a failing job blocks merges.
+**Approval.** Owner approved the hybrid boundary on 2026-12-02 (Batch 2): offline CI controls plus versioned provider-backed evaluation before promotion-ready status. The owner approved the initial 20-case qualification budget on 2026-12-02: existing per-case caps of 6 gateway calls, 60 seconds, and $0.05; $1.00 aggregate stop threshold. Since the per-case cost check is post-run, the aggregate threshold is not an in-flight hard ceiling; any overrun or unknown cost is recorded and blocks promotion-ready status. Repository branch-protection settings were not changed; verify the required-check policy before claiming that a failing job blocks merges.
 
-**Decision status.** ✅ **Approved hybrid boundary — 2026-12-02 (Batch 2).** Merge-blocking policy and provider-backed evaluation execution details remain to be verified/defined in the approved SDD.
+**Decision status.** ✅ **Approved hybrid boundary and provider-evaluation budget — 2026-12-02.** Merge-blocking policy remains to be verified.
 
 **Consequences.** The SDD must define the candidate identity, expected labels, evaluator failure contract, artifact/version record, and the exact CI/release action blocked. Any LLM evaluation call must use the existing gateway; divergence itself remains deterministic and is never scored by an LLM judge.
 
@@ -256,9 +256,9 @@ Read-only repository inspection for this draft. No tests, training, DVC reproduc
 
 **Recommendation.** **C.** Do not add an unqualified judge to CI. Approve the qualification only if its scope and provider-call budget are accepted; otherwise choose B and record the metric as deferred rather than imply it is covered.
 
-**Approval.** Owner approved option C on 2026-12-02 (Batch 3): conduct the bounded qualification. This does not approve a mandatory grounding gate or authorize implementation/provider calls; specify the case count, provider-call limit, and cost cap in the approved feature/execution plan before running it. No approval is needed to preserve current deterministic numeric checks and defer qualitative judging if the qualification does not justify a gate.
+**Approval.** Owner approved option C on 2026-12-02 (Batch 3) and approved its initial run budget on 2026-12-03: 10 synthetic claim cases, one Gateway completion per case (maximum 10 Gateway calls, up to 20 provider attempts through fallback), no repair calls, and a `$0.50` aggregate stop threshold. Judge repeatability is not measured in this run. This does not approve a mandatory grounding gate or authorize implementation/provider calls; separate run authorization remains required. No approval is needed to preserve deterministic numeric checks and defer qualitative judging if the qualification does not justify a gate.
 
-**Decision status.** ✅ **Qualification approved — 2026-12-02 (Batch 3).** Whether to adopt a qualitative grounding release gate remains unresolved pending results and a separate owner decision.
+**Decision status.** ✅ **Qualification approved — 2026-12-02 (Batch 3); run budget approved — 2026-12-03.** Whether to adopt a qualitative grounding release gate remains unresolved pending results and a separate owner decision.
 
 **Consequences.** The qualification must use synthetic data, route any model call through the existing gateway, keep the judge isolated from divergence/escalation, and report limitations. A grounding pass rate is not a population guarantee.
 

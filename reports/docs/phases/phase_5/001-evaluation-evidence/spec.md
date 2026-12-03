@@ -1,6 +1,6 @@
 # Feature Specification — 001 Evaluation Evidence
 
-**Status:** DRAFT — owner approval required before planning or implementation.
+**Status:** APPROVED — owner approved 2026-12-02; planning authorization only.
 **Phase:** Phase 5 — Evaluation Harness & Governance Gates
 **Feature ID:** P5-01
 
@@ -57,8 +57,8 @@ The evidence contract and initial datasets are approved, versioned, validated, a
 
 ## 7. Clarification Gate
 
-- Confirm the Tier 1 source used for any actual calibration report. Until independently justified, use synthetic arrays only to prove gate sensitivity and do not claim fresh model calibration.
-- Confirm the Tier 3 case composition and exact case count in the feature plan; preserve the PRD’s approximate 20–40 range unless new evidence justifies a change.
+- **Resolved — Tier 1 evidence:** use deterministic synthetic arrays only for gate-sensitivity controls. Do not claim a fresh calibration estimate; retain the existing dataset disclosure and selection-leakage caveat.
+- **Resolved — Tier 3 seed-set scope:** begin with 20 synthetic cases, retaining SC-01…SC-05 and covering converge, diverge, threshold/boundary, and incomplete-evidence cases. Incomplete-evidence cases still have valid persona verdicts and a converge/diverge label; runtime worker-failure controls are separate. Expand toward 40 only if the coverage review finds a gap. The feature plan records the initial coverage matrix.
 
 ## References
 

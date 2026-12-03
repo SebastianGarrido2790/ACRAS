@@ -1,6 +1,6 @@
 # Feature Specification — 004 Grounding Qualification
 
-**Status:** DRAFT — qualification approved in principle; feature specification and execution budget require owner approval.
+**Status:** APPROVED — owner approved 2026-12-03. The qualification is approved; any resulting release gate is not.
 **Phase:** Phase 5 — Evaluation Harness & Governance Gates
 **Feature ID:** P5-04
 
@@ -30,7 +30,7 @@ The project has deterministic numeric grounding checks, but no qualitative claim
 - **P5-GR-01:** The qualification MUST use only synthetic evidence and annotated claims.
 - **P5-GR-02:** Each evaluated claim MUST be traceable to its expected support label and source evidence.
 - **P5-GR-03:** Any LLM judge call MUST use the existing gateway and must be isolated from the divergence/escalation decision path.
-- **P5-GR-04:** The qualification MUST report misses, false flags, repeatability, provider/model version, latency, usage, cost or explicit unknown, and failure states.
+- **P5-GR-04:** The qualification MUST report misses, false flags, provider/model version, latency, usage, cost or explicit unknown, and failure states. It MUST report judge repeatability only if repeated judge calls are run; otherwise it MUST state that repeatability was not measured.
 - **P5-GR-05:** The outcome MUST be a qualification report and recommendation only; it MUST NOT enable a release gate or alter promotion behavior.
 - **P5-GR-06:** If the approved call/time/cost budget is reached, execution stops and reports partial evidence without treating missing results as passes.
 
@@ -45,7 +45,7 @@ The project has deterministic numeric grounding checks, but no qualitative claim
 
 1. The case set contains supported and unsupported claim controls with traceable evidence.
 2. Each candidate check's misses and false flags are reported against the labels.
-3. Any provider-backed result is gateway-routed, versioned, budgeted, and records unknown cost explicitly.
+3. Any provider-backed result is gateway-routed, versioned, budgeted, and records unknown cost explicitly; judge repeatability is reported as not measured under the approved one-call-per-case budget.
 4. The qualification report states limitations and makes no population-level claim.
 5. No mandatory grounding gate is added without a separate owner decision and approved scope change.
 
@@ -53,16 +53,11 @@ The project has deterministic numeric grounding checks, but no qualitative claim
 
 The bounded experiment is completed within its approved limits, its result is documented, and the owner decides whether to defer or propose a separately specified grounding gate. The qualification itself does not make the system promotion-ready.
 
-## 7. Blocking Clarification Gate
+## 7. Clarification Gate
 
-Before the qualification plan can be approved or run, the owner must approve:
+**Resolved — owner approved 2026-12-03:** use 10 synthetic claim cases, one Gateway completion per case (maximum 10 Gateway calls and up to 20 provider attempts through fallback), no repair calls, and a `$0.50` aggregate stop threshold. Judge repeatability is **not measured** under this budget; report it as unmeasured and make no reliability claim.
 
-1. The claim-case count and case composition.
-2. The maximum provider calls and tokens.
-3. The total cost cap and timeout.
-4. The stop condition for partial or failed runs.
-
-No values are assumed in this draft.
+Use existing provider request timeouts and a 512-token output cap per judge response. The aggregate cost threshold is checked after each completion and is not a hard in-flight ceiling; record any overrun/unknown cost and stop before starting another case. Execute only after the feature plan and Phase 5 stage are approved and the live run is separately authorized.
 
 ## References
 

@@ -5,6 +5,8 @@
 **Phase decisions:** `implementation_plan.md` D5-01…D5-06 approved/acknowledged; the numerical Tier 3 operating point and grounding-gate decision remain evidence-gated. P5-03's 20-case/$1 stop threshold and P5-04's 10-case/$0.50 qualification budget are approved.
 **Feature SDDs:** P5-01…P5-04 spec/plan/tasks approved by 2026-12-03; P5-04 live execution remains separately authorized.
 
+---
+
 ## 1. Purpose and Execution Discipline
 
 This plan converts the approved Phase 5 decisions and accepted feature scope into a sequential, evidence-gated implementation workflow. It controls phase-level order, dependencies, and stage closure. It makes no new architectural decision.
@@ -14,6 +16,8 @@ Each stage has one hard gate. No work in the next stage starts while the precedi
 **Falsification is selective.** Feature stages contain the negative controls required to prove their own behavior. One separate, independent falsification pass is reserved for the integrated result near phase end. Baseline and documentation stages use evidence reconciliation, not artificial code mutations.
 
 **Authority split.** This plan governs the Phase 5 stage sequence and gates. Each feature `spec.md` governs that feature's required behavior; after approval, its `plan.md` and `tasks.md` govern implementation design and task completion. Neither level replaces the other.
+
+---
 
 ## 2. Execution Preconditions
 
@@ -33,6 +37,8 @@ If a precondition is unresolved, Stage 0 or the affected later stage remains ope
 
 **Stage-specific blockers carried into execution:** the final Tier 3 scorecard bars are reviewed after Stage 3 evidence; the ≥90% value remains a candidate only. P5-03's provider-evaluation budget is approved as a best-effort aggregate stop threshold; an in-flight overrun is possible and must be recorded, with no promotion-ready result. P5-04's 10-case/$0.50 qualification budget is approved with judge repeatability unmeasured; any actual live run still requires stage authorization. DVC full-reproduction placement and repository required-check policy remain evidence-gated; no remote provisioning or full `dvc repro` is authorized here.
 
+---
+
 ## 3. Approved Feature Set & Stage Mapping
 
 Only the four accepted Phase 5 features are executable scope. Feature scope acceptance authorizes SDD drafting, not implementation.
@@ -43,6 +49,8 @@ Only the four accepted Phase 5 features are executable scope. Feature scope acce
 | `P5-02` | Tier 1 dual-gate promotion control in CI | `002-tier1-promotion-ci-gate/` | 0, 2, 6, 7, 8 | D5-02/D5-03; P5-01 asset semantics | Accepted; spec/plan/tasks approved 2026-12-02 |
 | `P5-03` | Tier 3 divergence evaluator and promotion-readiness evidence | `003-tier3-divergence-gate/` | 0, 1, 3, 4, 6, 7, 8 | D5-01/D5-04/D5-05; Phase 4 scorer and fixtures | Accepted; spec/plan/tasks approved 2026-12-02; budget approved; operating point evidence-gated |
 | `P5-04` | Qualitative grounding qualification | `004-grounding-qualification/` | 0, 5, 6, 8 | D5-06; P5-01; approved qualification budget | Accepted as qualification only; spec/plan/tasks approved 2026-12-03; live run separately authorized; no release gate approved |
+
+---
 
 ### 4. Stage Index
 
@@ -60,39 +68,11 @@ Only the four accepted Phase 5 features are executable scope. Feature scope acce
 
 Stages are strictly sequential. If a stage gate requires an owner decision, no later stage starts until that decision is recorded.
 
-## 5. Feature-Level SDD Integration
+---
 
-```text
-reports/docs/phases/phase_5/
-├── implementation_plan.md
-├── execution_plan.md
-├── stages_evidence.md         # Detailed stage records and gate evidence
-├── stages_evidence.md
-├── 001-evaluation-evidence/
-│   ├── spec.md                 # APPROVED 2026-12-02
-│   ├── plan.md                 # APPROVED 2026-12-02
-│   └── tasks.md                # APPROVED 2026-12-02
-├── 002-tier1-promotion-ci-gate/
-│   ├── spec.md                 # APPROVED 2026-12-02
-│   ├── plan.md                 # APPROVED 2026-12-02
-│   └── tasks.md                # APPROVED 2026-12-02
-├── 003-tier3-divergence-gate/
-│   ├── spec.md                 # APPROVED 2026-12-02
-│   ├── plan.md                 # APPROVED 2026-12-02
-│   └── tasks.md                # APPROVED 2026-12-02
-└── 004-grounding-qualification/
-    ├── spec.md                 # APPROVED 2026-12-03
-    ├── plan.md                 # APPROVED 2026-12-03
-    └── tasks.md                # APPROVED 2026-12-03
-```
+## 5. Implementation Stages
 
-Feature sequencing: P5-01 establishes evidence contracts before P5-02/P5-03. P5-02 and P5-03 have independent deterministic gate controls, but the integrated CI stage waits for both. P5-04 is a bounded qualification only and cannot change the Tier 3 divergence gate.
-
-Feature lifecycle: `specification → human approval → plan → tasks → implementation → validation`. Plan/tasks are intentionally not drafted until the respective spec is approved and blocking decisions are resolved.
-
-## 6. Implementation Stages
-
-### Stage 0 — Pre-Implementation Verification & Dependency Check
+### Stage 0 — Pre-Implementation Verification & Dependency Check ✅ **PASSED**
 
 **Goal.** Prove that the approved scope and SDDs can be implemented against the repository that exists, without making production changes.
 
@@ -280,7 +260,9 @@ Feature lifecycle: `specification → human approval → plan → tasks → impl
 
 **Gate 8 — Phase 5 closed; Phase 6 may start.** All earlier gates passed; material findings are resolved or owner-accepted; ADR/status/PIR records agree; exit evidence is complete; owner sign-off is recorded. No subsequent phase starts before this gate.
 
-## 7. Global Execution Controls & Change Handling
+---
+
+## 6. Global Execution Controls & Change Handling
 
 1. **Sequential stages.** No later stage starts before its predecessor passes.
 2. **Stop-the-line.** Unexpected failures, regressions, malformed evidence, or suite mutations stop the affected stage. Preserve evidence; diagnose and verify before resuming.
@@ -293,7 +275,9 @@ Feature lifecycle: `specification → human approval → plan → tasks → impl
 9. **Change handling.** For any material scope, metric, data, provider, interface, or promotion-boundary change, stop and record: original decision, new evidence, proposed change, downstream impact, recommendation, and owner decision. Update the implementation plan and affected SDDs before resuming.
 10. **Recovery.** Keep synthetic controls and evaluation outputs in disposable/temp locations until reviewed. No generated candidate is promoted or replaces the frozen serving artifact. On a failed stage, revert only that stage's authorized changes; preserve unrelated user work.
 
-## 8. Acceptance Evidence Checklist
+---
+
+## 7. Acceptance Evidence Checklist
 
 - [ ] Approved decision and SDD package; execution plan approval recorded.
 - [ ] Tier 1 and Tier 3 evidence are separately versioned with distinct labels/provenance.
@@ -309,7 +293,9 @@ Feature lifecycle: `specification → human approval → plan → tasks → impl
 - [ ] No unapproved retrain, promotion, provider call, DVC run, secret, or unrelated file change.
 - [ ] PIR, ADRs, status, roadmap, limitations, and Phase 6 entry conditions agree with observed evidence.
 
-## 9. Summary Table & Stage Record
+---
+
+## 8. Summary Table & Stage Record
 
 Detailed stage records, command output, falsification evidence, and gate results are maintained in [`stages_evidence.md`](stages_evidence.md). Keep this execution plan to phase-level sequencing and current gate status.
 

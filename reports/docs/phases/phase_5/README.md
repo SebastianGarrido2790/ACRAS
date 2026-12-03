@@ -1,0 +1,60 @@
+# ACRAS Phase 5 — Evaluation Harness & Governance Gates
+
+**Status:** Phase 5 decisions and all four feature SDD packages are approved. Stage 0 / Gate 0 passed 2026-12-03. Stages 1–8 have not started; implementation still requires separate authorization.
+
+## Feature-Level SDD Integration
+
+```text
+reports/docs/phases/phase_5/
+├── implementation_plan.md
+├── execution_plan.md
+├── stages_evidence.md         # Detailed stage records and gate evidence
+├── 001-evaluation-evidence/
+│   ├── spec.md                 # APPROVED 2026-12-02
+│   ├── plan.md                 # APPROVED 2026-12-02
+│   └── tasks.md                # APPROVED 2026-12-02
+├── 002-tier1-promotion-ci-gate/
+│   ├── spec.md                 # APPROVED 2026-12-02
+│   ├── plan.md                 # APPROVED 2026-12-02
+│   └── tasks.md                # APPROVED 2026-12-02
+├── 003-tier3-divergence-gate/
+│   ├── spec.md                 # APPROVED 2026-12-02
+│   ├── plan.md                 # APPROVED 2026-12-02
+│   └── tasks.md                # APPROVED 2026-12-02
+└── 004-grounding-qualification/
+    ├── spec.md                 # APPROVED 2026-12-03
+    ├── plan.md                 # APPROVED 2026-12-03
+    └── tasks.md                # APPROVED 2026-12-03
+```
+
+Feature sequencing: P5-01 establishes evidence contracts before P5-02/P5-03. P5-02 and P5-03 have independent deterministic gate controls, but the integrated CI stage waits for both. P5-04 is a bounded qualification only and cannot change the Tier 3 divergence gate.
+
+Feature lifecycle: `specification → human approval → plan → tasks → implementation → validation`. Plan/tasks are intentionally not drafted until the respective spec is approved and blocking decisions are resolved.
+
+Contents:
+
+- `implementation_plan.md` — approved Phase 5 decisions D5-01…D5-06, current-state audit, accepted feature register, and Post-Implementation Review.
+- `execution_plan.md` — sequential stages 0–8, gates, selective falsification, global controls, acceptance evidence, and phase sign-off.
+- `stages_evidence.md` — detailed Stage 0 verification results and the record template for later stage evidence.
+- `001-evaluation-evidence/` — P5-01: separate versioned Tier 1 gate-control and Tier 3 persona-evaluation evidence:
+  - `spec.md` — approved evidence requirements, labels, provenance, constraints, and acceptance criteria.
+  - `plan.md` — approved evidence format, 20-case initial Tier 3 set, validation boundaries, and traceability.
+  - `tasks.md` — EV-T01…EV-T05 mapped to evidence requirements and validation.
+- `002-tier1-promotion-ci-gate/` — P5-02: CI evidence that the existing Tier 1 dual gate blocks artifact export:
+  - `spec.md` — approved FR12 scope and fail/pass behavior.
+  - `plan.md` — approved dataset-independent export-path controls using the existing thresholds.
+  - `tasks.md` — T1G-T01…T1G-T04 mapped to controls and CI verification.
+- `003-tier3-divergence-gate/` — P5-03: offline divergence evaluation and versioned provider-backed candidate qualification:
+  - `spec.md` — approved deterministic evaluation boundary and open numerical criteria.
+  - `plan.md` — approved 20-case, `$1` best-effort qualification budget; final operating point remains evidence-gated.
+  - `tasks.md` — T3G-T01…T3G-T06 mapped to scoring, qualification, and offline CI.
+- `004-grounding-qualification/` — P5-04: bounded qualitative-grounding qualification only:
+  - `spec.md` — approved qualification scope; no release gate is approved.
+  - `plan.md` — approved 10-case, `$0.50` best-effort budget; judge repeatability is not measured.
+  - `tasks.md` — GRQ-T01…GRQ-T05 mapped to claim controls, bounded evaluation, and owner review.
+
+Scope boundary: Phase 5 evaluates and enforces the existing Tier 1 calibration/discrimination and Tier 3 divergence rules. It preserves the frozen Tier 1 model and thresholds, does not change Tier 2 or the evidence-bundle schema, does not add a Tier 3 promotion registry, and does not add a qualitative grounding gate. Tier 3’s final operating threshold and false-escalation bar remain pending scorecard evidence and owner review.
+
+Stage 0 passed with the baseline suite at 402 passed / 5 skipped, Ruff, Pyright, and module-size checks passing; the three Docker container tests passed in a follow-up run once Docker was available. The Great Expectations non-mutation test passed. No Stage 1 implementation, provider call, training, artifact promotion, or DVC reproduction has been performed.
+
+Known limitations: the configured DVC remote is absent and no `dvc.lock` exists, so clean-clone reproduction is unverified. Repository required-check settings could not be verified; do not claim a failing CI job blocks merges until they are confirmed. The `$1` and `$0.50` qualification budgets are post-run stop thresholds, not hard in-flight spend ceilings. Tier 1 has no new independent calibration estimate.

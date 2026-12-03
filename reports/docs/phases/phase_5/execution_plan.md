@@ -1,7 +1,7 @@
 # Phase 5 — Staged Execution Plan
 
-**Status:** DRAFT — owner approval required before Stage 0. No implementation authorized.
-**Planning baseline:** 2026-12-02
+**Status:** APPROVED — owner approval 2026-12-03. Stage 0 / Gate 0 passed; no implementation authorized.
+**Planning baseline:** 2026-12-02; execution-plan approval recorded 2026-12-03.
 **Phase decisions:** `implementation_plan.md` D5-01…D5-06 approved/acknowledged; the numerical Tier 3 operating point and grounding-gate decision remain evidence-gated. P5-03's 20-case/$1 stop threshold and P5-04's 10-case/$0.50 qualification budget are approved.
 **Feature SDDs:** P5-01…P5-04 spec/plan/tasks approved by 2026-12-03; P5-04 live execution remains separately authorized.
 
@@ -23,10 +23,10 @@ All items below must be satisfied before Stage 0 begins. Pending items mean the 
 | --- | --- |
 | Phase 4 is closed and its owner sign-off is recorded. | Satisfied — 2026-12-02 |
 | Phase 5 decisions D5-01…D5-06 and P5-01…P5-04 scope are approved. | Satisfied — 2026-12-02, subject to the evidence/authorization qualifications recorded in `implementation_plan.md`. |
-| This execution plan is approved. | Pending |
+| This execution plan is approved. | Satisfied — owner approved 2026-12-03. |
 | Each feature specification is approved. | Satisfied — P5-01…P5-04 approved. |
-| Workspace/tooling readiness and Stage 0 verification scope are approved. | Pending Stage 0 entry check; no checks run for this planning package. |
-| Feature `plan.md` and `tasks.md` artifacts exist, are approved after their specs, and have no blocking open questions. | Satisfied for P5-01…P5-04; execution plan and Stage 0 approval remain pending. |
+| Workspace/tooling readiness and Stage 0 verification scope are approved. | Satisfied — Stage 0 verification and authorized container retest completed 2026-12-03. |
+| Feature `plan.md` and `tasks.md` artifacts exist, are approved after their specs, and have no blocking open questions. | Satisfied for P5-01…P5-04. |
 | Implementation authorization for production changes is recorded separately. | Pending; Stage 0 is verification only. |
 
 If a precondition is unresolved, Stage 0 or the affected later stage remains open. Do not fill gaps with assumed threshold values, credentials, DVC access, or implicit owner consent.
@@ -66,6 +66,8 @@ Stages are strictly sequential. If a stage gate requires an owner decision, no l
 reports/docs/phases/phase_5/
 ├── implementation_plan.md
 ├── execution_plan.md
+├── stages_evidence.md         # Detailed stage records and gate evidence
+├── stages_evidence.md
 ├── 001-evaluation-evidence/
 │   ├── spec.md                 # APPROVED 2026-12-02
 │   ├── plan.md                 # APPROVED 2026-12-02
@@ -112,6 +114,10 @@ Feature lifecycle: `specification → human approval → plan → tasks → impl
 **Falsification.** No artificial fault. Compare the DVC/GX/A-04/threshold claims in the planning records against source, configuration, and tests. Unreconciled material conflicts fail the gate.
 
 **Gate 0 — Baseline and approvals accepted.** All baseline commands have recorded outcomes; no unexplained working-tree mutation; scope/spec/plan approvals are recorded; DVC and CI limitations are explicit; no production behavior changed.
+
+**Stage 0 Record:** See [`stages_evidence.md`](stages_evidence.md#stage-0--pre-implementation-verification--dependency-check) for commands, results, skips, DVC/GX findings, external-policy limitation, and owner disposition.
+
+**Gate 0 result: PASSED — 2026-12-03.** The plan is owner-approved; baseline checks and the authorized Docker retest are recorded in `stages_evidence.md`. DVC clean-clone reproduction and repository required-check settings remain unverified; full `dvc repro` is not authorized and no merge-blocking claim is made. Gate 0 does not authorize Stage 1 implementation; that still requires separate implementation authorization.
 
 ### Stage 1 — Evaluation Evidence & Contract Baseline (P5-01)
 
@@ -305,9 +311,11 @@ Feature lifecycle: `specification → human approval → plan → tasks → impl
 
 ## 9. Summary Table & Stage Record
 
+Detailed stage records, command output, falsification evidence, and gate results are maintained in [`stages_evidence.md`](stages_evidence.md). Keep this execution plan to phase-level sequencing and current gate status.
+
 | Stage | Name | Primary deliverable | ADRs | Gate | Status |
 | --- | --- | --- | --- | --- | --- |
-| 0 | Pre-Implementation Verification & Dependency Check | Baseline and approved readiness record | None new | Approvals, baseline, and known blockers recorded | Not started |
+| 0 | Pre-Implementation Verification & Dependency Check | Baseline and approved readiness record | None new | Passed; DVC/required-check limitations recorded | Passed — 2026-12-03 |
 | 1 | Evaluation Evidence & Contract Baseline | Separate versioned evaluation assets | None new | Evidence labels/provenance validate | Not started |
 | 2 | Tier 1 Promotion-Path Gate | Dataset-independent dual-gate export control | None new | Fail-before-export and pass controls run in CI | Not started |
 | 3 | Tier 3 Offline Evaluation & Threshold Evidence | Scorecard and owner-reviewed operating point | None new | Criteria disposition recorded | Not started |
@@ -316,16 +324,3 @@ Feature lifecycle: `specification → human approval → plan → tasks → impl
 | 6 | CI Integration & Regression Verification | Required offline gate checks | None new | Failure is observable in CI | Not started |
 | 7 | Integrated Acceptance & One-Time Independent Falsification | Full evidence and mutation record | None new | Mutation detected; all checks green after restore | Not started |
 | 8 | ADR Consolidation & Phase Sign-Off | PIR, as-built records, owner sign-off | Only if newly approved | Phase 5 closed | Not started |
-
-### Stage Record Template
-
-| Field | Record |
-| --- | --- |
-| Stage / date / owner | Pending |
-| Entry gate evidence | Pending |
-| Approved task IDs | Pending |
-| Changed files / artifacts | Pending |
-| Commands and results (including skips) | Pending |
-| Falsification or reason omitted | Pending |
-| Deviations / change decisions | Pending |
-| Exit gate evidence / approver | Pending |

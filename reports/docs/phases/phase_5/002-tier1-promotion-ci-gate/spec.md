@@ -1,6 +1,6 @@
 # Feature Specification — 002 Tier 1 Promotion CI Gate
 
-**Status:** DRAFT — owner approval required before planning or implementation.
+**Status:** APPROVED — owner approved 2026-12-02; planning authorization only.
 **Phase:** Phase 5 — Evaluation Harness & Governance Gates
 **Feature ID:** P5-02
 

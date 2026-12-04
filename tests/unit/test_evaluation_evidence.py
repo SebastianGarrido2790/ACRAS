@@ -10,7 +10,11 @@ import pytest
 from pydantic import ValidationError
 
 from src.agents.orchestration.divergence import compute_divergence
-from src.agents.orchestration.escalation import EscalationInputs, evaluate_escalation
+from src.agents.orchestration.escalation import (
+    EscalationInputs,
+    EscalationReason,
+    evaluate_escalation,
+)
 from src.agents.orchestration.tier1_confidence import compute_tier1_confidence
 from src.config.loader import load_params
 from src.pipelines.training.promotion_gate import evaluate_promotion_gate
@@ -287,6 +291,120 @@ def test_committed_tier3_bundles_preserve_bundle_integrity() -> None:
                 assert bundle.synthetic_assumptions.get(field, "").strip(), (
                     loaded.record.case_id
                 )
+
+
+def test_tier1_and_tier3_assets_are_not_interchangeable() -> None:
+    with pytest.raises(ValidationError):
+        load_tier1_gate_controls(FIXTURE_DIR / "tier3_golden_manifest.json")
+
+    with pytest.raises(ValidationError):
+        load_tier3_golden_set(
+            FIXTURE_DIR / "tier1_gate_controls.json",
+            fixture_dir=FIXTURE_DIR,
+        )
+
+
+def test_tier3_records_carry_no_tier1_calibration_labels() -> None:
+    golden_set = load_tier3_golden_set(FIXTURE_DIR / "tier3_golden_manifest.json")
+
+    for loaded in golden_set.cases:
+        dumped = loaded.record.model_dump()
+        assert "y_true" not in dumped, loaded.record.case_id
+        assert "y_prob" not in dumped, loaded.record.case_id
+
+
+def test_tier3_manifest_rejects_tier1_calibration_fields(tmp_path: Path) -> None:
+    case = dict(_tier3_manifest()["cases"][0])
+    case["y_true"] = [0, 1]
+    case["y_prob"] = [0.1, 0.9]
+    manifest_path = _write_json(
+        tmp_path / "tier1-fields-manifest.json",
+        _tier3_manifest([case]),
+    )
+
+    with pytest.raises(ValidationError):
+        load_tier3_golden_set(manifest_path, fixture_dir=FIXTURE_DIR)
+
+
+def test_tier3_manifest_rejects_empty_label_rationale(tmp_path: Path) -> None:
+    case = dict(_tier3_manifest()["cases"][0])
+    case["label_rationale"] = ""
+    manifest_path = _write_json(
+        tmp_path / "empty-rationale-manifest.json",
+        _tier3_manifest([case]),
+    )
+
+    with pytest.raises(ValidationError):
+        load_tier3_golden_set(manifest_path, fixture_dir=FIXTURE_DIR)
+
+
+def test_tier3_bundle_without_recorded_verdicts_is_rejected(tmp_path: Path) -> None:
+    bundle = json.loads((FIXTURE_DIR / "sc_01_bundle.json").read_text(encoding="utf-8"))
+    bundle["persona_verdicts"] = None
+    _write_json(tmp_path / "no-verdicts.json", bundle)
+
+    case = dict(_tier3_manifest()["cases"][0])
+    case["bundle_fixture"] = "no-verdicts.json"
+    manifest_path = _write_json(
+        tmp_path / "no-verdicts-manifest.json",
+        _tier3_manifest([case]),
+    )
+
+    with pytest.raises(ValueError, match="recorded verdicts"):
+        load_tier3_golden_set(manifest_path, fixture_dir=tmp_path)
+
+
+def test_confidence_only_review_is_not_counted_as_divergence() -> None:
+    golden_set = load_tier3_golden_set(FIXTURE_DIR / "tier3_golden_manifest.json")
+    params = load_params()
+    case = next(
+        loaded
+        for loaded in golden_set.cases
+        if loaded.record.case_id == "SC-05"
+    )
+
+    assert case.record.case_class == "confidence_only"
+    assert case.record.expected_divergence == "expected_converge"
+    assert list(case.record.expected_review_reasons) == [
+        EscalationReason.TIER1_CONFIDENCE_BELOW_THRESHOLD
+    ]
+
+    verdicts = case.bundle.persona_verdicts
+    assert verdicts is not None
+    assert compute_divergence(list(verdicts.values())) < params.tier3.divergence_threshold
+
+
+def test_incomplete_evidence_case_is_not_counted_as_divergence() -> None:
+    golden_set = load_tier3_golden_set(FIXTURE_DIR / "tier3_golden_manifest.json")
+    case = next(
+        loaded
+        for loaded in golden_set.cases
+        if loaded.record.case_id == "SC-04"
+    )
+
+    assert case.record.case_class == "incomplete_evidence"
+    assert case.record.expected_divergence == "expected_converge"
+    assert list(case.record.expected_review_reasons) == []
+    assert case.bundle.persona_verdicts is not None
+    assert len(case.bundle.persona_verdicts) == 3
+
+
+def test_manifest_loading_is_deterministic() -> None:
+    first = load_tier3_golden_set(FIXTURE_DIR / "tier3_golden_manifest.json")
+    second = load_tier3_golden_set(FIXTURE_DIR / "tier3_golden_manifest.json")
+
+    assert [case.record.case_id for case in first.cases] == [
+        case.record.case_id for case in second.cases
+    ]
+    assert [case.record.case_class for case in first.cases] == [
+        case.record.case_class for case in second.cases
+    ]
+    assert [case.bundle.company_id for case in first.cases] == [
+        case.bundle.company_id for case in second.cases
+    ]
+    assert [case.record.expected_review_reasons for case in first.cases] == [
+        case.record.expected_review_reasons for case in second.cases
+    ]
 
 
 def test_tier3_manifest_requires_version_metadata(tmp_path: Path) -> None:

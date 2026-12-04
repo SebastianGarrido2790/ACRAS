@@ -9,7 +9,7 @@
 | Stage | Name | Status | Evidence |
 | --- | --- | --- | --- |
 | 0 | Pre-Implementation Verification & Dependency Check | Passed — 2026-12-03 | This record |
-| 1 | Evaluation Evidence & Contract Baseline | In progress — EV-T01 complete; Gate 1 open | This record |
+| 1 | Evaluation Evidence & Contract Baseline | In progress — EV-T01/T02 complete; Gate 1 open | This record |
 | 2 | Tier 1 Promotion-Path Gate | Not started | — |
 | 3 | Tier 3 Offline Evaluation & Threshold Evidence | Not started | — |
 | 4 | Tier 3 Candidate Qualification | Not started | — |
@@ -75,7 +75,7 @@ At Stage 0 close, Stage 1 had not yet been authorized. The owner separately auth
 
 ## Stage 1 — Evaluation Evidence & Contract Baseline (P5-01)
 
-**Status:** In progress — EV-T01 complete; Gate 1 remains open.
+**Status:** In progress — EV-T01/T02 complete; Gate 1 remains open.
 **Authorization:** Stage 1 implementation authorized by the owner. Work is limited to approved P5-01 tasks.
 
 ### EV-T01 — Test-only evaluation record validator
@@ -89,4 +89,15 @@ At Stage 0 close, Stage 1 had not yet been authorized. The owner separately auth
 | Static/module checks | Targeted Ruff passed; Pyright 0 errors/warnings; module-size check passed. |
 | Scope | Test-only helper and unit tests. No evidence assets, production modules, schemas, DVC outputs, or provider calls changed. |
 
-**Remaining tasks:** EV-T02…EV-T05 not started. Tier 1/Tier 3 assets and manifest have not been created or owner-reviewed. Gate 1 is not passed.
+**At EV-T01 closure:** EV-T02…EV-T05 remained pending. The Tier 3 golden manifest/corpus remains unbuilt and awaits owner review; Gate 1 remains open.
+
+### EV-T02 — Version Tier 1 gate-control cases
+
+| Item | Evidence |
+| --- | --- |
+| Asset | `tests/fixtures/tier1_gate_controls.json` contains synthetic pass, high-AUC/miscalibrated, and calibrated/chance-AUC controls under version `tier1-gate-controls-v1`. |
+| Contract | The test-only loader validates binary labels, probability bounds, vector lengths, unique IDs, and expected pass/block labels. |
+| Focused validation | `uv run pytest tests/unit/test_promotion_gate.py tests/unit/test_evaluation_evidence.py -q`: **26 passed**; Ruff passed; Pyright 0 errors/warnings; module-size check passed. |
+| Limitations | Synthetic metric values establish gate behavior only, not model calibration or population quality. Two dependency deprecation warnings were emitted. |
+
+**Remaining tasks:** EV-T03…EV-T05 not started. Tier 3 golden manifest/corpus is not yet built or owner-reviewed. Gate 1 is not passed.

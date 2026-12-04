@@ -9,6 +9,8 @@ from typing import Any
 import pytest
 from pydantic import ValidationError
 
+from src.config.loader import load_params
+from src.pipelines.training.promotion_gate import evaluate_promotion_gate
 from tests.evaluation_support import (
     load_tier1_gate_controls,
     load_tier3_golden_set,
@@ -80,6 +82,43 @@ def test_tier1_control_set_loads_and_is_marked_synthetic(tmp_path: Path) -> None
     assert controls.set_version == "tier1-controls-test-v1"
     assert controls.source_type == "synthetic_gate_control"
     assert [case.expected_gate for case in controls.cases] == ["pass", "block", "block"]
+
+
+def test_committed_tier1_gate_control_asset_has_pass_and_both_block_scenarios() -> None:
+    controls = load_tier1_gate_controls(FIXTURE_DIR / "tier1_gate_controls.json")
+
+    assert controls.set_version == "tier1-gate-controls-v1"
+    assert controls.source_type == "synthetic_gate_control"
+    assert {case.scenario for case in controls.cases} == {
+        "pass",
+        "calibration_failure",
+        "discrimination_failure",
+    }
+    assert {case.expected_gate for case in controls.cases} == {"pass", "block"}
+    assert all(len(case.y_true) == len(case.y_prob) for case in controls.cases)
+    assert all(set(case.y_true) == {0, 1} for case in controls.cases)
+    assert all(0.0 <= probability <= 1.0 for case in controls.cases for probability in case.y_prob)
+
+
+def test_committed_tier1_controls_match_their_gate_expectations() -> None:
+    controls = load_tier1_gate_controls(FIXTURE_DIR / "tier1_gate_controls.json")
+    params = load_params()
+
+    for case in controls.cases:
+        result = evaluate_promotion_gate(
+            case.y_true,
+            case.y_prob,
+            brier_threshold=params.promotion_gate.brier_threshold,
+            auc_threshold=params.promotion_gate.auc_threshold,
+        )
+        assert result.passed is (case.expected_gate == "pass"), case.case_id
+
+        if case.scenario == "calibration_failure":
+            assert result.discrimination.passed is True
+            assert result.calibration.passed is False
+        elif case.scenario == "discrimination_failure":
+            assert result.calibration.passed is True
+            assert result.discrimination.passed is False
 
 
 @pytest.mark.parametrize(

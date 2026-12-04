@@ -15,7 +15,7 @@ Phase-level order and gates are controlled by [`../execution_plan.md`](../execut
 - **Validation:** `uv run pytest tests/unit/test_evaluation_evidence.py -q` — 19 passed; `uv run ruff check tests/evaluation_support.py tests/unit/test_evaluation_evidence.py` — passed; `uv run pyright` — 0 errors/warnings; module-size check — passed.
 - **Evidence:** Test-first red collection failed because `tests.evaluation_support` did not yet exist; after adding the validator/loader, the focused suite passed. Existing EvidenceBundle v2 fixtures load unchanged.
 
-## EV-T02 — Version Tier 1 gate-control cases
+## EV-T02 — Version Tier 1 gate-control cases ✅ **Complete 2026-12-03**
 
 - **Objective:** Store a separate deterministic synthetic control asset for gate-sensitivity tests.
 - **Requirements:** P5-EV-01/02.
@@ -23,7 +23,8 @@ Phase-level order and gates are controlled by [`../execution_plan.md`](../execut
 - **Dependencies:** EV-T01; P5-02 promotion-path test consumes this asset.
 - **Affected components:** `tests/fixtures/tier1_gate_controls.json`; Tier 1 test consumer identified in P5-02 tasks.
 - **Done when:** Both cases have binary labels and predicted probabilities in range; no record implies independent model-quality evidence.
-- **Validation:** Contract test; existing promotion-gate tests still pass.
+- **Validation:** `uv run pytest tests/unit/test_promotion_gate.py tests/unit/test_evaluation_evidence.py -q` — 26 passed; Ruff passed; Pyright 0 errors/warnings; module-size check passed.
+- **Evidence:** Three versioned synthetic controls load and match their expected pass, calibration-fail, and discrimination-fail outcomes. Two existing MLflow/Pydantic deprecation warnings were emitted; no failures.
 
 ## EV-T03 — Build the initial Tier 3 golden manifest
 

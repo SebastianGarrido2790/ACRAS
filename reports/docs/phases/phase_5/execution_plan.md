@@ -99,7 +99,7 @@ Stages are strictly sequential. If a stage gate requires an owner decision, no l
 
 **Gate 0 result: PASSED — 2026-12-03.** The plan is owner-approved; baseline checks and the authorized Docker retest are recorded in `stages_evidence.md`. DVC clean-clone reproduction and repository required-check settings remain unverified; full `dvc repro` is not authorized and no merge-blocking claim is made. Gate 0 does not authorize Stage 1 implementation; that still requires separate implementation authorization.
 
-### Stage 1 — Evaluation Evidence & Contract Baseline (P5-01)
+### Stage 1 — Evaluation Evidence & Contract Baseline (P5-01) ✅ **PASSED**
 
 **Goal.** Establish distinct, versioned evidence types for statistical model checks and persona behavior checks.
 
@@ -118,6 +118,10 @@ Stages are strictly sequential. If a stage gate requires an owner decision, no l
 **Falsification.** Remove a required label or provide a duplicate/malformed case identifier; verify the evidence contract fails rather than silently omitting the case.
 
 **Gate 1 — Evidence is interpretable and traceable.** Both evidence classes have explicit, distinct semantics, provenance, and version identity; invalid case records are rejected; no population-performance claim is made.
+
+**Stage 1 Record:** See [`stages_evidence.md`](stages_evidence.md#stage-1--evaluation-evidence--contract-baseline) for commands, results, skips, DVC/GX findings, external-policy limitation, and owner disposition.
+
+**Gate 1 result: PASSED — 2026-12-04.** Asset versions, provenance, limitations, and the full Stage 1 record are in `stages_evidence.md`. Gate 1 does not authorize Stage 2 implementation; that still requires separate authorization.
 
 ### Stage 2 — Tier 1 Promotion-Path Gate (P5-02)
 
@@ -302,7 +306,7 @@ Detailed stage records, command output, falsification evidence, and gate results
 | Stage | Name | Primary deliverable | ADRs | Gate | Status |
 | --- | --- | --- | --- | --- | --- |
 | 0 | Pre-Implementation Verification & Dependency Check | Baseline and approved readiness record | None new | Passed; DVC/required-check limitations recorded | Passed — 2026-12-03 |
-| 1 | Evaluation Evidence & Contract Baseline | Separate versioned evaluation assets | None new | Evidence labels/provenance validate | In progress — EV-T01/T02/T03/T04 complete; Gate 1 open |
+| 1 | Evaluation Evidence & Contract Baseline | Separate versioned evaluation assets | None new | Evidence labels/provenance validate | Passed — 2026-12-04 |
 | 2 | Tier 1 Promotion-Path Gate | Dataset-independent dual-gate export control | None new | Fail-before-export and pass controls run in CI | Not started |
 | 3 | Tier 3 Offline Evaluation & Threshold Evidence | Scorecard and owner-reviewed operating point | None new | Criteria disposition recorded | Not started |
 | 4 | Tier 3 Candidate Qualification | Versioned, bounded provider-backed evaluation | None new | Candidate not ready on negative control | Not started |

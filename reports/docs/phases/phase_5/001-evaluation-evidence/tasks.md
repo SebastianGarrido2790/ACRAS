@@ -1,6 +1,6 @@
 # Tasks — 001 Evaluation Evidence
 
-**Status:** APPROVED — owner approved 2026-12-02. Stage 1 authorization recorded 2026-12-03; EV-T01 is complete and remaining tasks are pending.
+**Status:** APPROVED — owner approved 2026-12-02. EV-T01…EV-T05 complete; Stage 1 / Gate 1 passed 2026-12-04.
 
 Phase-level order and gates are controlled by [`../execution_plan.md`](../execution_plan.md). These tasks implement only P5-01 and do not replace phase stages.
 
@@ -48,7 +48,7 @@ Phase-level order and gates are controlled by [`../execution_plan.md`](../execut
 - **Validation:** `uv run pytest tests/unit/test_evaluation_evidence.py -q` — 32 passed; full suite — 434 passed / 5 skipped; Ruff passed; Pyright 0 errors/warnings; module-size check passed. `git status` after the suite showed only the intended test-file change; no tracked GX suite or DVC data was modified.
 - **Evidence:** Cross-loading Tier 1 and Tier 3 assets fails; Tier 3 records reject `y_true`/`y_prob`; SC-05 is a confidence-only review, not divergence; SC-04 remains converge with no divergence reason; empty rationale and bundles without recorded verdicts fail closed; repeated loads preserve order and metadata.
 
-## EV-T05 — Record corpus provenance and limitations
+## EV-T05 — Record corpus provenance and limitations ✅ **Complete 2026-12-04**
 
 - **Objective:** Make the initial evidence set reviewable and prevent overclaiming.
 - **Requirements:** P5-EV-04/06/07.
@@ -56,7 +56,8 @@ Phase-level order and gates are controlled by [`../execution_plan.md`](../execut
 - **Dependencies:** EV-T04; Stage 1 evidence review.
 - **Affected components:** `reports/docs/phases/phase_5/execution_plan.md` Stage 1 record.
 - **Done when:** The stage record identifies the exact asset versions and says explicitly that authored synthetic cases are not population truth.
-- **Validation:** Documentation-to-fixture audit; `git diff --check`.
+- **Validation:** Documentation-to-fixture audit confirmed `tier1-gate-controls-v1` (3 controls) and `tier3-golden-v1` (20 cases, SC-01…SC-20, all referenced fixtures present); `git diff --check` passed. The record is maintained in `stages_evidence.md` per the phase rule that keeps detailed stage records out of `execution_plan.md`.
+- **Evidence:** Stage 1 record states the exact asset versions, synthetic/public provenance, selection-leakage caveat, exclusions, label-review outcome, and the explicit non-population caveat. Gate 1 passed 2026-12-04.
 
 ## Traceability
 

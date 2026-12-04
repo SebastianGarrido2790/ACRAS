@@ -1,7 +1,7 @@
 # Phase 5 — Stage Evidence
 
 **Phase:** 5 — Evaluation Harness & Governance Gates
-**Status:** Stage 0 passed; Stage 1 in progress (EV-T01 complete); Stages 2–8 not started.
+**Status:** Stage 0 passed 2026-12-03; Stage 1 passed 2026-12-04; Stages 2–8 not started.
 **Authority:** `execution_plan.md` controls the stage sequence and gates; this file records observed stage evidence and outcomes.
 
 ## Stage Index
@@ -9,7 +9,7 @@
 | Stage | Name | Status | Evidence |
 | --- | --- | --- | --- |
 | 0 | Pre-Implementation Verification & Dependency Check | Passed — 2026-12-03 | This record |
-| 1 | Evaluation Evidence & Contract Baseline | In progress — EV-T01/T02/T03/T04 complete; Gate 1 open | This record |
+| 1 | Evaluation Evidence & Contract Baseline | Passed — 2026-12-04 | This record |
 | 2 | Tier 1 Promotion-Path Gate | Not started | — |
 | 3 | Tier 3 Offline Evaluation & Threshold Evidence | Not started | — |
 | 4 | Tier 3 Candidate Qualification | Not started | — |
@@ -75,7 +75,7 @@ At Stage 0 close, Stage 1 had not yet been authorized. The owner separately auth
 
 ## Stage 1 — Evaluation Evidence & Contract Baseline (P5-01)
 
-**Status:** In progress — EV-T01/T02/T03/T04 complete; Gate 1 remains open.
+**Status:** Passed — 2026-12-04. EV-T01…EV-T05 complete; Gate 1 passed.
 **Authorization:** Stage 1 implementation authorized by the owner. Work is limited to approved P5-01 tasks.
 
 ### EV-T01 — Test-only evaluation record validator
@@ -122,4 +122,16 @@ At Stage 0 close, Stage 1 had not yet been authorized. The owner separately auth
 | Validation | `uv run pytest tests/unit/test_evaluation_evidence.py -q`: **32 passed**; full suite: **434 passed / 5 skipped**; Ruff passed; Pyright 0 errors/warnings; module-size check passed. No tracked GX suite or DVC data changed. |
 | Limitations | These tests prove evidence-contract separation and fail-closed loading, not the correctness of future evaluator scores. |
 
-**Remaining tasks:** EV-T05 not started. Gate 1 is not passed.
+### EV-T05 — Record corpus provenance and limitations
+
+| Item | Evidence |
+| --- | --- |
+| Asset versions | Tier 1: `tier1-gate-controls-v1` (3 synthetic controls). Tier 3: `tier3-golden-v1` manifest, 20 cases SC-01…SC-20, each referencing a present `EvidenceBundle` v2 fixture. |
+| Label-review outcome | The owner directed Stage 1 closure on 2026-12-04. No separate line-by-line label-review artifact was recorded; labels remain authored expectations validated against deterministic divergence, confidence, and escalation results. |
+| Provenance / privacy | All cases are synthetic; Tier 1 retains the existing pinned public-dataset disclosure. No real borrower PII or credentials are present. |
+| Public-dataset caveat | Tier 1 control arrays demonstrate gate sensitivity only. They are not a fresh calibration estimate and support no population-performance claim. |
+| Selection-leakage caveat | The Phase 1 test split has documented selection leakage. It is reused only for control flow, never as an independent final quality estimate. |
+| Excluded cases | Runtime worker-failure and incomplete-runtime controls are excluded from the Tier 3 golden set; no authored SC-01…SC-20 case was excluded. The set remains at 20 because no coverage gap was identified; expansion toward 40 is not authorized. |
+| Explicit limitation | Authored synthetic Tier 3 cases are not population truth. The 20-case set supports engineered control checks, not statistical inference about SME borrowers. |
+
+**Gate 1 result: PASSED — 2026-12-04.** Both evidence classes have distinct semantics, provenance, and version identity; invalid records fail closed; no population-performance claim is made. Detailed evidence is recorded above; `execution_plan.md` remains the stage/gate control.

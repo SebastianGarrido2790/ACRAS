@@ -37,7 +37,7 @@ Phase-level order and gates are controlled by [`../execution_plan.md`](../execut
 - **Validation:** `uv run pytest tests/unit/test_evaluation_evidence.py -q` — 24 passed; full suite — 426 passed / 5 skipped; Ruff passed; Pyright 0 errors/warnings; module-size check passed. The manifest integrity test verifies 20 unique SC-01…SC-20 cases, all six case classes, `EvidenceBundle` v2/provenance coherence, and that every authored divergence/review label matches the deterministic divergence, Tier 1 confidence, and escalation results. Owner review of labels and rationales remains pending.
 - **Evidence:** `tests/fixtures/tier3_golden_manifest.json` version `tier3-golden-v1` references `sc_01…sc_20_bundle.json`; SC-01…SC-05 are retained unchanged. No Tier 1/Tier 2 or `EvidenceBundle` schema change.
 
-## EV-T04 — Prove evidence separation and fail-closed validation
+## EV-T04 — Prove evidence separation and fail-closed validation ✅ **Complete 2026-12-04**
 
 - **Objective:** Ensure invalid evaluation evidence cannot silently enter either evaluator.
 - **Requirements:** P5-EV-01/02/05/06; acceptance criteria 1–5.
@@ -45,7 +45,8 @@ Phase-level order and gates are controlled by [`../execution_plan.md`](../execut
 - **Dependencies:** EV-T01…EV-T03.
 - **Affected components:** `tests/unit/test_evaluation_evidence.py`.
 - **Done when:** A Tier 3 synthetic case cannot be used as a Tier 1 calibration label; a confidence-only review is not counted as divergence; malformed evidence fails.
-- **Validation:** Targeted tests; full test suite; verify no tracked GX suite or DVC data mutation.
+- **Validation:** `uv run pytest tests/unit/test_evaluation_evidence.py -q` — 32 passed; full suite — 434 passed / 5 skipped; Ruff passed; Pyright 0 errors/warnings; module-size check passed. `git status` after the suite showed only the intended test-file change; no tracked GX suite or DVC data was modified.
+- **Evidence:** Cross-loading Tier 1 and Tier 3 assets fails; Tier 3 records reject `y_true`/`y_prob`; SC-05 is a confidence-only review, not divergence; SC-04 remains converge with no divergence reason; empty rationale and bundles without recorded verdicts fail closed; repeated loads preserve order and metadata.
 
 ## EV-T05 — Record corpus provenance and limitations
 

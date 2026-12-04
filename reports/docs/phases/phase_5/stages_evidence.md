@@ -9,7 +9,7 @@
 | Stage | Name | Status | Evidence |
 | --- | --- | --- | --- |
 | 0 | Pre-Implementation Verification & Dependency Check | Passed — 2026-12-03 | This record |
-| 1 | Evaluation Evidence & Contract Baseline | In progress — EV-T01/T02/T03 complete; Gate 1 open | This record |
+| 1 | Evaluation Evidence & Contract Baseline | In progress — EV-T01/T02/T03/T04 complete; Gate 1 open | This record |
 | 2 | Tier 1 Promotion-Path Gate | Not started | — |
 | 3 | Tier 3 Offline Evaluation & Threshold Evidence | Not started | — |
 | 4 | Tier 3 Candidate Qualification | Not started | — |
@@ -75,7 +75,7 @@ At Stage 0 close, Stage 1 had not yet been authorized. The owner separately auth
 
 ## Stage 1 — Evaluation Evidence & Contract Baseline (P5-01)
 
-**Status:** In progress — EV-T01/T02/T03 complete; Gate 1 remains open.
+**Status:** In progress — EV-T01/T02/T03/T04 complete; Gate 1 remains open.
 **Authorization:** Stage 1 implementation authorized by the owner. Work is limited to approved P5-01 tasks.
 
 ### EV-T01 — Test-only evaluation record validator
@@ -111,4 +111,15 @@ At Stage 0 close, Stage 1 had not yet been authorized. The owner separately auth
 | Test scope adjustment | `tests/unit/test_fixture_integrity.py` now selects the Phase 4 seed set explicitly instead of globbing the fixture directory, so the added Phase 5 corpus does not change that test's meaning. Phase 5 bundle integrity is covered by the new evidence test. |
 | Limitations | Labels are authored synthetic expectations, not observed population truth. Boundary cases target the current provisional `0.50` divergence and `0.30` confidence thresholds and will need revalidation if Phase 5 changes them. Owner label review remains pending. |
 
-**Remaining tasks:** EV-T04/T05 not started. Gate 1 is not passed.
+### EV-T04 — Prove evidence separation and fail-closed validation
+
+| Item | Evidence |
+| --- | --- |
+| Asset separation | Loading the Tier 3 manifest through the Tier 1 loader fails, and loading the Tier 1 control asset through the Tier 3 loader fails. Tier 3 records carry no `y_true`/`y_prob`, and extra Tier 1 calibration fields are rejected. |
+| Label semantics | SC-05 is `confidence_only` with `expected_converge` and only `tier1_confidence_below_threshold`; its computed divergence is below the threshold. SC-04 remains `incomplete_evidence` with `expected_converge` and no divergence reason. |
+| Fail-closed controls | Empty rationale, missing recorded verdicts, duplicate IDs/fixtures, path traversal, unknown labels, missing version metadata, and non-v2 bundles are rejected. |
+| Determinism | Two loads of the committed manifest preserve case order, case classes, bundle identities, and expected review reasons. |
+| Validation | `uv run pytest tests/unit/test_evaluation_evidence.py -q`: **32 passed**; full suite: **434 passed / 5 skipped**; Ruff passed; Pyright 0 errors/warnings; module-size check passed. No tracked GX suite or DVC data changed. |
+| Limitations | These tests prove evidence-contract separation and fail-closed loading, not the correctness of future evaluator scores. |
+
+**Remaining tasks:** EV-T05 not started. Gate 1 is not passed.

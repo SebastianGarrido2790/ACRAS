@@ -1,6 +1,6 @@
 # ACRAS Phase 5 — Evaluation Harness & Governance Gates
 
-**Status:** Phase 5 decisions and all four feature SDD packages are approved. Stage 0 / Gate 0 passed 2026-12-03. Stage 1 is in progress (EV-T01/T02/T03 complete); later stages await their gates.
+**Status:** Phase 5 decisions and all four feature SDD packages are approved. Stage 0 / Gate 0 passed 2026-12-03. Stage 1 is in progress (EV-T01/T02/T03/T04 complete); later stages await their gates.
 
 ## Feature-Level SDD Integration
 
@@ -55,6 +55,6 @@ Contents:
 
 Scope boundary: Phase 5 evaluates and enforces the existing Tier 1 calibration/discrimination and Tier 3 divergence rules. It preserves the frozen Tier 1 model and thresholds, does not change Tier 2 or the evidence-bundle schema, does not add a Tier 3 promotion registry, and does not add a qualitative grounding gate. Tier 3’s final operating threshold and false-escalation bar remain pending scorecard evidence and owner review.
 
-Stage 0 passed with the baseline suite at 402 passed / 5 skipped, Ruff, Pyright, and module-size checks passing; the three Docker container tests passed in a follow-up run once Docker was available. The Great Expectations non-mutation test passed. Stage 1 has completed EV-T01/T02/T03: the evidence validator, versioned Tier 1 synthetic gate controls, and the 20-case Tier 3 golden manifest are implemented, with 24 focused evidence tests passing and the full suite at 426 passed / 5 skipped. EV-T04/T05 and Gate 1 remain open. No provider call, training, artifact promotion, or DVC reproduction has been performed.
+Stage 0 passed with the baseline suite at 402 passed / 5 skipped, Ruff, Pyright, and module-size checks passing; the three Docker container tests passed in a follow-up run once Docker was available. The Great Expectations non-mutation test passed. Stage 1 has completed EV-T01/T02/T03/T04: the evidence validator, versioned Tier 1 synthetic gate controls, the 20-case Tier 3 golden manifest, and separation/fail-closed tests are implemented, with 32 focused evidence tests passing and the full suite at 434 passed / 5 skipped. EV-T05 and Gate 1 remain open. No provider call, training, artifact promotion, or DVC reproduction has been performed.
 
 Known limitations: the configured DVC remote is absent and no `dvc.lock` exists, so clean-clone reproduction is unverified. Repository required-check settings could not be verified; do not claim a failing CI job blocks merges until they are confirmed. The `$1` and `$0.50` qualification budgets are post-run stop thresholds, not hard in-flight spend ceilings. Tier 1 has no new independent calibration estimate.

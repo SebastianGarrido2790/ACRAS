@@ -302,7 +302,7 @@ Detailed stage records, command output, falsification evidence, and gate results
 | Stage | Name | Primary deliverable | ADRs | Gate | Status |
 | --- | --- | --- | --- | --- | --- |
 | 0 | Pre-Implementation Verification & Dependency Check | Baseline and approved readiness record | None new | Passed; DVC/required-check limitations recorded | Passed — 2026-12-03 |
-| 1 | Evaluation Evidence & Contract Baseline | Separate versioned evaluation assets | None new | Evidence labels/provenance validate | In progress — EV-T01/T02/T03 complete; Gate 1 open |
+| 1 | Evaluation Evidence & Contract Baseline | Separate versioned evaluation assets | None new | Evidence labels/provenance validate | In progress — EV-T01/T02/T03/T04 complete; Gate 1 open |
 | 2 | Tier 1 Promotion-Path Gate | Dataset-independent dual-gate export control | None new | Fail-before-export and pass controls run in CI | Not started |
 | 3 | Tier 3 Offline Evaluation & Threshold Evidence | Scorecard and owner-reviewed operating point | None new | Criteria disposition recorded | Not started |
 | 4 | Tier 3 Candidate Qualification | Versioned, bounded provider-backed evaluation | None new | Candidate not ready on negative control | Not started |

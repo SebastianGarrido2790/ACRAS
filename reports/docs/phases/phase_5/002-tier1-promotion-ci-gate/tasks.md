@@ -1,6 +1,6 @@
 # Tasks — 002 Tier 1 Promotion CI Gate
 
-**Status:** APPROVED — owner approved 2026-12-02. Stage 2 authorized 2026-12-04; T1G-T01…T04 implemented, Gate 2 pending remote CI evidence.
+**Status:** APPROVED — owner approved 2026-12-02. Stage 2 authorized 2026-12-04; T1G-T01…T04 complete, Gate 2 passed 2026-12-04.
 
 Phase-level order and gates are controlled by [`../execution_plan.md`](../execution_plan.md). These tasks implement only P5-02.
 
@@ -37,7 +37,7 @@ Phase-level order and gates are controlled by [`../execution_plan.md`](../execut
 - **Validation:** Parametrized focused test covers empty arrays, length mismatch, and out-of-range probabilities; all raise before export and leave no artifact.
 - **Evidence:** No local data or training fixture is used by these controls.
 
-## T1G-T04 — Confirm default CI collection and regression ✅ **Local complete 2026-12-04; remote CI pending**
+## T1G-T04 — Confirm default CI collection and regression ✅ **Complete 2026-12-04**
 
 - **Objective:** Verify the new export controls run under the repository's default CI pytest command and do not disturb existing tests.
 - **Requirements:** P5-T1-03/04/06.
@@ -46,7 +46,7 @@ Phase-level order and gates are controlled by [`../execution_plan.md`](../execut
 - **Affected components:** `tests/unit/test_model_promotion.py`; `.github/workflows/ci.yml` only if required by verified collection evidence and approved change control.
 - **Done when:** Both negative controls execute in clean CI, pass control remains green, and the suite reports no synthetic score as a model-quality result.
 - **Validation:** `uv run pytest tests/unit/test_promotion_gate.py tests/unit/test_model_promotion.py -q` — 16 passed; `uv run pytest tests/ -q` — 440 passed / 5 skipped. Ruff, Pyright, and module-size checks passed. The export controls are collected by the default `tests/` path and use no data/training fixture.
-- **Evidence:** No workflow change is needed. Actual GitHub Actions execution has not been observed, so Gate 2 remains open pending remote CI evidence. Synthetic vectors are labeled as gate-behavior evidence only.
+- **Evidence:** GitHub Actions run `47430533805` on `92f0e1d` completed successfully: Code Quality, Test Suite, and Docker jobs all passed. No workflow change was needed. Synthetic vectors are labeled as gate-behavior evidence only.
 
 ## Traceability
 

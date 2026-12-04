@@ -90,4 +90,4 @@ If test typing/serialization requires changing production interfaces, stop and r
 - **Recommended:** extend the existing test module and default CI pytest job; do not create a separate CI workflow.
 - **No new ADR proposed.** The plan implements the existing Tier 1 gate and export boundary.
 
-**Approval:** Owner approved 2026-12-02. Stage 2 work was authorized 2026-12-04; Gate 2 remains open pending observed remote CI execution.
+**Approval:** Owner approved 2026-12-02. Stage 2 work was authorized and Gate 2 passed 2026-12-04 after successful remote CI run `47430533805`.

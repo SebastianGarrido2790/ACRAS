@@ -1,7 +1,7 @@
 # Phase 5 — Stage Evidence
 
 **Phase:** 5 — Evaluation Harness & Governance Gates
-**Status:** Stage 0 passed 2026-12-03; Stage 1 passed 2026-12-04; Stage 2 controls implemented, Gate 2 pending remote CI; Stages 3–8 not started.
+**Status:** Stage 0 passed 2026-12-03; Stage 1 passed 2026-12-04; Stage 2 passed 2026-12-04; Stages 3–8 not started.
 **Authority:** `execution_plan.md` controls the stage sequence and gates; this file records observed stage evidence and outcomes.
 
 ## Stage Index
@@ -10,7 +10,7 @@
 | --- | --- | --- | --- |
 | 0 | Pre-Implementation Verification & Dependency Check | Passed — 2026-12-03 | This record |
 | 1 | Evaluation Evidence & Contract Baseline | Passed — 2026-12-04 | This record |
-| 2 | Tier 1 Promotion-Path Gate | Implemented — Gate 2 pending remote CI | This record |
+| 2 | Tier 1 Promotion-Path Gate | Passed — 2026-12-04 | This record |
 | 3 | Tier 3 Offline Evaluation & Threshold Evidence | Not started | — |
 | 4 | Tier 3 Candidate Qualification | Not started | — |
 | 5 | Grounding Qualification | Not started | — |
@@ -139,8 +139,8 @@ At Stage 0 close, Stage 1 had not yet been authorized. The owner separately auth
 ## Stage 2 — Tier 1 Promotion-Path Gate (P5-02)
 
 **Date:** 2026-12-04
-**Status:** Controls implemented; Gate 2 remains open pending an observed remote CI run.
-**Authorization:** Owner directed Stage 2 work on 2026-12-04. Scope is limited to approved P5-02 tasks.
+**Status:** Passed — Gate 2 closed 2026-12-04.
+**Authorization:** Owner directed Stage 2 work on 2026-12-04. Scope was limited to approved P5-02 tasks.
 
 ### T1G-T01 — Passing export-path control
 
@@ -173,7 +173,7 @@ At Stage 0 close, Stage 1 had not yet been authorized. The owner separately auth
 | Default suite | `uv run pytest tests/ -q`: **440 passed / 5 skipped**. |
 | Export controls | `uv run pytest tests/unit/test_model_promotion.py -q -k export_control`: **6 passed**, none skipped. |
 | Static checks | Ruff passed; Pyright 0 errors/warnings; module-size check passed. |
-| CI integration | No workflow change: the existing `uv run pytest tests/ -v` job collects the new tests. Remote GitHub Actions execution has not been observed. |
-| Limitations | Synthetic vectors prove gate behavior only, not current model calibration or population performance. Required-check/branch-protection policy remains unverified. |
+| CI integration | GitHub Actions run [`47430533805`](https://github.com/SebastianGarrido2790/ACRAS/actions/runs/47430533805) on `92f0e1d` completed successfully. Code Quality, Test Suite, and Docker jobs all passed; the existing `uv run pytest tests/ -v` job collected the new controls. No workflow change was required. |
+| Limitations | Synthetic vectors prove gate behavior only, not current model calibration or population performance. Required-check/branch-protection policy remains unverified, so this is CI-execution evidence, not proof that a failed check blocks merges. |
 
-**Gate 2 status: OPEN.** Pass/fail controls exercise the production export guard and no failing path creates an artifact, but the execution must be observed in remote CI before the gate is marked passed.
+**Gate 2 result: PASSED — 2026-12-04.** Pass/fail controls exercise the production export guard, the failing paths create no artifact, and the controls executed successfully in remote CI.

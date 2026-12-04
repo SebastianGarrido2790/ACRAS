@@ -1,7 +1,7 @@
 # Phase 5 — Stage Evidence
 
 **Phase:** 5 — Evaluation Harness & Governance Gates
-**Status:** Stage 0 passed 2026-12-03; Stage 1 passed 2026-12-04; Stages 2–8 not started.
+**Status:** Stage 0 passed 2026-12-03; Stage 1 passed 2026-12-04; Stage 2 controls implemented, Gate 2 pending remote CI; Stages 3–8 not started.
 **Authority:** `execution_plan.md` controls the stage sequence and gates; this file records observed stage evidence and outcomes.
 
 ## Stage Index
@@ -10,7 +10,7 @@
 | --- | --- | --- | --- |
 | 0 | Pre-Implementation Verification & Dependency Check | Passed — 2026-12-03 | This record |
 | 1 | Evaluation Evidence & Contract Baseline | Passed — 2026-12-04 | This record |
-| 2 | Tier 1 Promotion-Path Gate | Not started | — |
+| 2 | Tier 1 Promotion-Path Gate | Implemented — Gate 2 pending remote CI | This record |
 | 3 | Tier 3 Offline Evaluation & Threshold Evidence | Not started | — |
 | 4 | Tier 3 Candidate Qualification | Not started | — |
 | 5 | Grounding Qualification | Not started | — |
@@ -135,3 +135,45 @@ At Stage 0 close, Stage 1 had not yet been authorized. The owner separately auth
 | Explicit limitation | Authored synthetic Tier 3 cases are not population truth. The 20-case set supports engineered control checks, not statistical inference about SME borrowers. |
 
 **Gate 1 result: PASSED — 2026-12-04.** Both evidence classes have distinct semantics, provenance, and version identity; invalid records fail closed; no population-performance claim is made. Detailed evidence is recorded above; `execution_plan.md` remains the stage/gate control.
+
+## Stage 2 — Tier 1 Promotion-Path Gate (P5-02)
+
+**Date:** 2026-12-04
+**Status:** Controls implemented; Gate 2 remains open pending an observed remote CI run.
+**Authorization:** Owner directed Stage 2 work on 2026-12-04. Scope is limited to approved P5-02 tasks.
+
+### T1G-T01 — Passing export-path control
+
+| Item | Evidence |
+| --- | --- |
+| Control | Synthetic 50 negatives at `0.01` and 50 positives at `0.99`; Brier ~0.0001 and AUC 1.0. |
+| Boundary | Calls `promote_and_export_model` with `register_in_mlflow=False`, an unfitted model payload, and `tmp_path/passing_control.joblib`. |
+| Result | Gate passes; the temporary bundle is written only under `tmp_path`; both thresholds are asserted; the model remains unfitted. |
+
+### T1G-T02 — Both failure modes stop before export
+
+| Item | Evidence |
+| --- | --- |
+| High-AUC/miscalibrated | AUC 1.0 with Brier ~0.608; `PromotionGateError` raised and no output artifact exists. |
+| Calibrated/chance-AUC | Brier ~0.0291 with AUC 0.5; `PromotionGateError` raised and no output artifact exists. |
+| Independence | Both controls run without the `processed_data_dir` fixture, DVC, training, or MLflow registration. |
+
+### T1G-T03 — Invalid input fails closed
+
+| Item | Evidence |
+| --- | --- |
+| Controls | Empty arrays, length mismatch, and out-of-range probabilities through the promotion boundary. |
+| Result | Each raises before export and leaves no artifact; no local data or training fixture is used. |
+
+### T1G-T04 — Default collection and regression
+
+| Item | Evidence |
+| --- | --- |
+| Focused | `uv run pytest tests/unit/test_promotion_gate.py tests/unit/test_model_promotion.py -q`: **16 passed**. |
+| Default suite | `uv run pytest tests/ -q`: **440 passed / 5 skipped**. |
+| Export controls | `uv run pytest tests/unit/test_model_promotion.py -q -k export_control`: **6 passed**, none skipped. |
+| Static checks | Ruff passed; Pyright 0 errors/warnings; module-size check passed. |
+| CI integration | No workflow change: the existing `uv run pytest tests/ -v` job collects the new tests. Remote GitHub Actions execution has not been observed. |
+| Limitations | Synthetic vectors prove gate behavior only, not current model calibration or population performance. Required-check/branch-protection policy remains unverified. |
+
+**Gate 2 status: OPEN.** Pass/fail controls exercise the production export guard and no failing path creates an artifact, but the execution must be observed in remote CI before the gate is marked passed.

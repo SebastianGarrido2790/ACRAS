@@ -143,6 +143,8 @@ Stages are strictly sequential. If a stage gate requires an owner decision, no l
 
 **Gate 2 — Tier 1 control is CI-executable.** Pass and fail controls exercise the production export guard; the failing path creates no artifact; the test is collected and executed in a clean CI environment.
 
+**Gate 2 status: OPEN — 2026-12-04.** Local default-suite execution passes; remote CI execution has not yet been observed.
+
 ### Stage 3 — Tier 3 Offline Evaluation & Threshold Evidence (P5-01/P5-03)
 
 **Goal.** Score expected-converge and engineered-diverge cases using the production deterministic divergence/escalation functions, then return evidence for the still-provisional operating point.
@@ -307,7 +309,7 @@ Detailed stage records, command output, falsification evidence, and gate results
 | --- | --- | --- | --- | --- | --- |
 | 0 | Pre-Implementation Verification & Dependency Check | Baseline and approved readiness record | None new | Passed; DVC/required-check limitations recorded | Passed — 2026-12-03 |
 | 1 | Evaluation Evidence & Contract Baseline | Separate versioned evaluation assets | None new | Evidence labels/provenance validate | Passed — 2026-12-04 |
-| 2 | Tier 1 Promotion-Path Gate | Dataset-independent dual-gate export control | None new | Fail-before-export and pass controls run in CI | Not started |
+| 2 | Tier 1 Promotion-Path Gate | Dataset-independent dual-gate export control | None new | Fail-before-export and pass controls run in CI | Implemented — Gate 2 pending remote CI |
 | 3 | Tier 3 Offline Evaluation & Threshold Evidence | Scorecard and owner-reviewed operating point | None new | Criteria disposition recorded | Not started |
 | 4 | Tier 3 Candidate Qualification | Versioned, bounded provider-backed evaluation | None new | Candidate not ready on negative control | Not started |
 | 5 | Grounding Qualification | Bounded comparison and recommendation | None new | Results recorded; no gate added | Not started |

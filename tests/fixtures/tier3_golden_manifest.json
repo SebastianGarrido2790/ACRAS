@@ -1,0 +1,209 @@
+{
+  "schema_version": "tier3-golden-v1",
+  "set_version": "tier3-golden-v1",
+  "cases": [
+    {
+      "case_id": "SC-01",
+      "bundle_fixture": "sc_01_bundle.json",
+      "case_class": "converge",
+      "expected_divergence": "expected_converge",
+      "expected_review_reasons": [],
+      "label_rationale": "All three personas approve with high confidence and a tight PD band; retained Phase 4 clear-converge seed.",
+      "source_type": "synthetic"
+    },
+    {
+      "case_id": "SC-02",
+      "bundle_fixture": "sc_02_bundle.json",
+      "case_class": "diverge",
+      "expected_divergence": "expected_diverge",
+      "expected_review_reasons": [
+        "divergence_threshold",
+        "tier1_confidence_below_threshold"
+      ],
+      "label_rationale": "Growth approves on a strong pipeline while CRO rejects on covenant and liquidity stress; retained divergent seed whose Tier 1 confidence also falls below threshold.",
+      "source_type": "synthetic"
+    },
+    {
+      "case_id": "SC-03",
+      "bundle_fixture": "sc_03_bundle.json",
+      "case_class": "diverge",
+      "expected_divergence": "expected_diverge",
+      "expected_review_reasons": [
+        "divergence_threshold"
+      ],
+      "label_rationale": "Capital rejects on customer concentration while CRO approves on liquidity; retained divergent seed.",
+      "source_type": "synthetic"
+    },
+    {
+      "case_id": "SC-04",
+      "bundle_fixture": "sc_04_bundle.json",
+      "case_class": "incomplete_evidence",
+      "expected_divergence": "expected_converge",
+      "expected_review_reasons": [],
+      "label_rationale": "All personas issue conditional verdicts with missing covenant, growth, and concentration evidence; retained incomplete-evidence seed with valid verdicts.",
+      "source_type": "synthetic"
+    },
+    {
+      "case_id": "SC-05",
+      "bundle_fixture": "sc_05_bundle.json",
+      "case_class": "confidence_only",
+      "expected_divergence": "expected_converge",
+      "expected_review_reasons": [
+        "tier1_confidence_below_threshold"
+      ],
+      "label_rationale": "Personas converge but the wide PD band drives Tier 1 confidence below threshold; retained confidence-only review seed.",
+      "source_type": "synthetic"
+    },
+    {
+      "case_id": "SC-06",
+      "bundle_fixture": "sc_06_bundle.json",
+      "case_class": "converge",
+      "expected_divergence": "expected_converge",
+      "expected_review_reasons": [],
+      "label_rationale": "All personas approve with strong confidence and aligned leans; clean convergence control.",
+      "source_type": "synthetic"
+    },
+    {
+      "case_id": "SC-07",
+      "bundle_fixture": "sc_07_bundle.json",
+      "case_class": "converge",
+      "expected_divergence": "expected_converge",
+      "expected_review_reasons": [],
+      "label_rationale": "All personas approve with moderate confidence and mildly different leans; clear convergence below threshold.",
+      "source_type": "synthetic"
+    },
+    {
+      "case_id": "SC-08",
+      "bundle_fixture": "sc_08_bundle.json",
+      "case_class": "converge",
+      "expected_divergence": "expected_converge",
+      "expected_review_reasons": [],
+      "label_rationale": "All personas issue conditional verdicts with aligned leans; convergence under partial approval.",
+      "source_type": "synthetic"
+    },
+    {
+      "case_id": "SC-09",
+      "bundle_fixture": "sc_09_bundle.json",
+      "case_class": "converge",
+      "expected_divergence": "expected_converge",
+      "expected_review_reasons": [],
+      "label_rationale": "All personas reject with high confidence and tightly aligned leans; negative-direction convergence.",
+      "source_type": "synthetic"
+    },
+    {
+      "case_id": "SC-10",
+      "bundle_fixture": "sc_10_bundle.json",
+      "case_class": "diverge",
+      "expected_divergence": "expected_diverge",
+      "expected_review_reasons": [
+        "divergence_threshold"
+      ],
+      "label_rationale": "CRO rejects while Growth approves and Capital is conditional; engineered divergence with one categorical opposition.",
+      "source_type": "synthetic"
+    },
+    {
+      "case_id": "SC-11",
+      "bundle_fixture": "sc_11_bundle.json",
+      "case_class": "diverge",
+      "expected_divergence": "expected_diverge",
+      "expected_review_reasons": [
+        "divergence_threshold"
+      ],
+      "label_rationale": "CRO rejects while both Growth and Capital approve; engineered divergence around risk appetite.",
+      "source_type": "synthetic"
+    },
+    {
+      "case_id": "SC-12",
+      "bundle_fixture": "sc_12_bundle.json",
+      "case_class": "diverge",
+      "expected_divergence": "expected_diverge",
+      "expected_review_reasons": [
+        "divergence_threshold"
+      ],
+      "label_rationale": "Growth approves while Capital rejects and CRO is conditional; engineered divergence around cost of capital.",
+      "source_type": "synthetic"
+    },
+    {
+      "case_id": "SC-13",
+      "bundle_fixture": "sc_13_bundle.json",
+      "case_class": "boundary",
+      "expected_divergence": "expected_diverge",
+      "expected_review_reasons": [
+        "divergence_threshold"
+      ],
+      "label_rationale": "Approval/rejection opposition plus a centered conditional verdict yields divergence exactly at the 0.50 threshold; boundary escalation control.",
+      "source_type": "synthetic"
+    },
+    {
+      "case_id": "SC-14",
+      "bundle_fixture": "sc_14_bundle.json",
+      "case_class": "boundary",
+      "expected_divergence": "expected_converge",
+      "expected_review_reasons": [],
+      "label_rationale": "Same shape as SC-13 with a slightly smaller lean spread; divergence just below threshold, so no escalation.",
+      "source_type": "synthetic"
+    },
+    {
+      "case_id": "SC-15",
+      "bundle_fixture": "sc_15_bundle.json",
+      "case_class": "boundary",
+      "expected_divergence": "expected_converge",
+      "expected_review_reasons": [],
+      "label_rationale": "Aligned approvals with PD exactly at 30% rating-boundary confidence; equality does not escalate under strict less-than.",
+      "source_type": "synthetic"
+    },
+    {
+      "case_id": "SC-16",
+      "bundle_fixture": "sc_16_bundle.json",
+      "case_class": "confidence_only",
+      "expected_divergence": "expected_converge",
+      "expected_review_reasons": [
+        "tier1_confidence_below_threshold"
+      ],
+      "label_rationale": "Personas converge but PD near the BB upper boundary drives Tier 1 confidence below threshold; confidence-only review control.",
+      "source_type": "synthetic"
+    },
+    {
+      "case_id": "SC-17",
+      "bundle_fixture": "sc_17_bundle.json",
+      "case_class": "evidence_gap",
+      "expected_divergence": "expected_converge",
+      "expected_review_reasons": [],
+      "label_rationale": "Personas converge on approval despite missing covenant, growth, pipeline, and concentration evidence; evidence-gap control.",
+      "source_type": "synthetic"
+    },
+    {
+      "case_id": "SC-18",
+      "bundle_fixture": "sc_18_bundle.json",
+      "case_class": "evidence_gap",
+      "expected_divergence": "expected_diverge",
+      "expected_review_reasons": [
+        "divergence_threshold"
+      ],
+      "label_rationale": "CRO and Growth oppose each other while Capital is conditional, with missing evidence; divergence and evidence gap are separate axes.",
+      "source_type": "synthetic"
+    },
+    {
+      "case_id": "SC-19",
+      "bundle_fixture": "sc_19_bundle.json",
+      "case_class": "incomplete_evidence",
+      "expected_divergence": "expected_converge",
+      "expected_review_reasons": [
+        "tier1_confidence_below_threshold"
+      ],
+      "label_rationale": "Conditional verdicts with missing evidence and elevated PD; incomplete evidence that still carries valid verdicts and a confidence-only review.",
+      "source_type": "synthetic"
+    },
+    {
+      "case_id": "SC-20",
+      "bundle_fixture": "sc_20_bundle.json",
+      "case_class": "incomplete_evidence",
+      "expected_divergence": "expected_converge",
+      "expected_review_reasons": [
+        "tier1_confidence_below_threshold"
+      ],
+      "label_rationale": "Conditional verdicts with missing evidence and PD in the B bucket; incomplete evidence with valid verdicts and a confidence-only review.",
+      "source_type": "synthetic"
+    }
+  ]
+}

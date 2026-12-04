@@ -22,7 +22,8 @@ SEED_CASES = {f"sc_0{i}_bundle.json" for i in range(1, 6)}
 
 
 def _fixture_paths() -> list[Path]:
-    return sorted(FIXTURE_DIR.glob("sc_0*_bundle.json"))
+    """Return only the Phase 4 seed bundles; Phase 5 adds its own corpus."""
+    return [FIXTURE_DIR / name for name in sorted(SEED_CASES)]
 
 
 def _load(path: Path) -> tuple[EvidenceBundle, dict]:

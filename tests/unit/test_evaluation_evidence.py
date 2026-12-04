@@ -9,8 +9,14 @@ from typing import Any
 import pytest
 from pydantic import ValidationError
 
+from src.agents.orchestration.divergence import compute_divergence
+from src.agents.orchestration.escalation import EscalationInputs, evaluate_escalation
+from src.agents.orchestration.tier1_confidence import compute_tier1_confidence
 from src.config.loader import load_params
 from src.pipelines.training.promotion_gate import evaluate_promotion_gate
+from src.schemas.evidence_bundle import DEFINED_DERIVATIONS
+from src.tier1_ml.rating import map_pd_to_credit_rating
+from src.tier2_simulation.ratios import compute_financial_ratios
 from tests.evaluation_support import (
     load_tier1_gate_controls,
     load_tier3_golden_set,
@@ -192,6 +198,95 @@ def test_tier3_manifest_loads_referenced_v2_bundle_and_preserves_order(
     assert golden_set.set_version == "tier3-golden-test-v1"
     assert [case.record.case_id for case in golden_set.cases] == ["CASE-B", "CASE-A"]
     assert all(case.bundle.schema_version == "v2" for case in golden_set.cases)
+
+
+def test_committed_tier3_manifest_covers_twenty_unique_cases() -> None:
+    golden_set = load_tier3_golden_set(FIXTURE_DIR / "tier3_golden_manifest.json")
+
+    assert golden_set.set_version == "tier3-golden-v1"
+    assert [case.record.case_id for case in golden_set.cases] == [
+        f"SC-{number:02d}" for number in range(1, 21)
+    ]
+    assert {case.record.case_class for case in golden_set.cases} == {
+        "converge",
+        "diverge",
+        "boundary",
+        "confidence_only",
+        "evidence_gap",
+        "incomplete_evidence",
+    }
+    assert all(case.record.source_type == "synthetic" for case in golden_set.cases)
+    assert all(case.record.label_rationale for case in golden_set.cases)
+
+
+def test_committed_tier3_labels_match_deterministic_evaluation() -> None:
+    golden_set = load_tier3_golden_set(FIXTURE_DIR / "tier3_golden_manifest.json")
+    params = load_params()
+
+    for loaded in golden_set.cases:
+        verdict_map = loaded.bundle.persona_verdicts
+        assert verdict_map is not None, loaded.record.case_id
+        verdicts = list(verdict_map.values())
+
+        divergence = compute_divergence(verdicts)
+        confidence = compute_tier1_confidence(
+            loaded.bundle,
+            params.tier3.tier1_confidence_proxy,
+            band_dispersion_ref=params.tier3.band_dispersion_ref,
+            thresholds=params.rating_thresholds,
+        )
+        observed_divergence = (
+            "expected_diverge"
+            if divergence >= params.tier3.divergence_threshold
+            else "expected_converge"
+        )
+        assert loaded.record.expected_divergence == observed_divergence, (
+            loaded.record.case_id
+        )
+
+        result = evaluate_escalation(
+            EscalationInputs(
+                verdicts=tuple(verdicts),
+                divergence=divergence,
+                divergence_threshold=params.tier3.divergence_threshold,
+                tier1_confidence=confidence,
+                tier1_confidence_threshold=params.tier3.tier1_confidence_threshold,
+            )
+        )
+        assert list(result.reasons) == list(loaded.record.expected_review_reasons), (
+            loaded.record.case_id
+        )
+        assert result.status != "incomplete", loaded.record.case_id
+
+
+def test_committed_tier3_bundles_preserve_bundle_integrity() -> None:
+    golden_set = load_tier3_golden_set(FIXTURE_DIR / "tier3_golden_manifest.json")
+
+    for loaded in golden_set.cases:
+        bundle = loaded.bundle
+        assert bundle.schema_version == "v2", loaded.record.case_id
+        assert bundle.pd is not None, loaded.record.case_id
+        assert bundle.credit_rating == map_pd_to_credit_rating(bundle.pd), (
+            loaded.record.case_id
+        )
+        assert bundle.provenance is not None, loaded.record.case_id
+
+        for field, tag in bundle.provenance.items():
+            if tag == "derived":
+                assert field in DEFINED_DERIVATIONS, loaded.record.case_id
+                if field == "financial_ratios":
+                    assert bundle.accounting_profile is not None
+                    assert bundle.financial_ratios == compute_financial_ratios(
+                        bundle.accounting_profile
+                    ), loaded.record.case_id
+                elif field == "p90_pd":
+                    assert bundle.pd_band is not None
+                    assert bundle.p90_pd == bundle.pd_band.p90, loaded.record.case_id
+            elif tag == "synthetic":
+                assert bundle.synthetic_assumptions is not None
+                assert bundle.synthetic_assumptions.get(field, "").strip(), (
+                    loaded.record.case_id
+                )
 
 
 def test_tier3_manifest_requires_version_metadata(tmp_path: Path) -> None:

@@ -1,0 +1,82 @@
+{
+  "_fixture": "SC-07: designed Tier 3 golden case",
+  "_version": "v2",
+  "company_id": "SC-07-GOLDEN",
+  "raw_features": {
+    "leverage": 0.4
+  },
+  "schema_version": "v2",
+  "accounting_profile": {
+    "current_assets": 400000.0,
+    "current_liabilities": 200000.0,
+    "quick_assets": 300000.0,
+    "total_debt": 220000.0,
+    "total_equity": 500000.0,
+    "net_income": 60000.0,
+    "total_revenue": 900000.0,
+    "operating_profit": 120000.0,
+    "ebit": 130000.0,
+    "interest_expense": 26000.0,
+    "total_assets": 900000.0
+  },
+  "financial_ratios": {
+    "current_ratio": 2.0,
+    "quick_ratio": 1.5,
+    "debt_to_equity": 0.44,
+    "net_profit_margin": 0.06666666666666667,
+    "ebitda_margin": 0.13333333333333333,
+    "interest_coverage": 5.0,
+    "asset_turnover": 1.0
+  },
+  "provenance": {
+    "financial_ratios": "derived",
+    "p90_pd": "derived",
+    "covenant_flags": "synthetic",
+    "revenue_growth_rate": "synthetic",
+    "pipeline_value_estimate": "synthetic",
+    "concentration_flag": "synthetic"
+  },
+  "synthetic_assumptions": {
+    "covenant_flags": "profile-supplied; no covenant breach",
+    "revenue_growth_rate": "assumed +8% YoY from profile; not observed",
+    "pipeline_value_estimate": "deal-level synthetic; moderate pipeline",
+    "concentration_flag": "profile-supplied; no customer concentration"
+  },
+  "covenant_flags": [],
+  "revenue_growth_rate": 0.08,
+  "pipeline_value_estimate": 200000.0,
+  "concentration_flag": false,
+  "pd": 0.01,
+  "credit_rating": "BBB",
+  "pd_band": {
+    "p10": 0.008,
+    "p50": 0.01,
+    "p90": 0.013
+  },
+  "persona_verdicts": {
+    "cro": {
+      "persona": "cro",
+      "recommendation": "approve",
+      "lean": 0.4,
+      "confidence": 0.7,
+      "rationale": "CRO converge rationale for a synthetic golden case.",
+      "limitations": []
+    },
+    "growth": {
+      "persona": "growth",
+      "recommendation": "approve",
+      "lean": 0.2,
+      "confidence": 0.75,
+      "rationale": "Growth converge rationale for a synthetic golden case.",
+      "limitations": []
+    },
+    "capital": {
+      "persona": "capital",
+      "recommendation": "approve",
+      "lean": 0.1,
+      "confidence": 0.65,
+      "rationale": "Capital converge rationale for a synthetic golden case.",
+      "limitations": []
+    }
+  }
+}

@@ -13,6 +13,9 @@ Stage 5 Falsifications:
        with high AUC MUST be rejected by the actual promote_and_export_model function.
     3. Export bundle round-trip test: Reloaded joblib bundle predictions on held-out test
        split match pre-export predictions with 100% numerical equality.
+
+Phase 5 Stage 2 (P5-02): dataset-independent export-boundary controls. These use
+synthetic gate-behavior vectors only; they are not model-quality measurements.
 """
 
 from __future__ import annotations
@@ -116,6 +119,143 @@ def test_rating_mapping_input_validation() -> None:
 # =============================================================================
 # 2. Stage 5 Promotion Falsification & Gate Tests
 # =============================================================================
+
+
+def _unfitted_model() -> CalibratedClassifierCV:
+    """Return a serializable model payload that is never fitted or invoked."""
+    return CalibratedClassifierCV(
+        estimator=LogisticRegression(max_iter=50, random_state=42),
+        method="sigmoid",
+        cv=2,
+    )
+
+
+def _gate_control_eval(model: CalibratedClassifierCV) -> ModelEvaluationResult:
+    """Wrap a model payload with synthetic gate-control metadata."""
+    return ModelEvaluationResult(
+        model_family="synthetic_gate_control",
+        weighted=False,
+        calibration_method="none",
+        brier_score=0.0,
+        roc_auc=0.0,
+        ks_statistic=0.0,
+        prob_true=[],
+        prob_pred=[],
+        model=model,
+    )
+
+
+def _assert_no_export(path: Path) -> None:
+    """Fail if the promotion boundary wrote an artifact."""
+    assert not path.exists(), f"Unexpected promoted artifact at {path}"
+
+
+def test_export_control_passing_candidate_writes_only_temporary_bundle(
+    tmp_path: Path,
+) -> None:
+    """Passing control reaches the export path with both approved thresholds met."""
+    params = load_params()
+    y_true = np.array([0] * 50 + [1] * 50)
+    y_prob = np.array([0.01] * 50 + [0.99] * 50)
+    model = _unfitted_model()
+    output_bundle = tmp_path / "passing_control.joblib"
+
+    bundle, gate_result = promote_and_export_model(
+        model_eval=_gate_control_eval(model),
+        transformer=YeoJohnsonTransformer(),
+        y_test=y_true,
+        test_probs=y_prob,
+        output_bundle_path=output_bundle,
+        register_in_mlflow=False,
+        params=params,
+    )
+
+    assert gate_result.passed is True
+    assert gate_result.calibration.brier_score <= params.promotion_gate.brier_threshold
+    assert gate_result.discrimination.roc_auc >= params.promotion_gate.auc_threshold
+    assert bundle.brier_score == gate_result.calibration.brier_score
+    assert bundle.roc_auc == gate_result.discrimination.roc_auc
+    assert output_bundle.is_file()
+    assert output_bundle.resolve().is_relative_to(tmp_path.resolve())
+    assert not hasattr(model, "calibrated_classifiers_")
+
+
+def test_export_control_high_auc_miscalibrated_candidate_is_blocked(
+    tmp_path: Path,
+) -> None:
+    """Strong AUC alone cannot cross the export boundary; no artifact is written."""
+    params = load_params()
+    y_true = np.array([0] * 95 + [1] * 5)
+    y_prob = np.array([0.80] * 95 + [0.95] * 5)
+    output_bundle = tmp_path / "miscalibrated_should_not_exist.joblib"
+
+    with pytest.raises(PromotionGateError, match="Model promotion rejected"):
+        promote_and_export_model(
+            model_eval=_gate_control_eval(_unfitted_model()),
+            transformer=YeoJohnsonTransformer(),
+            y_test=y_true,
+            test_probs=y_prob,
+            output_bundle_path=output_bundle,
+            register_in_mlflow=False,
+            params=params,
+        )
+
+    _assert_no_export(output_bundle)
+
+
+def test_export_control_calibrated_chance_auc_candidate_is_blocked(
+    tmp_path: Path,
+) -> None:
+    """A calibrated but non-discriminating candidate is blocked before export."""
+    params = load_params()
+    y_true = np.array([0] * 97 + [1] * 3)
+    y_prob = np.array([0.03] * 100)
+    output_bundle = tmp_path / "chance_auc_should_not_exist.joblib"
+
+    with pytest.raises(PromotionGateError, match="Model promotion rejected"):
+        promote_and_export_model(
+            model_eval=_gate_control_eval(_unfitted_model()),
+            transformer=YeoJohnsonTransformer(),
+            y_test=y_true,
+            test_probs=y_prob,
+            output_bundle_path=output_bundle,
+            register_in_mlflow=False,
+            params=params,
+        )
+
+    _assert_no_export(output_bundle)
+
+
+@pytest.mark.parametrize(
+    ("y_true", "y_prob", "error_match"),
+    [
+        ([], [], "empty arrays"),
+        ([0, 1], [0.5], "Length mismatch"),
+        ([0, 1], [-0.1, 1.1], r"\[0\.0, 1\.0\]"),
+    ],
+)
+def test_export_control_invalid_input_fails_closed(
+    tmp_path: Path,
+    y_true: list[int],
+    y_prob: list[float],
+    error_match: str,
+) -> None:
+    """Malformed evaluation vectors are rejected before any artifact is written."""
+    params = load_params()
+    output_bundle = tmp_path / "invalid_should_not_exist.joblib"
+
+    with pytest.raises(ValueError, match=error_match):
+        promote_and_export_model(
+            model_eval=_gate_control_eval(_unfitted_model()),
+            transformer=YeoJohnsonTransformer(),
+            y_test=np.array(y_true),
+            test_probs=np.array(y_prob),
+            output_bundle_path=output_bundle,
+            register_in_mlflow=False,
+            params=params,
+        )
+
+    _assert_no_export(output_bundle)
 
 
 def test_falsification_corrupted_standin_blocked_at_promotion_step(

@@ -9,7 +9,7 @@
 | Stage | Name | Status | Evidence |
 | --- | --- | --- | --- |
 | 0 | Pre-Implementation Verification & Dependency Check | Passed — 2026-12-03 | This record |
-| 1 | Evaluation Evidence & Contract Baseline | In progress — EV-T01/T02 complete; Gate 1 open | This record |
+| 1 | Evaluation Evidence & Contract Baseline | In progress — EV-T01/T02/T03 complete; Gate 1 open | This record |
 | 2 | Tier 1 Promotion-Path Gate | Not started | — |
 | 3 | Tier 3 Offline Evaluation & Threshold Evidence | Not started | — |
 | 4 | Tier 3 Candidate Qualification | Not started | — |
@@ -75,7 +75,7 @@ At Stage 0 close, Stage 1 had not yet been authorized. The owner separately auth
 
 ## Stage 1 — Evaluation Evidence & Contract Baseline (P5-01)
 
-**Status:** In progress — EV-T01/T02 complete; Gate 1 remains open.
+**Status:** In progress — EV-T01/T02/T03 complete; Gate 1 remains open.
 **Authorization:** Stage 1 implementation authorized by the owner. Work is limited to approved P5-01 tasks.
 
 ### EV-T01 — Test-only evaluation record validator
@@ -100,4 +100,15 @@ At Stage 0 close, Stage 1 had not yet been authorized. The owner separately auth
 | Focused validation | `uv run pytest tests/unit/test_promotion_gate.py tests/unit/test_evaluation_evidence.py -q`: **26 passed**; Ruff passed; Pyright 0 errors/warnings; module-size check passed. |
 | Limitations | Synthetic metric values establish gate behavior only, not model calibration or population quality. Two dependency deprecation warnings were emitted. |
 
-**Remaining tasks:** EV-T03…EV-T05 not started. Tier 3 golden manifest/corpus is not yet built or owner-reviewed. Gate 1 is not passed.
+### EV-T03 — Build the initial Tier 3 golden manifest
+
+| Item | Evidence |
+| --- | --- |
+| Asset | `tests/fixtures/tier3_golden_manifest.json` (version `tier3-golden-v1`) has 20 unique cases, SC-01…SC-20, each referencing a distinct `EvidenceBundle` v2 fixture. |
+| Composition | Converge: SC-01/06/07/08/09; diverge: SC-02/03/10/11/12; boundary: SC-13/14/15; confidence-only: SC-05/16; evidence-gap: SC-17/18; incomplete-evidence: SC-04/19/20. SC-01…SC-05 are retained unchanged. |
+| Labels | Each record carries case class, expected divergence, expected review reasons, rationale, synthetic provenance, and set version. Divergence and review reasons are separate fields. |
+| Integrity validation | `uv run pytest tests/unit/test_evaluation_evidence.py -q`: **24 passed**; full suite: **426 passed / 5 skipped**. The tests recompute divergence, Tier 1 confidence, and escalation for all 20 cases; every authored label matches. Bundle v2 schema, rating mapping, derived tags, and synthetic assumptions are also checked. Ruff passed; Pyright 0 errors/warnings; module-size check passed. |
+| Test scope adjustment | `tests/unit/test_fixture_integrity.py` now selects the Phase 4 seed set explicitly instead of globbing the fixture directory, so the added Phase 5 corpus does not change that test's meaning. Phase 5 bundle integrity is covered by the new evidence test. |
+| Limitations | Labels are authored synthetic expectations, not observed population truth. Boundary cases target the current provisional `0.50` divergence and `0.30` confidence thresholds and will need revalidation if Phase 5 changes them. Owner label review remains pending. |
+
+**Remaining tasks:** EV-T04/T05 not started. Gate 1 is not passed.

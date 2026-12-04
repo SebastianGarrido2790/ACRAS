@@ -26,7 +26,7 @@ Phase-level order and gates are controlled by [`../execution_plan.md`](../execut
 - **Validation:** `uv run pytest tests/unit/test_promotion_gate.py tests/unit/test_evaluation_evidence.py -q` — 26 passed; Ruff passed; Pyright 0 errors/warnings; module-size check passed.
 - **Evidence:** Three versioned synthetic controls load and match their expected pass, calibration-fail, and discrimination-fail outcomes. Two existing MLflow/Pydantic deprecation warnings were emitted; no failures.
 
-## EV-T03 — Build the initial Tier 3 golden manifest
+## EV-T03 — Build the initial Tier 3 golden manifest ✅ **Complete 2026-12-03**
 
 - **Objective:** Create the approved initial 20-case set with explicit divergence and review labels.
 - **Requirements:** P5-EV-03/04/06/07.
@@ -34,7 +34,8 @@ Phase-level order and gates are controlled by [`../execution_plan.md`](../execut
 - **Dependencies:** EV-T01; approved P5-01 plan and coverage matrix.
 - **Affected components:** `tests/fixtures/tier3_golden_manifest.json`; existing `sc_01…sc_05_bundle.json` are reused unless an integrity defect is demonstrated and approved for correction.
 - **Done when:** Exactly 20 uniquely identified cases are present initially; each references a valid v2 bundle and carries its case class, expected divergence, expected review reasons, rationale, provenance, and set version. Runtime worker-failure cases are not mislabeled as divergence observations.
-- **Validation:** Full manifest integrity test; owner review of labels and rationales; no Tier 1/Tier 2 or EvidenceBundle schema change.
+- **Validation:** `uv run pytest tests/unit/test_evaluation_evidence.py -q` — 24 passed; full suite — 426 passed / 5 skipped; Ruff passed; Pyright 0 errors/warnings; module-size check passed. The manifest integrity test verifies 20 unique SC-01…SC-20 cases, all six case classes, `EvidenceBundle` v2/provenance coherence, and that every authored divergence/review label matches the deterministic divergence, Tier 1 confidence, and escalation results. Owner review of labels and rationales remains pending.
+- **Evidence:** `tests/fixtures/tier3_golden_manifest.json` version `tier3-golden-v1` references `sc_01…sc_20_bundle.json`; SC-01…SC-05 are retained unchanged. No Tier 1/Tier 2 or `EvidenceBundle` schema change.
 
 ## EV-T04 — Prove evidence separation and fail-closed validation
 

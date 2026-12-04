@@ -123,7 +123,7 @@ Stages are strictly sequential. If a stage gate requires an owner decision, no l
 
 **Gate 1 result: PASSED — 2026-12-04.** Asset versions, provenance, limitations, and the full Stage 1 record are in `stages_evidence.md`. Gate 1 does not authorize Stage 2 implementation; that still requires separate authorization.
 
-### Stage 2 — Tier 1 Promotion-Path Gate (P5-02)
+### Stage 2 — Tier 1 Promotion-Path Gate (P5-02) ✅ **PASSED**
 
 **Goal.** Make the existing dual gate's fail-closed behavior observable in clean CI at the artifact-export boundary.
 

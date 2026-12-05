@@ -145,7 +145,7 @@ Stages are strictly sequential. If a stage gate requires an owner decision, no l
 
 **Gate 2 result: PASSED — 2026-12-04.** Local controls pass and GitHub Actions run `47430533805` completed successfully (Code Quality, Test Suite, Docker). Required-check/branch-protection policy remains unverified.
 
-### Stage 3 — Tier 3 Offline Evaluation & Threshold Evidence (P5-01/P5-03)
+### Stage 3 — Tier 3 Offline Evaluation & Threshold Evidence (P5-01/P5-03) ✅ **PASSED**
 
 **Goal.** Score expected-converge and engineered-diverge cases using the production deterministic divergence/escalation functions, then return evidence for the still-provisional operating point.
 

@@ -165,6 +165,8 @@ Stages are strictly sequential. If a stage gate requires an owner decision, no l
 
 **Gate 3 — Evidence reviewed, criterion locked.** The scorecard and false-escalation results are reproducible; the owner has recorded the final metric bar and operating-point disposition. Until then the stage is blocked from final gate activation.
 
+**Stage 3 status: PASSED — Gate 3 closed 2026-12-05.** Offline evaluator and deterministic scorecard are in `scripts/tier3_evaluation.py` with 14 focused tests; the full suite is 454 passed / 5 skipped. The owner approved the `0.50` operating point and the authored-set bars: 7/7 expected-diverge detection and 0/13 divergence false escalation. The separation is bounded by SC-13 (`0.500000`) and SC-14 (`0.496667`) and is not a population claim. Stage 4 still requires separate explicit authorization. See [`stages_evidence.md`](stages_evidence.md#stage-3--tier-3-offline-evaluation--threshold-evidence-p5-01p5-03).
+
 ### Stage 4 — Tier 3 Candidate Qualification (P5-03)
 
 **Goal.** Produce a versioned behavioral evaluation for a candidate prompt/model configuration before calling it promotion-ready.
@@ -310,7 +312,7 @@ Detailed stage records, command output, falsification evidence, and gate results
 | 0 | Pre-Implementation Verification & Dependency Check | Baseline and approved readiness record | None new | Passed; DVC/required-check limitations recorded | Passed — 2026-12-03 |
 | 1 | Evaluation Evidence & Contract Baseline | Separate versioned evaluation assets | None new | Evidence labels/provenance validate | Passed — 2026-12-04 |
 | 2 | Tier 1 Promotion-Path Gate | Dataset-independent dual-gate export control | None new | Fail-before-export and pass controls run in CI | Passed — 2026-12-04 |
-| 3 | Tier 3 Offline Evaluation & Threshold Evidence | Scorecard and owner-reviewed operating point | None new | Criteria disposition recorded | Not started |
+| 3 | Tier 3 Offline Evaluation & Threshold Evidence | Scorecard and owner-reviewed operating point | None new | Criteria disposition recorded | Passed — 2026-12-05 |
 | 4 | Tier 3 Candidate Qualification | Versioned, bounded provider-backed evaluation | None new | Candidate not ready on negative control | Not started |
 | 5 | Grounding Qualification | Bounded comparison and recommendation | None new | Results recorded; no gate added | Not started |
 | 6 | CI Integration & Regression Verification | Required offline gate checks | None new | Failure is observable in CI | Not started |

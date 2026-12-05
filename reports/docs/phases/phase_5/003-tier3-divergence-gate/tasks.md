@@ -1,10 +1,10 @@
 # Tasks — 003 Tier 3 Divergence Gate
 
-**Status:** APPROVED — owner approved 2026-12-02. Tasks are not executable until the Phase 5 execution plan and Stage 0 gate are approved.
+**Status:** APPROVED — owner approved 2026-12-02. Stage 3 authorized and completed 2026-12-05; T3G-T01…T04 implemented, Gate 3 passed. T3G-T05 (Stage 4) and T3G-T06 (Stage 6) not started.
 
 Phase-level order and gates are controlled by [`../execution_plan.md`](../execution_plan.md). These tasks implement only P5-03; provider-backed execution has an additional explicit run-authorization gate.
 
-## T3G-T01 — Define deterministic scorecard semantics
+## T3G-T01 — Define deterministic scorecard semantics ✅ **Complete 2026-12-05**
 
 - **Objective:** Calculate divergence detection and false divergence escalation without conflating other human-review reasons.
 - **Requirements:** P5-T3-01/03/08/09.
@@ -13,8 +13,9 @@ Phase-level order and gates are controlled by [`../execution_plan.md`](../execut
 - **Affected components:** `scripts/tier3_evaluation.py`; `tests/unit/test_tier3_evaluation.py`.
 - **Done when:** Case-level outcomes and aggregates are deterministic; confidence-only review is not counted as divergence false positive; no LLM judge participates.
 - **Validation:** Hand-computable unit cases, permutation/input-order stability, denominator edge cases, exact threshold boundary.
+- **Evidence:** 14 focused tests cover denominators (rates are `None` when empty), case labels, `>=` boundary, confidence-only separation, order stability, and incomplete-case exclusion. No provider or gateway import is used.
 
-## T3G-T02 — Replay the offline golden set
+## T3G-T02 — Replay the offline golden set ✅ **Complete 2026-12-05**
 
 - **Objective:** Exercise production divergence/escalation behavior against the versioned case set without provider calls.
 - **Requirements:** P5-T3-02/03/06.
@@ -23,8 +24,9 @@ Phase-level order and gates are controlled by [`../execution_plan.md`](../execut
 - **Affected components:** `scripts/tier3_evaluation.py`; `tests/fixtures/tier3_golden_manifest.json`; offline evaluation tests.
 - **Done when:** All eligible cases have a result; invalid/missing records fail closed; output includes case-set/evaluator versions and explicit denominators.
 - **Validation:** Deterministic replay twice produces identical scorecard; no provider/network is called.
+- **Evidence:** Replay of `tier3-golden-v1` with evaluator `tier3-offline-scorecard-v1` is reproducible: at threshold `0.50`, 7/7 expected-diverge detected, 0/13 divergence false escalations, 20/20 complete and label-matched.
 
-## T3G-T03 — Prove non-divergent candidate rejection
+## T3G-T03 — Prove non-divergent candidate rejection ✅ **Complete 2026-12-05**
 
 - **Objective:** Verify an expected-diverge set with deliberately collapsed persona verdicts cannot be promotion-ready.
 - **Requirements:** P5-T3-04/07/08.
@@ -32,9 +34,10 @@ Phase-level order and gates are controlled by [`../execution_plan.md`](../execut
 - **Dependencies:** T3G-T01/T02; approved labels.
 - **Affected components:** `tests/unit/test_tier3_evaluation.py`.
 - **Done when:** The candidate is not ready; detection and false-escalation measures are reported separately; no threshold is changed to force a pass.
-- **Validation:** Run the negative control with the current provisional threshold; assert failure/non-readiness and preserve exact score evidence.
+- **Validation:** Run the negative control with the approved `0.50` threshold; assert failure/non-readiness and preserve exact score evidence.
+- **Evidence:** A collapsed control (all personas `approve`, lean `0.0`) yields 0/7 detection at `0.50`. Under the owner-approved bars, `assess_candidate` returns not promotion-ready with `no_expected_diverge_detected` and `detection_below_approved_bar`; thresholds are unchanged.
 
-## T3G-T04 — Produce operating-point evidence for owner review
+## T3G-T04 — Produce operating-point evidence for owner review ✅ **Complete 2026-12-05**
 
 - **Objective:** Return the divergence/false-escalation trade-off without silently deciding the final threshold.
 - **Requirements:** P5-T3-03/07/08; D5-04.
@@ -43,6 +46,7 @@ Phase-level order and gates are controlled by [`../execution_plan.md`](../execut
 - **Affected components:** `scripts/tier3_evaluation.py`; Phase 5 execution-plan Stage 3 record.
 - **Done when:** Case-level scores, denominators, false-divergence counts, candidate operating points, and limitations are recorded; owner review decision is recorded before gate activation.
 - **Validation:** Recompute from the same versioned inputs; confirm no population-performance assertion is emitted.
+- **Evidence:** Full sweep (0.00–1.00 step 0.05) and scorecard are in `stages_evidence.md`. Owner decision 2026-12-05: operating point `0.50`, require 7/7 expected-diverge detection and 0/13 divergence false escalation on `tier3-golden-v1`. The separation gap is SC-13 `0.500000` vs SC-14 `0.496667`; the decision is authored-set only.
 
 ## T3G-T05 — Build bounded provider-backed candidate runner
 

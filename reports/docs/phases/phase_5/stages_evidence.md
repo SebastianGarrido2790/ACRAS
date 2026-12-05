@@ -1,7 +1,7 @@
 # Phase 5 — Stage Evidence
 
 **Phase:** 5 — Evaluation Harness & Governance Gates
-**Status:** Stage 0 passed 2026-12-03; Stage 1 passed 2026-12-04; Stage 2 passed 2026-12-04; Stages 3–8 not started.
+**Status:** Stage 0 passed 2026-12-03; Stage 1 passed 2026-12-04; Stage 2 passed 2026-12-04; Stage 3 passed 2026-12-05; Stages 4–8 not started.
 **Authority:** `execution_plan.md` controls the stage sequence and gates; this file records observed stage evidence and outcomes.
 
 ## Stage Index
@@ -11,7 +11,7 @@
 | 0 | Pre-Implementation Verification & Dependency Check | Passed — 2026-12-03 | This record |
 | 1 | Evaluation Evidence & Contract Baseline | Passed — 2026-12-04 | This record |
 | 2 | Tier 1 Promotion-Path Gate | Passed — 2026-12-04 | This record |
-| 3 | Tier 3 Offline Evaluation & Threshold Evidence | Not started | — |
+| 3 | Tier 3 Offline Evaluation & Threshold Evidence | Passed — 2026-12-05 | This record |
 | 4 | Tier 3 Candidate Qualification | Not started | — |
 | 5 | Grounding Qualification | Not started | — |
 | 6 | CI Integration & Regression Verification | Not started | — |
@@ -177,3 +177,77 @@ At Stage 0 close, Stage 1 had not yet been authorized. The owner separately auth
 | Limitations | Synthetic vectors prove gate behavior only, not current model calibration or population performance. Required-check/branch-protection policy remains unverified, so this is CI-execution evidence, not proof that a failed check blocks merges. |
 
 **Gate 2 result: PASSED — 2026-12-04.** Pass/fail controls exercise the production export guard, the failing paths create no artifact, and the controls executed successfully in remote CI.
+
+## Stage 3 — Tier 3 Offline Evaluation & Threshold Evidence (P5-01/P5-03)
+
+**Date:** 2026-12-05
+**Status:** Passed — Gate 3 closed 2026-12-05 after owner review.
+**Authorization:** Owner directed Stage 3 work on 2026-12-05. Scope was limited to approved P5-03 tasks T3G-T01…T04; the provider-backed runner (T3G-T05, Stage 4) and CI integration (T3G-T06, Stage 6) were not started.
+
+### Implementation
+
+| Artifact | Purpose |
+| --- | --- |
+| `scripts/tier3_evaluation.py` | Pure scorecard and threshold sweep over the versioned Tier 3 manifest and recorded verdicts; reuses production `compute_divergence`, `divergence_reaches_threshold`, `compute_tier1_confidence`, and `evaluate_escalation`. No provider, gateway, network, or DVC access. |
+| `tests/unit/test_tier3_evaluation.py` | 14 deterministic tests: denominators, case labels, `>=` boundary, confidence-only separation, order stability, incomplete exclusion, collapsed-candidate rejection, sweep monotonicity, and the owner-approved Gate 3 criterion. |
+
+Evaluator version: `tier3-offline-scorecard-v1`; case set: `tier3-golden-v1` (20 cases).
+
+### Scorecard at the approved threshold (0.50)
+
+| Metric | Result |
+| --- | --- |
+| Expected-diverge cases detected | **7 / 7** (detection rate 1.0) |
+| Expected-converge cases flagged by divergence | **0 / 13** (false-escalation rate 0.0) |
+| Complete cases | 20 / 20; no incomplete cases |
+| Authored-label agreement | 20 / 20 |
+| Confidence-only reviews (SC-05/16/19/20) | Escalate for Tier 1 confidence only; not counted as divergence false positives |
+| Promotion readiness | **True** under the owner-approved Gate 3 criterion (7/7 detection, 0/13 false escalation); authored-set readiness only |
+
+### Operating-point separation on this authored set
+
+| Observation | Value |
+| --- | --- |
+| Highest expected-converge divergence | SC-14 `0.496667` |
+| Lowest expected-diverge divergence | SC-13 `0.500000` |
+| Separation gap | `0.003333` |
+
+At the current `0.50` threshold both classes separate exactly, but the margin is narrow and comes from the authored SC-13/SC-14 boundary pair. A threshold strictly greater than `0.500000` drops SC-13 to a false negative, so detection falls to 6/7.
+
+### Threshold sweep (deterministic grid, 0.00–1.00 step 0.05)
+
+| Threshold band | Detection | False escalation | Note |
+| --- | --- | --- | --- |
+| 0.00 | 7/7 (1.0) | 13/13 (1.0) | No separation. |
+| 0.05 | 7/7 (1.0) | 4/13 (0.3077) | High false escalation. |
+| 0.10–0.45 | 7/7 (1.0) | 1/13 (0.0769) | One expected-converge case remains flagged. |
+| 0.50 | 7/7 (1.0) | 0/13 (0.0) | Owner-approved Gate 3 operating point; exact authored separation. |
+| 0.55 | 4/7 (0.5714) | 0/13 (0.0) | SC-13 false negative. |
+| 0.60 | 2/7 (0.2857) | 0/13 (0.0) | Detection collapses. |
+| ≥0.65 | 0/7 (0.0) | 0/13 (0.0) | No divergence detected. |
+
+### Negative control
+
+A collapsed candidate with unanimous `approve` verdicts on every case produced **0/7** expected-diverge detections (detection rate 0.0). The assessment is not promotion-ready and carries `no_expected_diverge_detected` in addition to `detection_below_approved_bar`. No threshold is changed to force a pass.
+
+### Validation
+
+| Check | Command / observation | Result |
+| --- | --- | --- |
+| Focused tests | `uv run pytest tests/unit/test_tier3_evaluation.py -q` | **14 passed** |
+| Default suite | `uv run pytest tests/ -q` | **454 passed / 5 skipped** |
+| Static checks | `uv run ruff check .`; `uv run pyright`; module-size check | Ruff passed; Pyright 0 errors/warnings; module-size passed |
+| Provider boundary | Offline replay and collapsed control only | No provider, gateway, network, or DVC call |
+
+### Limitations and gate status
+
+- Authored synthetic cases are not a representative population sample; no population-calibration or production-quality claim is made.
+- The `0.50` divergence threshold is now the owner-approved Gate 3 operating point for this authored set; the `.30` Tier 1 confidence threshold remains provisional.
+- The apparent perfect separation depends on the authored SC-13/SC-14 boundary pair and is not independent evidence.
+- The approved bars are detection `7/7` (1.0) and divergence false escalation `0/13` (0.0) on `tier3-golden-v1`; they are not population bars.
+
+### Owner decision — 2026-12-05
+
+The owner reviewed the scorecard and recorded: operating point `0.50`; require `7/7` expected-diverge detection and `0/13` divergence false escalation on the authored set. No threshold was changed in `params.yaml`. This decision activates the Gate 3 criterion for this evidence set only; it does not authorize Stage 4 provider calls, serving promotion, or a population claim.
+
+**Gate 3 result: PASSED — 2026-12-05.** Offline evidence is reproducible, the collapsed candidate is rejected, and the owner has recorded the final operating point and metric bars. Stage 4 still requires separate explicit authorization.

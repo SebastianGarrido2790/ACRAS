@@ -186,6 +186,8 @@ Stages are strictly sequential. If a stage gate requires an owner decision, no l
 
 **Gate 4 — Candidate qualification is bounded and attributable.** Evaluation metadata is complete, limits were respected, the non-divergent control is rejected, and any failure/unknown cost is surfaced. Otherwise no promotion-ready result is recorded.
 
+**Stage 4 status: implementation complete 2026-12-06; Gate 4 open.** `scripts/evaluate_tier3_candidate.py` provides the versioned, gateway-routed runner and a default no-call plan; 15 offline fake-gateway tests cover success, failure, fallback, unknown cost, per-case limits, aggregate stop, refusal, and sanitization. No live provider call has been made. A Gate 4 decision requires a separately authorized run with credentials and the approved budget. See [`stages_evidence.md`](stages_evidence.md#stage-4--tier-3-candidate-runner-implementation-p5-03).
+
 ### Stage 5 — Qualitative Grounding Qualification (P5-04)
 
 **Goal.** Determine whether a qualitative grounding check adds enough measured value to justify a future release gate; do not implement the gate in this stage.

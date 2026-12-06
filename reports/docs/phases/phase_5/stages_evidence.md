@@ -1,7 +1,7 @@
 # Phase 5 — Stage Evidence
 
 **Phase:** 5 — Evaluation Harness & Governance Gates
-**Status:** Stage 0 passed 2026-12-03; Stage 1 passed 2026-12-04; Stage 2 passed 2026-12-04; Stage 3 passed 2026-12-05; Stages 4–8 not started.
+**Status:** Stage 0 passed 2026-12-03; Stage 1 passed 2026-12-04; Stage 2 passed 2026-12-04; Stage 3 passed 2026-12-05; Stage 4 implementation complete 2026-12-06 with Gate 4 open; Stages 5-8 not started.
 **Authority:** `execution_plan.md` controls the stage sequence and gates; this file records observed stage evidence and outcomes.
 
 ## Stage Index
@@ -12,7 +12,7 @@
 | 1 | Evaluation Evidence & Contract Baseline | Passed — 2026-12-04 | This record |
 | 2 | Tier 1 Promotion-Path Gate | Passed — 2026-12-04 | This record |
 | 3 | Tier 3 Offline Evaluation & Threshold Evidence | Passed — 2026-12-05 | This record |
-| 4 | Tier 3 Candidate Qualification | Not started | — |
+| 4 | Tier 3 Candidate Qualification | Implementation complete; Gate 4 open - 2026-12-06 | This record |
 | 5 | Grounding Qualification | Not started | — |
 | 6 | CI Integration & Regression Verification | Not started | — |
 | 7 | Integrated Acceptance & One-Time Independent Falsification | Not started | — |
@@ -251,3 +251,49 @@ A collapsed candidate with unanimous `approve` verdicts on every case produced *
 The owner reviewed the scorecard and recorded: operating point `0.50`; require `7/7` expected-diverge detection and `0/13` divergence false escalation on the authored set. No threshold was changed in `params.yaml`. This decision activates the Gate 3 criterion for this evidence set only; it does not authorize Stage 4 provider calls, serving promotion, or a population claim.
 
 **Gate 3 result: PASSED — 2026-12-05.** Offline evidence is reproducible, the collapsed candidate is rejected, and the owner has recorded the final operating point and metric bars. Stage 4 still requires separate explicit authorization.
+
+## Stage 4 — Tier 3 Candidate Runner Implementation (P5-03)
+
+**Date:** 2026-12-06
+**Status:** Implementation and offline validation complete; Gate 4 open.
+**Authorization:** Implementation of T3G-T05 was requested. No live provider-backed evaluation, credentials, retraining, artifact change, or DVC run was authorized or performed.
+
+### Implementation
+
+| Artifact | Purpose |
+| --- | --- |
+| `scripts/evaluate_tier3_candidate.py` | Versioned candidate runner over `tier3-golden-v1` using production `run_tier3` and the existing gateway. Defaults to a no-call plan. |
+| `tests/unit/test_evaluate_tier3_candidate.py` | 15 offline fake-gateway tests. No provider SDK, network, credential, or live model. |
+
+The runner records candidate commit, prompt digest, config calibration marker, case-set version, evaluator version, and primary/fallback provider/model. It refuses a dirty working tree, missing gateway configuration, more than 20 cases, or per-case caps above the approved bounds.
+
+### Approved bounds and fail-closed behavior
+
+| Control | Applied behavior |
+| --- | --- |
+| Per case | At most 6 gateway calls, 60 seconds, `$0.05`; configured caps above these values are refused before running. |
+| Aggregate | Stops starting new cases once known accumulated cost reaches `$1.00`. |
+| Unknown cost | Stops and records `unknown_cost`; no promotion-ready result. |
+| Provider attempt | At most 2 outer attempts per call via the gateway; tests use the gateway contract only. |
+| Fallback | Any fallback provider use records `fallback_provider_used` and blocks promotion readiness. |
+| Per-case breach / remainder | A bound breach or aggregate stop blocks promotion readiness and leaves unattempted cases incomplete. |
+| Retention | Only validated verdict fields and sanitized trace metadata; raw prompts and completion text are not stored. |
+| Live execution | Requires `--execute` plus `--acknowledge-budget 1.00`; no live call is made by default or by CI. |
+
+### Validation
+
+| Check | Command / observation | Result |
+| --- | --- | --- |
+| Focused runner tests | `uv run pytest tests/unit/test_evaluate_tier3_candidate.py -q` | **15 passed** |
+| Default suite | `uv run pytest -q` | **469 passed / 5 skipped** |
+| Static checks | `uv run ruff check ...`; `uv run ruff format --check ...`; `uv run pyright ...` | Ruff passed; formatting clean; Pyright 0 errors/warnings |
+| Module size | `uv run python scripts/check_module_size.py` | Passed |
+| No-call plan | `uv run python scripts/evaluate_tier3_candidate.py` | Prints the 20-case budget plan; no provider call |
+
+### Limitations and gate status
+
+- These results validate runner behavior with scripted replies, not provider output quality or a candidate's divergence performance.
+- No candidate identity exists for a live run until an authorized clean-tree execution is captured.
+- Gate 4 remains open: no complete, bounded provider-backed result has been recorded or reviewed.
+- The runner is decision-support evidence only; it approves no loan and promotes no model, prompt, provider, artifact, or serving configuration.
+

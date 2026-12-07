@@ -53,7 +53,7 @@ def test_scorecard_reports_explicit_denominators_and_current_threshold() -> None
     params = load_params()
     scorecard = evaluate_scorecard(_golden_set(), params)
 
-    assert scorecard.case_set_version == "tier3-golden-v1"
+    assert scorecard.case_set_version == "tier3-golden-v2"
     assert scorecard.evaluator_version == EVALUATOR_VERSION
     assert scorecard.threshold == params.tier3.divergence_threshold
     assert scorecard.expected_diverge_total == 7

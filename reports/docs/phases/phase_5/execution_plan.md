@@ -167,7 +167,7 @@ Stages are strictly sequential. If a stage gate requires an owner decision, no l
 
 **Stage 3 status: PASSED — Gate 3 closed 2026-12-05.** Offline evaluator and deterministic scorecard are in `scripts/tier3_evaluation.py` with 14 focused tests; the full suite is 454 passed / 5 skipped. The owner approved the `0.50` operating point and the authored-set bars: 7/7 expected-diverge detection and 0/13 divergence false escalation. The separation is bounded by SC-13 (`0.500000`) and SC-14 (`0.496667`) and is not a population claim. Stage 4 still requires separate explicit authorization. See [`stages_evidence.md`](stages_evidence.md#stage-3--tier-3-offline-evaluation--threshold-evidence-p5-01p5-03).
 
-**Remediation status (2026-12-07):** The owner approved a golden-set grounding remediation (`001-evaluation-evidence/golden-set-remediation-proposal.md`). Six engineered-diverge cases were re-authored as `tier3-golden-v2`; the offline scorecard reports 7/7 detection and 0/13 false escalation at `0.50`, with 51 focused tests and the full suite at 479 passed / 5 skipped. Gate 3 re-approval on v2 and the Stage 4 candidate re-run remain separate owner decisions.
+**Remediation status (2026-12-07):** The owner approved a golden-set grounding remediation (`001-evaluation-evidence/golden-set-remediation-proposal.md`). Six engineered-diverge cases were re-authored as `tier3-golden-v2`; the offline scorecard reports 7/7 detection and 0/13 false escalation at `0.50`, with 51 focused tests and the full suite at 479 passed / 5 skipped. The owner re-approved Gate 3 on v2 on 2026-12-07 (`stages_evidence.md`); the Stage 4 candidate re-run remains a separate owner decision.
 
 ### Stage 4 — Tier 3 Candidate Qualification (P5-03)
 

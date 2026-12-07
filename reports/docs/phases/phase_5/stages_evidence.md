@@ -254,7 +254,7 @@ The owner reviewed the scorecard and recorded: operating point `0.50`; require `
 
 ### Golden-set grounding remediation — tier3-golden-v2 (2026-12-07)
 
-**Status:** Implemented; Gate 3 re-approval on v2 pending owner review. Stage 4 re-run not authorized.
+**Status:** Passed — Gate 3 re-closed on `tier3-golden-v2` 2026-12-07 after owner review. Stage 4 re-run remains unauthorized.
 
 **Trigger.** The Stage 4 verdict-level diagnostic (7 expected-diverge cases, 21 gateway calls, `$0.009878`) found that six engineered-diverge cases (SC-10…SC-14 and SC-18) carried stances not derivable from role-specific evidence. SC-10 and SC-11 used near-identical evidence with contradictory labels; SC-13/SC-14 differed only in an authored lean. The live candidate's `0/7` result was therefore not clean candidate evidence.
 
@@ -289,7 +289,13 @@ The separation remains bounded by the authored SC-13/SC-14 boundary pair; it is 
 | Full suite | `uv run pytest -q` | **479 passed / 5 skipped** |
 | Static | `uv run ruff check .`; `uv run pyright`; module-size check | Ruff passed; Pyright 0 errors/warnings; module size passed |
 
-**Gate status.** Gate 3 was closed on `tier3-golden-v1`; that fixture content remains available in Git history. The working tree now carries `tier3-golden-v2`, which has not yet been owner-re-approved. The v2 set must not be used for candidate qualification until that decision is recorded. The 2026-12-07 live Stage 4 result (v1) remains `0/7` and not promotion-ready; a v2 candidate re-run requires separate authorization.
+**Gate status.** Gate 3 was closed on `tier3-golden-v1`; that fixture content remains available in Git history. The owner re-approved Gate 3 on `tier3-golden-v2` on 2026-12-07, retaining the `0.50` operating point and the `7/7` detection / `0/13` false-escalation bars for this authored set. The 2026-12-07 live Stage 4 result (v1) remains `0/7` and not promotion-ready; a v2 candidate re-run requires separate authorization.
+
+### Owner decision — 2026-12-07 (Gate 3 re-approval on v2)
+
+The owner reviewed the v2 scorecard and re-approved Gate 3 on `tier3-golden-v2`: operating point `0.50`; require `7/7` expected-diverge detection and `0/13` divergence false escalation on this authored set. No threshold was changed in `params.yaml`. This decision activates the Gate 3 criterion for the v2 authored set only; it does not authorize Stage 4 provider calls, serving promotion, retraining, artifact/DVC work, or a population claim. A v2 candidate re-run requires separate explicit authorization and budget.
+
+**Gate 3 result on v2: PASSED — 2026-12-07.**
 
 ## Stage 4 — Tier 3 Candidate Runner Implementation (P5-03)
 

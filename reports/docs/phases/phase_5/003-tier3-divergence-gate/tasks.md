@@ -1,6 +1,6 @@
 # Tasks — 003 Tier 3 Divergence Gate
 
-**Status:** APPROVED — owner approved 2026-12-02. Stage 3 authorized and completed 2026-12-05; T3G-T01…T04 implemented, Gate 3 passed. T3G-T05 (Stage 4) complete 2026-12-07 after an authorized live run evaluated the candidate as not promotion-ready. T3G-T06 (Stage 6) not started.
+**Status:** APPROVED — owner approved 2026-12-02. Stage 3 authorized and completed 2026-12-05; T3G-T01…T04 implemented, Gate 3 passed and was re-approved on `tier3-golden-v2` 2026-12-07. T3G-T05 (Stage 4) complete 2026-12-07 after an authorized live run evaluated the candidate as not promotion-ready. T3G-T06 (Stage 6) not started.
 
 Phase-level order and gates are controlled by [`../execution_plan.md`](../execution_plan.md). These tasks implement only P5-03; provider-backed execution has an additional explicit run-authorization gate.
 
@@ -46,7 +46,7 @@ Phase-level order and gates are controlled by [`../execution_plan.md`](../execut
 - **Affected components:** `scripts/tier3_evaluation.py`; Phase 5 execution-plan Stage 3 record.
 - **Done when:** Case-level scores, denominators, false-divergence counts, candidate operating points, and limitations are recorded; owner review decision is recorded before gate activation.
 - **Validation:** Recompute from the same versioned inputs; confirm no population-performance assertion is emitted.
-- **Evidence:** Full sweep (0.00–1.00 step 0.05) and scorecard are in `stages_evidence.md`. Owner decision 2026-12-05: operating point `0.50`, require 7/7 expected-diverge detection and 0/13 divergence false escalation on `tier3-golden-v1`. The separation gap is SC-13 `0.500000` vs SC-14 `0.496667`; the decision is authored-set only.
+- **Evidence:** Full sweep (0.00–1.00 step 0.05) and scorecard are in `stages_evidence.md`. Owner decision 2026-12-05: operating point `0.50`, require 7/7 expected-diverge detection and 0/13 divergence false escalation on `tier3-golden-v1`. The separation gap is SC-13 `0.500000` vs SC-14 `0.496667`; the decision is authored-set only. Owner re-approval 2026-12-07 on `tier3-golden-v2` retained the `0.50` operating point and the same 7/7 and 0/13 bars after the six engineered-diverge cases were re-authored for evidence grounding.
 
 ## T3G-T05 - Build bounded provider-backed candidate runner - **Complete 2026-12-07; live run evaluated**
 

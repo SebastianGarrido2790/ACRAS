@@ -208,8 +208,9 @@ for this remediation.
 ## 5. Gate and authorization impact
 
 - Gate 3 was closed on `tier3-golden-v1`. Re-authoring creates
-  `tier3-golden-v2`, so the owner must re-approve the Gate 3 criterion on the
-  new version before it is used for candidate qualification.
+  `tier3-golden-v2`; the owner re-approved the Gate 3 criterion on the new
+  version on 2026-12-07 (see
+  [`../stages_evidence.md`](../stages_evidence.md#golden-set-grounding-remediation--tier3-golden-v2-2026-12-07)).
 - The Stage 4 candidate re-run is a new live provider run. It requires a
   separate explicit authorization and the approved budget; this proposal does
   not authorize it.
@@ -246,8 +247,10 @@ for this remediation.
 
 **Owner decision — 2026-12-07:** Items 1–3 approved (Option A, the §4.2 design,
 and the offline re-authoring/grounding-test/scorecard scope). Item 4 remains
-open and requires separate authorization. Gate 3 re-approval on
-`tier3-golden-v2` is pending owner review of the recorded offline results.
+open and requires separate authorization. Gate 3 was re-approved on
+`tier3-golden-v2` on 2026-12-07 with the retained `0.50` operating point and the
+`7/7` / `0/13` bars, as recorded in
+[`../stages_evidence.md`](../stages_evidence.md#golden-set-grounding-remediation--tier3-golden-v2-2026-12-07).
 
 ---
 

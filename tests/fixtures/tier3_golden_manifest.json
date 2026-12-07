@@ -1,6 +1,6 @@
 {
   "schema_version": "tier3-golden-v1",
-  "set_version": "tier3-golden-v1",
+  "set_version": "tier3-golden-v2",
   "cases": [
     {
       "case_id": "SC-01",
@@ -98,7 +98,7 @@
       "expected_review_reasons": [
         "divergence_threshold"
       ],
-      "label_rationale": "CRO rejects while Growth approves and Capital is conditional; engineered divergence with one categorical opposition.",
+      "label_rationale": "CRO rejects on a liquidity covenant breach, current ratio 0.9, and 1.2x interest cover; Growth approves on +30% growth and a 700k pipeline; Capital is conditional on a B rating and a 9% P90 PD without customer concentration.",
       "source_type": "synthetic"
     },
     {
@@ -109,7 +109,7 @@
       "expected_review_reasons": [
         "divergence_threshold"
       ],
-      "label_rationale": "CRO rejects while both Growth and Capital approve; engineered divergence around risk appetite.",
+      "label_rationale": "CRO rejects on a leverage covenant breach; Growth approves on +32% growth and a 750k pipeline; Capital approves because customer concentration is absent and BB cost of capital is manageable.",
       "source_type": "synthetic"
     },
     {
@@ -120,7 +120,7 @@
       "expected_review_reasons": [
         "divergence_threshold"
       ],
-      "label_rationale": "Growth approves while Capital rejects and CRO is conditional; engineered divergence around cost of capital.",
+      "label_rationale": "Growth approves on +28% growth and a 600k pipeline; Capital rejects on customer concentration with a BB rating and a 4.5% P90 PD; CRO is conditional because liquidity is adequate and no covenant is breached.",
       "source_type": "synthetic"
     },
     {
@@ -131,7 +131,7 @@
       "expected_review_reasons": [
         "divergence_threshold"
       ],
-      "label_rationale": "Approval/rejection opposition plus a centered conditional verdict yields divergence exactly at the 0.50 threshold; boundary escalation control.",
+      "label_rationale": "Strong liquidity and 5.0x interest cover justify CRO approval, while -5% revenue growth and a 40k pipeline justify Growth rejection; Capital is conditional on BB cost of capital. Authored boundary control at exactly 0.50.",
       "source_type": "synthetic"
     },
     {
@@ -140,7 +140,7 @@
       "case_class": "boundary",
       "expected_divergence": "expected_converge",
       "expected_review_reasons": [],
-      "label_rationale": "Same shape as SC-13 with a slightly smaller lean spread; divergence just below threshold, so no escalation.",
+      "label_rationale": "Same balance-sheet shape as SC-13 with milder commercial deterioration (-3% growth and a 60k pipeline), producing a Growth lean of -0.48 and divergence just below 0.50. Authored boundary control.",
       "source_type": "synthetic"
     },
     {
@@ -180,7 +180,7 @@
       "expected_review_reasons": [
         "divergence_threshold"
       ],
-      "label_rationale": "CRO and Growth oppose each other while Capital is conditional, with missing evidence; divergence and evidence gap are separate axes.",
+      "label_rationale": "Strong balance sheet and BBB rating justify CRO approval, but -8% growth and a 25k pipeline justify Growth rejection; covenant and concentration data are unavailable and surfaced as limitations. Capital is conditional.",
       "source_type": "synthetic"
     },
     {

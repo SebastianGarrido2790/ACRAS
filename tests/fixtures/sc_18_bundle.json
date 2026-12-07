@@ -1,5 +1,5 @@
 {
-  "_fixture": "SC-18: designed Tier 3 golden case",
+  "_fixture": "SC-18: evidence gap - strong balance sheet vs weak commercial trajectory",
   "_version": "v2",
   "company_id": "SC-18-GOLDEN",
   "raw_features": {
@@ -38,13 +38,13 @@
   },
   "synthetic_assumptions": {
     "covenant_flags": "no source supplied; value stays None; persona records limitation",
-    "revenue_growth_rate": "no source supplied; value stays None; persona records limitation",
-    "pipeline_value_estimate": "no source supplied; value stays None; persona records limitation",
+    "revenue_growth_rate": "synthetic -8% YoY; not observed",
+    "pipeline_value_estimate": "synthetic 25k deal pipeline; not observed",
     "concentration_flag": "no source supplied; value stays None; persona records limitation"
   },
   "covenant_flags": null,
-  "revenue_growth_rate": null,
-  "pipeline_value_estimate": null,
+  "revenue_growth_rate": -0.08,
+  "pipeline_value_estimate": 25000.0,
   "concentration_flag": null,
   "pd": 0.01,
   "credit_rating": "BBB",
@@ -58,8 +58,8 @@
       "persona": "cro",
       "recommendation": "approve",
       "lean": 0.6,
-      "confidence": 0.8,
-      "rationale": "CRO diverging gap rationale for a synthetic golden case.",
+      "confidence": 0.75,
+      "rationale": "Strong current ratio 2.0, interest cover 5.0, and a BBB rating with P90 PD of 1.3% support approval; covenant history is unavailable and recorded as a limitation.",
       "limitations": [
         "covenant history unavailable"
       ]
@@ -69,17 +69,15 @@
       "recommendation": "reject",
       "lean": -0.6,
       "confidence": 0.8,
-      "rationale": "Growth diverging gap rationale for a synthetic golden case.",
-      "limitations": [
-        "revenue growth unavailable"
-      ]
+      "rationale": "Revenue is contracting at 8% and the 25k pipeline is minimal, so commercial value does not support approval even though the balance sheet is strong.",
+      "limitations": []
     },
     "capital": {
       "persona": "capital",
       "recommendation": "conditional",
       "lean": 0.0,
-      "confidence": 0.7,
-      "rationale": "Capital diverging gap rationale for a synthetic golden case.",
+      "confidence": 0.75,
+      "rationale": "Low P90 PD of 1.3% and a BBB rating are favorable, but customer concentration data is unavailable; conditional until concentration is verified.",
       "limitations": [
         "concentration data unavailable"
       ]

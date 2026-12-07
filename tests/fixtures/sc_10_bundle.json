@@ -1,5 +1,5 @@
 {
-  "_fixture": "SC-10: designed Tier 3 golden case",
+  "_fixture": "SC-10: engineered divergence - liquidity stress vs commercial momentum",
   "_version": "v2",
   "company_id": "SC-10-GOLDEN",
   "raw_features": {
@@ -7,25 +7,25 @@
   },
   "schema_version": "v2",
   "accounting_profile": {
-    "current_assets": 400000.0,
+    "current_assets": 180000.0,
     "current_liabilities": 200000.0,
-    "quick_assets": 300000.0,
-    "total_debt": 220000.0,
-    "total_equity": 500000.0,
-    "net_income": 60000.0,
+    "quick_assets": 110000.0,
+    "total_debt": 600000.0,
+    "total_equity": 300000.0,
+    "net_income": 9000.0,
     "total_revenue": 900000.0,
-    "operating_profit": 120000.0,
-    "ebit": 130000.0,
-    "interest_expense": 26000.0,
+    "operating_profit": 54000.0,
+    "ebit": 54000.0,
+    "interest_expense": 45000.0,
     "total_assets": 900000.0
   },
   "financial_ratios": {
-    "current_ratio": 2.0,
-    "quick_ratio": 1.5,
-    "debt_to_equity": 0.44,
-    "net_profit_margin": 0.06666666666666667,
-    "ebitda_margin": 0.13333333333333333,
-    "interest_coverage": 5.0,
+    "current_ratio": 0.9,
+    "quick_ratio": 0.55,
+    "debt_to_equity": 2.0,
+    "net_profit_margin": 0.01,
+    "ebitda_margin": 0.06,
+    "interest_coverage": 1.2,
     "asset_turnover": 1.0
   },
   "provenance": {
@@ -37,45 +37,47 @@
     "concentration_flag": "synthetic"
   },
   "synthetic_assumptions": {
-    "covenant_flags": "profile-supplied; no covenant breach",
-    "revenue_growth_rate": "assumed +8% YoY from profile; not observed",
-    "pipeline_value_estimate": "deal-level synthetic; moderate pipeline",
+    "covenant_flags": "profile-supplied; synthetic liquidity covenant breach",
+    "revenue_growth_rate": "synthetic +30% YoY; not observed",
+    "pipeline_value_estimate": "synthetic 700k deal pipeline; not observed",
     "concentration_flag": "profile-supplied; no customer concentration"
   },
-  "covenant_flags": [],
-  "revenue_growth_rate": 0.12,
-  "pipeline_value_estimate": 300000.0,
+  "covenant_flags": [
+    "liquidity_covenant_breach"
+  ],
+  "revenue_growth_rate": 0.3,
+  "pipeline_value_estimate": 700000.0,
   "concentration_flag": false,
-  "pd": 0.01,
-  "credit_rating": "BBB",
+  "pd": 0.08,
+  "credit_rating": "B",
   "pd_band": {
-    "p10": 0.008,
-    "p50": 0.01,
-    "p90": 0.013
+    "p10": 0.07,
+    "p50": 0.08,
+    "p90": 0.09
   },
   "persona_verdicts": {
     "cro": {
       "persona": "cro",
-      "recommendation": "approve",
-      "lean": 0.8,
+      "recommendation": "reject",
+      "lean": -0.8,
       "confidence": 0.85,
-      "rationale": "CRO diverging view rationale for a synthetic golden case.",
+      "rationale": "Liquidity covenant breached; current ratio 0.9, quick ratio 0.55, and interest cover 1.2 leave little buffer against a P90 PD of 9%, so the lender is exposed to adverse default outcomes.",
       "limitations": []
     },
     "growth": {
       "persona": "growth",
-      "recommendation": "reject",
-      "lean": -0.8,
-      "confidence": 0.85,
-      "rationale": "Growth diverging view rationale for a synthetic golden case.",
+      "recommendation": "approve",
+      "lean": 0.75,
+      "confidence": 0.8,
+      "rationale": "Revenue growth of 30% and a 700k pipeline support commercial value; the covenant and liquidity issues are near-term financing constraints rather than a loss of franchise value.",
       "limitations": []
     },
     "capital": {
       "persona": "capital",
       "recommendation": "conditional",
-      "lean": 0.0,
+      "lean": -0.2,
       "confidence": 0.7,
-      "rationale": "Capital diverging view rationale for a synthetic golden case.",
+      "rationale": "No customer concentration, but the B rating and P90 PD of 9% raise loss severity and cost of capital; conditional on covenant remediation and repricing.",
       "limitations": []
     }
   }

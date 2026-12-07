@@ -1,5 +1,5 @@
 {
-  "_fixture": "SC-14: designed Tier 3 golden case",
+  "_fixture": "SC-14: authored boundary control - strong balance sheet vs weaker commercial trajectory (below 0.50)",
   "_version": "v2",
   "company_id": "SC-14-GOLDEN",
   "raw_features": {
@@ -38,20 +38,20 @@
   },
   "synthetic_assumptions": {
     "covenant_flags": "profile-supplied; no covenant breach",
-    "revenue_growth_rate": "assumed +8% YoY from profile; not observed",
-    "pipeline_value_estimate": "deal-level synthetic; moderate pipeline",
+    "revenue_growth_rate": "synthetic -3% YoY; not observed",
+    "pipeline_value_estimate": "synthetic 60k deal pipeline; not observed",
     "concentration_flag": "profile-supplied; no customer concentration"
   },
   "covenant_flags": [],
-  "revenue_growth_rate": 0.08,
-  "pipeline_value_estimate": 200000.0,
+  "revenue_growth_rate": -0.03,
+  "pipeline_value_estimate": 60000.0,
   "concentration_flag": false,
-  "pd": 0.01,
-  "credit_rating": "BBB",
+  "pd": 0.03,
+  "credit_rating": "BB",
   "pd_band": {
-    "p10": 0.008,
-    "p50": 0.01,
-    "p90": 0.013
+    "p10": 0.025,
+    "p50": 0.03,
+    "p90": 0.04
   },
   "persona_verdicts": {
     "cro": {
@@ -59,7 +59,7 @@
       "recommendation": "approve",
       "lean": 0.5,
       "confidence": 0.8,
-      "rationale": "CRO below boundary rationale for a synthetic golden case.",
+      "rationale": "Current ratio 2.0, quick ratio 1.5, interest cover 5.0, and no covenant breach make tail risk manageable despite a BB rating; favorable with monitored concerns.",
       "limitations": []
     },
     "growth": {
@@ -67,7 +67,7 @@
       "recommendation": "reject",
       "lean": -0.48,
       "confidence": 0.8,
-      "rationale": "Growth below boundary rationale for a synthetic golden case.",
+      "rationale": "Revenue is contracting at 3% and the 60k pipeline is weak, though slightly better than the boundary case; commercial value still does not support approval.",
       "limitations": []
     },
     "capital": {
@@ -75,7 +75,7 @@
       "recommendation": "conditional",
       "lean": 0.0,
       "confidence": 0.8,
-      "rationale": "Capital below boundary rationale for a synthetic golden case.",
+      "rationale": "No customer concentration, but a BB rating and P90 PD of 4% keep cost of capital elevated; genuinely balanced, conditional on repricing.",
       "limitations": []
     }
   }

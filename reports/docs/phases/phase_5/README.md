@@ -40,6 +40,7 @@ Contents:
   - `spec.md` — approved evidence requirements, labels, provenance, constraints, and acceptance criteria.
   - `plan.md` — approved evidence format, 20-case initial Tier 3 set, validation boundaries, and traceability.
   - `tasks.md` — EV-T01…EV-T05 mapped to evidence requirements and validation.
+  - `golden-set-remediation-proposal.md` — proposed re-authoring of six engineered-diverge cases so each expected stance is evidence-grounded; awaiting owner decision.
 - `002-tier1-promotion-ci-gate/` — P5-02: CI evidence that the existing Tier 1 dual gate blocks artifact export:
   - `spec.md` — approved FR12 scope and fail/pass behavior.
   - `plan.md` — approved dataset-independent export-path controls using the existing thresholds.

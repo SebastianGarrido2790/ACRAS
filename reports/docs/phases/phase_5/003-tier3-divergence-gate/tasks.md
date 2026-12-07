@@ -1,6 +1,6 @@
 # Tasks — 003 Tier 3 Divergence Gate
 
-**Status:** APPROVED — owner approved 2026-12-02. Stage 3 authorized and completed 2026-12-05; T3G-T01…T04 implemented, Gate 3 passed. T3G-T05 (Stage 4) implementation and offline fake-gateway validation are complete; its live provider-backed run has not been authorized. T3G-T06 (Stage 6) not started.
+**Status:** APPROVED — owner approved 2026-12-02. Stage 3 authorized and completed 2026-12-05; T3G-T01…T04 implemented, Gate 3 passed. T3G-T05 (Stage 4) complete 2026-12-07 after an authorized live run evaluated the candidate as not promotion-ready. T3G-T06 (Stage 6) not started.
 
 Phase-level order and gates are controlled by [`../execution_plan.md`](../execution_plan.md). These tasks implement only P5-03; provider-backed execution has an additional explicit run-authorization gate.
 
@@ -48,7 +48,7 @@ Phase-level order and gates are controlled by [`../execution_plan.md`](../execut
 - **Validation:** Recompute from the same versioned inputs; confirm no population-performance assertion is emitted.
 - **Evidence:** Full sweep (0.00–1.00 step 0.05) and scorecard are in `stages_evidence.md`. Owner decision 2026-12-05: operating point `0.50`, require 7/7 expected-diverge detection and 0/13 divergence false escalation on `tier3-golden-v1`. The separation gap is SC-13 `0.500000` vs SC-14 `0.496667`; the decision is authored-set only.
 
-## T3G-T05 - Build bounded provider-backed candidate runner — **Implemented 2026-12-06; live run not authorized**
+## T3G-T05 - Build bounded provider-backed candidate runner - **Complete 2026-12-07; live run evaluated**
 
 - **Objective:** Evaluate a changed candidate configuration on the full initial 20-case set and capture versioned evidence.
 - **Requirements:** P5-T3-05/06/09.
@@ -57,7 +57,7 @@ Phase-level order and gates are controlled by [`../execution_plan.md`](../execut
 - **Affected components:** `scripts/evaluate_tier3_candidate.py`; fake-gateway tests.
 - **Done when:** Candidate commit/config/model and case-set versions are recorded; ≤6 calls, 60 seconds, and $0.05 are applied per case; no further case starts after known aggregate cost reaches $1; unknown cost/breach produces no promotion-ready result.
 - **Validation:** Fake-gateway tests cover success, gateway error, fallback, unknown cost, per-case limits, aggregate stop, and no raw completion retention. No live call in tests.
-- **Evidence:** `scripts/evaluate_tier3_candidate.py` defaults to a no-call plan; `--execute` additionally requires `--acknowledge-budget 1.00` and a clean tree with a resolvable commit/prompt/config/provider/model identity. It refuses over-budget caps, over-20-case sets, unknown cost, fallback use, per-case bound breaches, and aggregate-stop remainder, and marks each not promotion-ready. `tests/unit/test_evaluate_tier3_candidate.py` has 15 passing fake-gateway tests; full suite 469 passed / 5 skipped. No provider call was made. Gate 4 remains open until an authorized live run is captured.
+- **Evidence:** `scripts/evaluate_tier3_candidate.py` defaults to a no-call plan; `--execute` additionally requires `--acknowledge-budget 1.00` and a clean tree with a resolvable commit/prompt/config/provider/model identity. It refuses over-budget caps, over-20-case sets, unknown cost, fallback use, per-case bound breaches, and aggregate-stop remainder, and marks each not promotion-ready. `tests/unit/test_evaluate_tier3_candidate.py` has 20 passing fake-gateway tests; full suite 474 passed / 5 skipped. The authorized live run completed 20/20 cases with 60 gateway calls, no fallback, no unknown cost, and `$0.0300266` known cost; it detected `0/7` expected-diverge cases and was not promotion-ready. Gate 4 is evaluated as bounded and attributable, but not passed.
 
 ## T3G-T06 — Verify CI remains offline and complete
 

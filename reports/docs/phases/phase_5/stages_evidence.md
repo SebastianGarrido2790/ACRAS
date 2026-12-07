@@ -1,7 +1,7 @@
 # Phase 5 — Stage Evidence
 
 **Phase:** 5 — Evaluation Harness & Governance Gates
-**Status:** Stage 0 passed 2026-12-03; Stage 1 passed 2026-12-04; Stage 2 passed 2026-12-04; Stage 3 passed 2026-12-05; Stage 4 implementation complete 2026-12-06 with Gate 4 open; Stages 5-8 not started.
+**Status:** Stage 0 passed 2026-12-03; Stage 1 passed 2026-12-04; Stage 2 passed 2026-12-04; Stage 3 passed 2026-12-05; Stage 4 live evaluation complete 2026-12-07 with the candidate not promotion-ready; Stages 5-8 not started.
 **Authority:** `execution_plan.md` controls the stage sequence and gates; this file records observed stage evidence and outcomes.
 
 ## Stage Index
@@ -12,7 +12,7 @@
 | 1 | Evaluation Evidence & Contract Baseline | Passed — 2026-12-04 | This record |
 | 2 | Tier 1 Promotion-Path Gate | Passed — 2026-12-04 | This record |
 | 3 | Tier 3 Offline Evaluation & Threshold Evidence | Passed — 2026-12-05 | This record |
-| 4 | Tier 3 Candidate Qualification | Implementation complete; Gate 4 open - 2026-12-06 | This record |
+| 4 | Tier 3 Candidate Qualification | Evaluated; candidate not promotion-ready - 2026-12-07 | This record |
 | 5 | Grounding Qualification | Not started | — |
 | 6 | CI Integration & Regression Verification | Not started | — |
 | 7 | Integrated Acceptance & One-Time Independent Falsification | Not started | — |
@@ -254,16 +254,16 @@ The owner reviewed the scorecard and recorded: operating point `0.50`; require `
 
 ## Stage 4 — Tier 3 Candidate Runner Implementation (P5-03)
 
-**Date:** 2026-12-06
-**Status:** Implementation and offline validation complete; Gate 4 open.
-**Authorization:** Implementation of T3G-T05 was requested. No live provider-backed evaluation, credentials, retraining, artifact change, or DVC run was authorized or performed.
+**Date:** 2026-12-06 (implementation); 2026-12-07 (live run)
+**Status:** Live provider-backed evaluation complete; candidate not promotion-ready. Gate 4 evaluated.
+**Authorization:** Implementation of T3G-T05 was requested. The live provider-backed run was explicitly authorized on 2026-12-07 with the approved `$1.00` aggregate stop. No retraining, artifact change, DVC run, or serving/promotion was authorized or performed.
 
 ### Implementation
 
 | Artifact | Purpose |
 | --- | --- |
 | `scripts/evaluate_tier3_candidate.py` | Versioned candidate runner over `tier3-golden-v1` using production `run_tier3` and the existing gateway. Defaults to a no-call plan. |
-| `tests/unit/test_evaluate_tier3_candidate.py` | 15 offline fake-gateway tests. No provider SDK, network, credential, or live model. |
+| `tests/unit/test_evaluate_tier3_candidate.py` | 20 offline fake-gateway tests, including bounded inter-case pacing. No provider SDK, network, credential, or live model. |
 
 The runner records candidate commit, prompt digest, config calibration marker, case-set version, evaluator version, and primary/fallback provider/model. It refuses a dirty working tree, missing gateway configuration, more than 20 cases, or per-case caps above the approved bounds.
 
@@ -279,21 +279,54 @@ The runner records candidate commit, prompt digest, config calibration marker, c
 | Per-case breach / remainder | A bound breach or aggregate stop blocks promotion readiness and leaves unattempted cases incomplete. |
 | Retention | Only validated verdict fields and sanitized trace metadata; raw prompts and completion text are not stored. |
 | Live execution | Requires `--execute` plus `--acknowledge-budget 1.00`; no live call is made by default or by CI. |
+| Live pacing | Optional `--case-delay-s` (0-60s) pauses between completed cases to respect provider rate limits; it does not change per-case bounds or evaluated verdicts. |
+
+### Live provider-backed run - 2026-12-07
+
+| Field | Value |
+| --- | --- |
+| Candidate commit | `80ddecb` |
+| Prompt digest | `5d1b5773...a1a0` |
+| Config calibration | `provisional-phase5` |
+| Primary / fallback | `gemini/gemini-2.5-flash`; `groq/openai/gpt-oss-20b` |
+| Case set / evaluator | `tier3-golden-v1`; `tier3-candidate-eval-v1` |
+| Bound compliance | 20/20 cases; 60 gateway calls; 60 provider attempts; 48,550 tokens; `$0.0300266` known cost; no fallback; no unknown cost |
+| Stop reason | None |
+| Detection | **0 / 7** (0.0) |
+| False escalation | **0 / 13** (0.0) |
+| Promotion readiness | **False**; blockers `no_expected_diverge_detected`, `detection_below_approved_bar` |
+
+Expected-diverge cases and live divergence:
+
+| Case | Divergence | Status |
+| --- | --- | --- |
+| SC-02 | `0.391509` | escalate (Tier 1 confidence) |
+| SC-03 | `0.313500` | success |
+| SC-10 | `0.050000` | success |
+| SC-11 | `0.033182` | success |
+| SC-12 | `0.050000` | success |
+| SC-13 | `0.032870` | success |
+| SC-18 | `0.089286` | success |
+
+All seven expected-diverge cases remain below the approved `0.50` operating point; the highest expected-converge divergence in the live run was `0.276563` (SC-19). The live candidate therefore does not reproduce the recorded-verdict Stage 3 scorecard, which is explicitly authored-set-only.
+
+Operational note: unpaced attempts hit Gemini `429 Too Many Requests`, then Groq `429`, producing `dual_provider_failure` and `cost_unknown`. The successful run used `--case-delay-s 25`; this pacing is an execution control, not a candidate result.
 
 ### Validation
 
 | Check | Command / observation | Result |
 | --- | --- | --- |
-| Focused runner tests | `uv run pytest tests/unit/test_evaluate_tier3_candidate.py -q` | **15 passed** |
-| Default suite | `uv run pytest -q` | **469 passed / 5 skipped** |
+| Focused runner tests | `uv run pytest tests/unit/test_evaluate_tier3_candidate.py -q` | **20 passed** |
+| Default suite | `uv run pytest -q` | **474 passed / 5 skipped** |
 | Static checks | `uv run ruff check ...`; `uv run ruff format --check ...`; `uv run pyright ...` | Ruff passed; formatting clean; Pyright 0 errors/warnings |
 | Module size | `uv run python scripts/check_module_size.py` | Passed |
 | No-call plan | `uv run python scripts/evaluate_tier3_candidate.py` | Prints the 20-case budget plan; no provider call |
 
 ### Limitations and gate status
 
-- These results validate runner behavior with scripted replies, not provider output quality or a candidate's divergence performance.
-- No candidate identity exists for a live run until an authorized clean-tree execution is captured.
-- Gate 4 remains open: no complete, bounded provider-backed result has been recorded or reviewed.
-- The runner is decision-support evidence only; it approves no loan and promotes no model, prompt, provider, artifact, or serving configuration.
+- The offline tests validate runner behavior with scripted replies; the live run is separate evidence about the specific candidate.
+- The live result is candidate-specific and authored-set-only; it is not a population-calibration or production-quality claim.
+- The candidate is **not promotion-ready**: it detected `0/7` expected-diverge cases and failed the approved detection bar.
+- Gate 4 is evaluated: the run was bounded and attributable, but no promotion-ready result was recorded. No model, prompt, provider, artifact, or serving change is authorized by this evidence.
+- The runner is decision-support evidence only; it approves no loan and promotes no configuration.
 

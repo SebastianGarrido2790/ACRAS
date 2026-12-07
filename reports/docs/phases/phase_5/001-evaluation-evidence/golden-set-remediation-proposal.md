@@ -1,6 +1,6 @@
 # Remediation Proposal — Tier 3 Golden-Set Label Grounding
 
-**Status:** PROPOSED — no implementation, fixture change, or provider run is authorized by this document.
+**Status:** APPROVED — owner approved Option A on 2026-12-07. Offline re-authoring and scorecard run authorized; Stage 4 candidate re-run still requires separate authorization.
 **Feature:** P5-01 (evaluation evidence); affects the Stage 3 criterion and the Stage 4 candidate re-run.
 **Date:** 2026-12-07
 **Authority:** `invariants.md` INV-4/INV-9/INV-10, P5-01 `spec.md`/`plan.md`.
@@ -38,7 +38,10 @@ Recommendation:
   bump set_version, preserve 7 diverge / 13 converge, and re-approve the
   criterion on v2.
 
-Human decision: PENDING.
+Human decision:
+  APPROVED 2026-12-07 — Option A, the §4.2 evidence-to-stance design, and the
+  offline re-authoring/grounding-test/scorecard scope. Stage 4 candidate re-run
+  remains separately authorized.
 ```
 
 ---
@@ -128,7 +131,7 @@ coherent balance sheet (`assets = liabilities + equity`).
 | **SC-12** | diverge | Concentration case: CR `1.30`, QR `0.90`, D/E `1.40`, coverage `2.0`, net margin `3.0%`; no covenant flags; `concentration_flag=true`; `p90=0.045`, `rating=BB`; growth `+28%`, pipeline `600k`; `pd=0.035`, band `0.025/0.035/0.045`. | CRO `conditional -0.15` (no breach, adequate liquidity; concentration/PD tail); Growth `approve +0.70` (growth, pipeline); Capital `reject -0.65` (concentration, PD, rating). | `0.561303` |
 | **SC-13** | boundary | Strong balance: CR `2.0`, QR `1.5`, D/E `0.44`, coverage `5.0`, net margin `6.7%`; no covenant flags; concentration `false`; `p90=0.040`, `rating=BB`; growth `-5%`, pipeline `40k`; `pd=0.030`, band `0.025/0.030/0.040`. | CRO `approve +0.50` (liquidity, coverage, no breach); Growth `reject -0.50` (negative growth, negligible pipeline); Capital `conditional 0.00` (no concentration, BB cost of capital). | `0.500000` |
 | **SC-14** | boundary | Same as SC-13 except growth `-3%`, pipeline `60k`; the milder commercial deterioration grounds the slightly weaker Growth lean. | CRO `approve +0.50`; Growth `reject -0.48`; Capital `conditional 0.00`. | `0.496667` |
-| **SC-18** | evidence_gap | Strong balance: CR `2.0`, QR `1.5`, D/E `0.44`, coverage `5.0`, `p90=0.013`, `rating=BBB`; `covenant_flags=null`; `concentration_flag=null`; growth `-8%`, pipeline `25k`; `pd=0.010`, band `0.008/0.010/0.013`. | CRO `approve +0.60` (balance/rating; missing covenant data as a limitation); Growth `reject -0.60` (negative growth, minimal pipeline); Capital `conditional 0.00` (missing concentration as a limitation; low PD/BBB). | `0.536170` |
+| **SC-18** | evidence_gap | Strong balance: CR `2.0`, QR `1.5`, D/E `0.44`, coverage `5.0`, `p90=0.013`, `rating=BBB`; `covenant_flags=null`; `concentration_flag=null`; growth `-8%`, pipeline `25k`; `pd=0.010`, band `0.008/0.010/0.013`. | CRO `approve +0.60` (balance/rating; missing covenant data as a limitation); Growth `reject -0.60` (negative growth, minimal pipeline); Capital `conditional 0.00` (missing concentration as a limitation; low PD/BBB). | `0.534783` |
 
 Proposed confidences: SC-10 `0.85/0.80/0.70`; SC-11 `0.80/0.80/0.70`;
 SC-12 `0.75/0.80/0.80`; SC-13 and SC-14 `0.80/0.80/0.80`; SC-18
@@ -241,11 +244,20 @@ for this remediation.
 4. Authorize the Stage 4 candidate re-run separately after Gate 3 is re-closed
    on v2.
 
+**Owner decision — 2026-12-07:** Items 1–3 approved (Option A, the §4.2 design,
+and the offline re-authoring/grounding-test/scorecard scope). Item 4 remains
+open and requires separate authorization. Gate 3 re-approval on
+`tier3-golden-v2` is pending owner review of the recorded offline results.
+
 ---
 
 ## 8. Non-actions
 
-This proposal changes no fixture, manifest, test, scoring code, threshold,
-prompt, model, artifact, DVC data, or serving configuration. The only executed
-activity was the 2026-12-07 verdict-level diagnostic (7 cases, 21 gateway calls,
-`$0.009878`, no retention of prompts or completion text).
+At proposal time this document changed no fixture, manifest, test, scoring
+code, threshold, prompt, model, artifact, DVC data, or serving configuration.
+The only pre-approval activity was the 2026-12-07 verdict-level diagnostic
+(7 cases, 21 gateway calls, `$0.009878`, no retention of prompts or completion
+text). The subsequently authorized offline implementation and its results are
+recorded in [`../stages_evidence.md`](../stages_evidence.md#golden-set-grounding-remediation--tier3-golden-v2-2026-12-07);
+it still changes no production code, threshold, prompt, model, artifact, DVC,
+or serving configuration.

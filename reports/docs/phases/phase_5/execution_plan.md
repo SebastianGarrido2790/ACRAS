@@ -167,6 +167,8 @@ Stages are strictly sequential. If a stage gate requires an owner decision, no l
 
 **Stage 3 status: PASSED — Gate 3 closed 2026-12-05.** Offline evaluator and deterministic scorecard are in `scripts/tier3_evaluation.py` with 14 focused tests; the full suite is 454 passed / 5 skipped. The owner approved the `0.50` operating point and the authored-set bars: 7/7 expected-diverge detection and 0/13 divergence false escalation. The separation is bounded by SC-13 (`0.500000`) and SC-14 (`0.496667`) and is not a population claim. Stage 4 still requires separate explicit authorization. See [`stages_evidence.md`](stages_evidence.md#stage-3--tier-3-offline-evaluation--threshold-evidence-p5-01p5-03).
 
+**Remediation status (2026-12-07):** The owner approved a golden-set grounding remediation (`001-evaluation-evidence/golden-set-remediation-proposal.md`). Six engineered-diverge cases were re-authored as `tier3-golden-v2`; the offline scorecard reports 7/7 detection and 0/13 false escalation at `0.50`, with 51 focused tests and the full suite at 479 passed / 5 skipped. Gate 3 re-approval on v2 and the Stage 4 candidate re-run remain separate owner decisions.
+
 ### Stage 4 — Tier 3 Candidate Qualification (P5-03)
 
 **Goal.** Produce a versioned behavioral evaluation for a candidate prompt/model configuration before calling it promotion-ready.
@@ -186,7 +188,7 @@ Stages are strictly sequential. If a stage gate requires an owner decision, no l
 
 **Gate 4 — Candidate qualification is bounded and attributable.** Evaluation metadata is complete, limits were respected, the non-divergent control is rejected, and any failure/unknown cost is surfaced. Otherwise no promotion-ready result is recorded.
 
-**Stage 4 status: live evaluation complete 2026-12-07; candidate not promotion-ready.** `scripts/evaluate_tier3_candidate.py` provides the versioned, gateway-routed runner and a default no-call plan; 20 offline fake-gateway tests cover success, failure, fallback, unknown cost, per-case limits, aggregate stop, refusal, sanitization, and bounded pacing. The authorized live run completed 20/20 cases with 60 gateway calls, no fallback, no unknown cost, and `$0.0300266` known cost; it detected `0/7` expected-diverge cases and recorded no promotion-ready result. Gate 4 is evaluated as bounded and attributable, but not passed. See [`stages_evidence.md`](stages_evidence.md#stage-4--tier-3-candidate-runner-implementation-p5-03).
+**Stage 4 status: live evaluation complete 2026-12-07; candidate not promotion-ready.** `scripts/evaluate_tier3_candidate.py` provides the versioned, gateway-routed runner and a default no-call plan; 20 offline fake-gateway tests cover success, failure, fallback, unknown cost, per-case limits, aggregate stop, refusal, sanitization, and bounded pacing. The authorized live run completed 20/20 cases with 60 gateway calls, no fallback, no unknown cost, and `$0.0300266` known cost; it detected `0/7` expected-diverge cases and recorded no promotion-ready result. Gate 4 is evaluated as bounded and attributable, but not passed. The subsequent golden-set grounding review found six of the seven expected-diverge cases were not evidence-grounded, so the v1 `0/7` result is not clean candidate evidence; see the Stage 3 remediation record. A candidate re-run on `tier3-golden-v2` requires separate authorization. See [`stages_evidence.md`](stages_evidence.md#stage-4--tier-3-candidate-runner-implementation-p5-03).
 
 ### Stage 5 — Qualitative Grounding Qualification (P5-04)
 

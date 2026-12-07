@@ -252,6 +252,45 @@ The owner reviewed the scorecard and recorded: operating point `0.50`; require `
 
 **Gate 3 result: PASSED — 2026-12-05.** Offline evidence is reproducible, the collapsed candidate is rejected, and the owner has recorded the final operating point and metric bars. Stage 4 still requires separate explicit authorization.
 
+### Golden-set grounding remediation — tier3-golden-v2 (2026-12-07)
+
+**Status:** Implemented; Gate 3 re-approval on v2 pending owner review. Stage 4 re-run not authorized.
+
+**Trigger.** The Stage 4 verdict-level diagnostic (7 expected-diverge cases, 21 gateway calls, `$0.009878`) found that six engineered-diverge cases (SC-10…SC-14 and SC-18) carried stances not derivable from role-specific evidence. SC-10 and SC-11 used near-identical evidence with contradictory labels; SC-13/SC-14 differed only in an authored lean. The live candidate's `0/7` result was therefore not clean candidate evidence.
+
+**Authorized change.** The owner approved Option A on 2026-12-07 (`001-evaluation-evidence/golden-set-remediation-proposal.md`). The change:
+
+- re-authored SC-10, SC-11, SC-12, SC-13, SC-14, and SC-18 evidence and recorded verdicts so every expected stance cites required/supporting evidence;
+- replaced placeholder rationales with evidence-cited text;
+- bumped `set_version` to `tier3-golden-v2` (`schema_version` unchanged);
+- added `tests/unit/test_tier3_golden_grounding.py`;
+- updated the explicit set-version assertions in the evidence and scorecard tests.
+
+No production code, threshold, prompt, model, artifact, DVC, or serving change was made.
+
+**Offline scorecard on v2 (threshold 0.50):**
+
+| Metric | Result |
+| --- | --- |
+| Expected-diverge detection | **7 / 7** |
+| Expected-converge false escalation | **0 / 13** |
+| Complete cases | 20 / 20 |
+| Authored-label agreement | 20 / 20 |
+| Lowest diverge | SC-13 `0.500000` |
+| Highest converge | SC-14 `0.496667` |
+
+The separation remains bounded by the authored SC-13/SC-14 boundary pair; it is authored-set evidence, not a population claim. Tier 1 confidence stays above `0.30` for the changed cases; their only review reason is `divergence_threshold`.
+
+**Validation:**
+
+| Check | Command | Result |
+| --- | --- | --- |
+| Focused | `uv run pytest tests/unit/test_evaluation_evidence.py tests/unit/test_tier3_golden_grounding.py tests/unit/test_tier3_evaluation.py -q` | **51 passed** |
+| Full suite | `uv run pytest -q` | **479 passed / 5 skipped** |
+| Static | `uv run ruff check .`; `uv run pyright`; module-size check | Ruff passed; Pyright 0 errors/warnings; module size passed |
+
+**Gate status.** Gate 3 was closed on `tier3-golden-v1`; that fixture content remains available in Git history. The working tree now carries `tier3-golden-v2`, which has not yet been owner-re-approved. The v2 set must not be used for candidate qualification until that decision is recorded. The 2026-12-07 live Stage 4 result (v1) remains `0/7` and not promotion-ready; a v2 candidate re-run requires separate authorization.
+
 ## Stage 4 — Tier 3 Candidate Runner Implementation (P5-03)
 
 **Date:** 2026-12-06 (implementation); 2026-12-07 (live run)

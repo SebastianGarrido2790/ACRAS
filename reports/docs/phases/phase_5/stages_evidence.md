@@ -300,8 +300,8 @@ The owner reviewed the v2 scorecard and re-approved Gate 3 on `tier3-golden-v2`:
 ## Stage 4 — Tier 3 Candidate Runner Implementation (P5-03)
 
 **Date:** 2026-12-06 (implementation); 2026-12-07 (live run)
-**Status:** Live provider-backed evaluation complete; candidate not promotion-ready. Gate 4 evaluated.
-**Authorization:** Implementation of T3G-T05 was requested. The live provider-backed run was explicitly authorized on 2026-12-07 with the approved `$1.00` aggregate stop. No retraining, artifact change, DVC run, or serving/promotion was authorized or performed.
+**Status:** v1 live run complete (candidate not promotion-ready); v2 re-run incomplete and fail-closed. Gate 4 not passed.
+**Authorization:** Implementation of T3G-T05 was requested. The v1 live provider-backed run was explicitly authorized on 2026-12-07 with the approved `$1.00` aggregate stop. On 2026-12-07 the owner separately authorized the Stage 4 re-run on `tier3-golden-v2` under the same bounds. No retraining, artifact change, DVC run, or serving/promotion was authorized or performed.
 
 ### Implementation
 
@@ -357,6 +357,31 @@ All seven expected-diverge cases remain below the approved `0.50` operating poin
 
 Operational note: unpaced attempts hit Gemini `429 Too Many Requests`, then Groq `429`, producing `dual_provider_failure` and `cost_unknown`. The successful run used `--case-delay-s 25`; this pacing is an execution control, not a candidate result.
 
+### Live provider-backed re-run on `tier3-golden-v2` — 2026-12-07 (incomplete, fail-closed)
+
+**Authorization:** Owner authorized the v2 Stage 4 re-run on 2026-12-07 under the previously approved `$1.00` aggregate stop and the 20-case, 6-call / 60s / `$0.05`-per-case bounds.
+
+| Field | Value |
+| --- | --- |
+| Candidate commit | `9c3d383` |
+| Prompt digest | `5d1b5773...a1a0` |
+| Config calibration | `provisional-phase5` |
+| Primary / fallback | `gemini/gemini-2.5-flash`; `groq/openai/gpt-oss-20b` |
+| Case set / evaluator | `tier3-golden-v2`; `tier3-candidate-eval-v1` |
+| Execution control | `--case-delay-s 25` |
+| Cases | 6 attempted, 5 completed, 1 incomplete (SC-06) |
+| Calls / provider attempts / tokens | 18 / 18 / 17,014 |
+| Cost | `$0.00516592` known; **unknown cost** on SC-06 |
+| Fallback | **Used** (SC-01, SC-02, SC-03, SC-05) |
+| Stop reason | `cost_unknown` |
+| Detection (completed cases) | **0 / 2** expected-diverge |
+| False escalation (completed cases) | **0 / 3** expected-converge |
+| Promotion readiness | **False**; blockers `incomplete_cases`, `no_expected_diverge_detected`, `detection_below_approved_bar`, `unknown_cost`, `fallback_provider_used` |
+
+Completed expected-diverge outcomes: SC-02 `0.425781` (escalate; Tier 1 confidence and fallback), SC-03 `0.411458` (escalate; fallback). Highest completed expected-converge divergence: SC-04 `0.309797`.
+
+**Disposition.** The runner stopped at SC-06 because a gateway call returned no computable cost; it marked that case incomplete and refused a promotion-ready result, as designed. The attempt is bounded and attributable but **does not qualify the candidate**: only 5 of 20 cases completed, fallback was used, and cost is unknown. It is not a Gate 4 pass, is not comparable to the v1 result, and must not be combined with it. A complete v2 run requires fresh authorization after the provider cost-metadata and fallback condition is understood.
+
 ### Validation
 
 | Check | Command / observation | Result |
@@ -372,6 +397,7 @@ Operational note: unpaced attempts hit Gemini `429 Too Many Requests`, then Groq
 - The offline tests validate runner behavior with scripted replies; the live run is separate evidence about the specific candidate.
 - The live result is candidate-specific and authored-set-only; it is not a population-calibration or production-quality claim.
 - The candidate is **not promotion-ready**: it detected `0/7` expected-diverge cases and failed the approved detection bar.
+- The 2026-12-07 v2 re-run stopped fail-closed at `cost_unknown` after 6 cases with fallback use; it supplies no candidate qualification result.
 - Gate 4 is evaluated: the run was bounded and attributable, but no promotion-ready result was recorded. No model, prompt, provider, artifact, or serving change is authorized by this evidence.
 - The runner is decision-support evidence only; it approves no loan and promotes no configuration.
 

@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import json
 import re
+from collections.abc import Callable
 from dataclasses import asdict
 from pathlib import Path
 from typing import Any
@@ -21,6 +22,7 @@ from scripts.evaluate_tier3_candidate import (
     APPROVED_MAX_COST_PER_CASE_USD,
     APPROVED_MAX_GATEWAY_CALLS_PER_CASE,
     APPROVED_MAX_SECONDS_PER_CASE,
+    MAX_CASE_DELAY_S,
     CandidateIdentity,
     run_candidate_evaluation,
 )
@@ -163,14 +165,21 @@ def evaluate(
     *,
     params: AppConfig = PARAMS,
     aggregate_cost_stop_usd: float = AGGREGATE_COST_STOP_USD,
+    sleep: Callable[[float], None] | None = None,
+    case_delay_s: float = 0.0,
 ):
     """Run the candidate evaluator against a scripted gateway."""
+    kwargs: dict[str, Any] = {}
+    if sleep is not None:
+        kwargs["sleep"] = sleep
     return run_candidate_evaluation(
         golden_set,
         params,
         gateway,
         IDENTITY,
         aggregate_cost_stop_usd=aggregate_cost_stop_usd,
+        case_delay_s=case_delay_s,
+        **kwargs,
     )
 
 
@@ -267,6 +276,56 @@ def test_aggregate_cost_stop_blocks_remaining_cases() -> None:
     assert "aggregate_cost_stop_reached" in evaluation.blockers
     assert evaluation.promotion_ready is False
     assert len(gateway.requests) == 3
+
+
+def test_case_delay_paces_only_between_completed_cases() -> None:
+    sleeps: list[float] = []
+    gateway = CaseGateway({"SC-01": agreed_replies(), "SC-02": diverged_replies()})
+    evaluation = evaluate(
+        subset("SC-01", "SC-02"),
+        gateway,
+        sleep=sleeps.append,
+        case_delay_s=1.5,
+    )
+
+    assert evaluation.cases_attempted == 2
+    assert sleeps == [1.5]
+
+
+def test_case_delay_is_skipped_when_run_stops() -> None:
+    sleeps: list[float] = []
+    evaluation = evaluate(
+        subset("SC-01", "SC-02"),
+        PersonaGateway(agreed_replies(), cost_usd=0.01),
+        aggregate_cost_stop_usd=0.02,
+        sleep=sleeps.append,
+        case_delay_s=5.0,
+    )
+
+    assert evaluation.stopped_reason == "aggregate_cost_stop"
+    assert sleeps == []
+
+
+def test_zero_case_delay_does_not_sleep() -> None:
+    sleeps: list[float] = []
+    evaluate(
+        subset("SC-01", "SC-02"),
+        PersonaGateway(agreed_replies()),
+        sleep=sleeps.append,
+    )
+
+    assert sleeps == []
+
+
+@pytest.mark.parametrize("delay", [-0.1, MAX_CASE_DELAY_S + 0.1])
+def test_case_delay_out_of_range_is_refused(delay: float) -> None:
+    with pytest.raises(ValueError, match="case_delay_s"):
+        evaluate(
+            subset("SC-01"),
+            PersonaGateway(agreed_replies()),
+            sleep=lambda _: None,
+            case_delay_s=delay,
+        )
 
 
 def test_case_set_over_limit_is_refused() -> None:

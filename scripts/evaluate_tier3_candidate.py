@@ -17,6 +17,8 @@ The runner evaluates the approved 20-case set sequentially through
 $0.05; it stops starting new cases at a $1.00 known-cost threshold, on unknown
 cost, or on a per-case bound breach. The per-case cost check is post-run, so
 the aggregate threshold is a best-effort stop, not a hard in-flight ceiling.
+An optional ``--case-delay-s`` pause between cases supports live-run
+rate-limit pacing without changing per-case bounds or evaluated verdicts.
 
 Only validated structured verdicts and sanitized trace metadata are retained.
 Raw prompts and completion text are not stored. The default CLI path is a
@@ -71,6 +73,9 @@ APPROVED_CASE_LIMIT = 20
 APPROVED_MAX_GATEWAY_CALLS_PER_CASE = 6
 APPROVED_MAX_SECONDS_PER_CASE = 60.0
 APPROVED_MAX_COST_PER_CASE_USD = 0.05
+
+#: Optional live-run pacing between cases; it does not alter per-case bounds.
+MAX_CASE_DELAY_S = 60.0
 
 _LIMITATIONS: tuple[str, ...] = (
     "Authored synthetic cases are not a representative population sample; no "
@@ -157,6 +162,8 @@ def run_candidate_evaluation(
     *,
     aggregate_cost_stop_usd: float = AGGREGATE_COST_STOP_USD,
     clock: Callable[[], float] = time.perf_counter,
+    sleep: Callable[[float], None] = time.sleep,
+    case_delay_s: float = 0.0,
 ) -> CandidateEvaluation:
     """Evaluate the candidate over the versioned cases with bounded calls.
 
@@ -169,13 +176,17 @@ def run_candidate_evaluation(
         aggregate_cost_stop_usd: Best-effort stop after known spend reaches this
             value. Defaults to the approved `$1.00`.
         clock: Monotonic clock used by each per-case Timeout bound.
+        sleep: Injected sleep used only for optional inter-case pacing.
+        case_delay_s: Optional pause between completed cases to respect provider
+            rate limits. It is outside the per-case call/time/cost bounds and
+            does not change the evaluated verdicts.
 
     Returns:
         A sanitized candidate evaluation; no raw completion text is retained.
 
     Raises:
-        ValueError: If the case set exceeds 20 cases or the configured per-case
-            caps exceed the approved bounds.
+        ValueError: If the case set exceeds 20 cases, the configured per-case
+            caps exceed the approved bounds, or the case delay is out of range.
     """
     if len(golden_set.cases) > APPROVED_CASE_LIMIT:
         raise ValueError(
@@ -183,6 +194,10 @@ def run_candidate_evaluation(
             f"got {len(golden_set.cases)}."
         )
     _validate_budget(params.tier3, aggregate_cost_stop_usd)
+    if not 0.0 <= case_delay_s <= MAX_CASE_DELAY_S:
+        raise ValueError(
+            f"case_delay_s must be between 0.0 and {MAX_CASE_DELAY_S}; got {case_delay_s!r}."
+        )
 
     case_results: list[CandidateCaseResult] = []
     candidate_bundles: dict[str, EvidenceBundle] = {}
@@ -195,7 +210,7 @@ def run_candidate_evaluation(
     fallback_used = False
     stopped_reason: str | None = None
 
-    for loaded in golden_set.cases:
+    for index, loaded in enumerate(golden_set.cases):
         case_id = loaded.record.case_id
         if stopped_reason is not None:
             incomplete_ids.append(case_id)
@@ -258,6 +273,9 @@ def run_candidate_evaluation(
                 stopped_reason = "per_case_bound_breach"
             elif total_known_cost >= aggregate_cost_stop_usd:
                 stopped_reason = "aggregate_cost_stop"
+
+        if stopped_reason is None and case_delay_s > 0.0 and index < len(golden_set.cases) - 1:
+            sleep(case_delay_s)
 
     candidate_cases = tuple(
         LoadedTier3GoldenCase(
@@ -399,6 +417,15 @@ def main(argv: Sequence[str] | None = None) -> int:
         default=None,
         help="Must equal 1.00 to confirm the approved aggregate stop threshold.",
     )
+    parser.add_argument(
+        "--case-delay-s",
+        type=float,
+        default=0.0,
+        help=(
+            "Optional pause between cases for live-run rate-limit pacing. "
+            f"Allowed range 0-{MAX_CASE_DELAY_S:g}; default 0."
+        ),
+    )
     args = parser.parse_args(argv)
 
     golden_set = load_tier3_golden_set(args.manifest)
@@ -415,6 +442,7 @@ def main(argv: Sequence[str] | None = None) -> int:
                 "max_cost_usd": APPROVED_MAX_COST_PER_CASE_USD,
             },
             "aggregate_cost_stop_usd": AGGREGATE_COST_STOP_USD,
+            "case_delay_s": args.case_delay_s,
             "note": "No provider call was made. Pass --execute to authorize a run.",
         }
         print(json.dumps(plan, indent=2))
@@ -433,6 +461,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         params,
         GatewayService(params.gateway),
         identity,
+        case_delay_s=args.case_delay_s,
     )
     payload = json.dumps(asdict(evaluation), indent=2)
     if args.output:

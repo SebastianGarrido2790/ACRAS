@@ -342,8 +342,8 @@ The owner reviewed the v3 scorecard and re-approved Gate 3 on `tier3-golden-v3`:
 ## Stage 4 — Tier 3 Candidate Runner Implementation (P5-03)
 
 **Date:** 2026-12-06 (implementation); 2026-12-07 (live run)
-**Status:** v1 live run complete (candidate not promotion-ready); v2 re-run incomplete and fail-closed; prompt revision `tier3-prompts-v2` implemented and offline-validated, not yet run live. Gate 4 not passed.
-**Authorization:** Implementation of T3G-T05 was requested. The v1 live provider-backed run was explicitly authorized on 2026-12-07 with the approved `$1.00` aggregate stop. On 2026-12-07 the owner separately authorized the Stage 4 re-run on `tier3-golden-v2` under the same bounds, and authorized the `tier3-prompts-v2` revision for implementation with no live call. No retraining, artifact change, DVC run, or serving/promotion was authorized or performed.
+**Status:** v1 live run complete (candidate not promotion-ready); v2 re-run incomplete and fail-closed; `tier3-prompts-v2` implemented and run live 20/20 on `tier3-golden-v3` (5/7 detection, 1/13 false escalation, fallback used), still not promotion-ready. Gate 4 not passed.
+**Authorization:** Implementation of T3G-T05 was requested. The v1 live provider-backed run was explicitly authorized on 2026-12-07 with the approved `$1.00` aggregate stop. On 2026-12-07 the owner separately authorized the Stage 4 re-run on `tier3-golden-v2` under the same bounds, and authorized the `tier3-prompts-v2` revision for implementation with no live call. On 2026-12-08 the owner authorized the live 20-case `tier3-prompts-v2` run on `tier3-golden-v3` and the candidate commit needed for reproducibility. No retraining, artifact change, DVC run, or serving/promotion was authorized or performed.
 
 ### Implementation
 
@@ -366,7 +366,7 @@ The runner records candidate commit, prompt digest, config calibration marker, c
 | Per-case breach / remainder | A bound breach or aggregate stop blocks promotion readiness and leaves unattempted cases incomplete. |
 | Retention | Only validated verdict fields and sanitized trace metadata; raw prompts and completion text are not stored. |
 | Live execution | Requires `--execute` plus `--acknowledge-budget 1.00`; no live call is made by default or by CI. |
-| Live pacing | Optional `--case-delay-s` (0-60s) pauses between completed cases to respect provider rate limits; it does not change per-case bounds or evaluated verdicts. |
+| Live pacing | Optional `--case-delay-s` (0-60s) pauses between completed cases and `--call-delay-s` (0-30s) serializes/spaces the three concurrent persona calls. Both are execution controls within the per-case time bound; they do not change per-case call/cost caps or evaluated verdicts. |
 
 ### Live provider-backed run - 2026-12-07
 
@@ -453,6 +453,48 @@ The rubrics use only each persona's own evidence and mandate. No rubric referenc
 **Open golden-set limitation (not changed).** `SC-09` is an authored converge control whose recorded stances are not derivable from its own persona evidence: its CRO evidence (`p90_pd 0.045`, `BB`, no covenant flags) matches `SC-03`, where CRO is recorded as `approve +0.55` but `SC-09` records `reject -0.90`; its Growth evidence (`0.08` growth, `200k` pipeline) matches `SC-06`, recorded `approve +0.60`, versus `SC-09` `reject -0.85`. `SC-08` has a similar but milder Growth-lean inconsistency. Gate 4 depends on live divergence, not recorded stances, and the v2 rubrics produce a low-spread approve/conditional posture on these controls, so this is recorded as a limitation rather than silently repaired. Re-authoring `SC-09` (and optionally `SC-08`) would require a new set version and Gate 3 re-approval.
 
 **Gate status.** Gate 4 is **not passed**. The next step is a separately authorized live 20-case run of the `tier3-prompts-v2` candidate on `tier3-golden-v3`, primary-only with known cost and no fallback.
+
+### Live `tier3-prompts-v2` run on `tier3-golden-v3` — 2026-12-08 (complete; not promotion-ready)
+
+**Authorization:** The owner authorized the 20-case run under the same `$1.00` aggregate stop and per-case bounds, and separately authorized the candidate commit required for a reproducible identity. A first attempt on 2026-12-07 aborted at SC-01 because Gemini rejected the credential (HTTP 400 "Please pass a valid API key"); it made 3 provider attempts, 0 tokens, no billable inference, no fallback, and is not candidate evidence. The owner replaced `GEMINI_API_KEY` and authorized the re-run.
+
+| Field | Value |
+| --- | --- |
+| Candidate commit | `b40c448` |
+| Prompt version / digest | `tier3-prompts-v2` / `1f041c2a...3b6b44` |
+| Config calibration | `provisional-phase5` |
+| Primary / fallback | `gemini/gemini-2.5-flash`; `groq/openai/gpt-oss-20b` |
+| Case set / evaluator | `tier3-golden-v3`; `tier3-candidate-eval-v1` |
+| Execution control | `--case-delay-s 60` |
+| Cases | **20 / 20 complete**, 0 failed |
+| Calls / provider attempts / tokens | 60 / 60 / 70,733 |
+| Cost | `$0.028489` known; no unknown cost |
+| Fallback | **Used on 12 / 20 cases** (SC-01, SC-02, SC-03, SC-05, SC-07, SC-08, SC-09, SC-11, SC-14, SC-17, SC-18, SC-20) |
+| Bound breaches | none |
+| Stop reason | none (all cases attempted) |
+| Detection | **5 / 7** (0.714286) |
+| False escalation | **1 / 13** (0.076923) |
+| Promotion readiness | **False**; blockers `detection_below_approved_bar`, `false_escalation_above_approved_limit`, `fallback_provider_used` |
+
+Expected-diverge outcomes:
+
+| Case | Divergence | Detected |
+| --- | --- | --- |
+| SC-02 | `0.618750` | yes |
+| SC-03 | `0.339205` | **no** |
+| SC-10 | `0.614091` | yes |
+| SC-11 | `0.605769` | yes |
+| SC-12 | `0.605769` | yes |
+| SC-13 | `0.555288` | yes |
+| SC-18 | `0.344118` | **no** |
+
+Expected-converge outcomes: SC-16 `0.519104` **falsely escalated**; the next-highest were SC-04 `0.356731` and SC-19 `0.356250`, both below `0.50`.
+
+**Disposition.** The `tier3-prompts-v2` revision materially improved divergence separation over v1 (`0/7` detection) and produced a complete, known-cost run. It still fails Gate 4 on three independent conditions: two expected-diverge cases remain below `0.50`, `SC-16` falsely escalates, and fallback provider use independently blocks readiness. This is candidate-specific authored-set evidence, not a population claim.
+
+**Indicated next corrections (not implemented).** The CRO "speculative tail" rule is the likely cause of the `SC-16` false escalation (BB, `p90_pd 0.08`, strong coverage); it should require weak coverage or a higher tail threshold before opposing. `SC-03` and `SC-18` need stronger role contrast, chiefly Growth/Capital lean magnitude. Fallback use at the 60s ceiling indicates primary quota is still exhausted intra-case; a clean run needs intra-case pacing or an approved primary change.
+
+**Run mechanics follow-up (2026-12-08).** The runner now supports `--call-delay-s` (0-30s), which serializes the concurrent persona fan-out and spaces calls to avoid a per-minute burst. It is an execution control included in the per-case time bound; requests, prompts, verdicts, and per-case caps are unchanged. 24 offline runner tests pass.
 
 ### Validation
 

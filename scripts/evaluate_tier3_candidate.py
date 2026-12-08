@@ -17,8 +17,9 @@ The runner evaluates the approved 20-case set sequentially through
 $0.05; it stops starting new cases at a $1.00 known-cost threshold, on unknown
 cost, or on a per-case bound breach. The per-case cost check is post-run, so
 the aggregate threshold is a best-effort stop, not a hard in-flight ceiling.
-An optional ``--case-delay-s`` pause between cases supports live-run
-rate-limit pacing without changing per-case bounds or evaluated verdicts.
+An optional ``--case-delay-s`` pause between cases and ``--call-delay-s`` pause
+between persona calls support live-run rate-limit pacing without changing
+per-case bounds or evaluated verdicts.
 
 Only validated structured verdicts and sanitized trace metadata are retained.
 Raw prompts and completion text are not stored. The default CLI path is a
@@ -32,6 +33,7 @@ import hashlib
 import json
 import subprocess
 import sys
+import threading
 import time
 from collections.abc import Callable, Sequence
 from dataclasses import asdict, dataclass
@@ -56,6 +58,7 @@ from src.agents.orchestration.graph import run_tier3  # noqa: E402
 from src.agents.orchestration.trace import BoundName  # noqa: E402
 from src.agents.persona_worker import GatewayCompleter  # noqa: E402
 from src.config.loader import AppConfig, Tier3Config, load_params  # noqa: E402
+from src.gateway.contracts import GatewayRequest, GatewayResult  # noqa: E402
 from src.gateway.service import GatewayService  # noqa: E402
 from src.schemas.evidence_bundle import EvidenceBundle  # noqa: E402
 from tests.evaluation_support import (  # noqa: E402
@@ -77,6 +80,10 @@ APPROVED_MAX_COST_PER_CASE_USD = 0.05
 #: Optional live-run pacing between cases; it does not alter per-case bounds.
 MAX_CASE_DELAY_S = 60.0
 
+#: Optional live-run pacing between persona calls; serializes the concurrent
+#: fan-out so a burst does not trip a provider per-minute quota.
+MAX_CALL_DELAY_S = 30.0
+
 _LIMITATIONS: tuple[str, ...] = (
     "Authored synthetic cases are not a representative population sample; no "
     "population-calibration or production-quality claim is made.",
@@ -87,6 +94,44 @@ _LIMITATIONS: tuple[str, ...] = (
     "Only validated structured verdicts and sanitized metadata are retained; "
     "raw prompts and completion text are not stored.",
 )
+
+
+class PacedGateway:
+    """Serialize and space persona calls to reduce provider rate-limit bursts.
+
+    Tier 3 fans out the three persona calls concurrently. This wrapper takes a
+    lock so only one call is in flight and sleeps until ``delay_s`` has elapsed
+    since the previous call ended. It changes timing only; requests and verdicts
+    are unchanged, and it never bypasses the gateway.
+    """
+
+    def __init__(
+        self,
+        inner: GatewayCompleter,
+        delay_s: float,
+        *,
+        clock: Callable[[], float] = time.monotonic,
+        sleep: Callable[[float], None] = time.sleep,
+    ) -> None:
+        self._inner = inner
+        self._delay_s = delay_s
+        self._clock = clock
+        self._sleep = sleep
+        self._lock = threading.Lock()
+        self._last_end: float | None = None
+
+    def complete(self, request: GatewayRequest) -> GatewayResult:
+        if self._delay_s <= 0.0:
+            return self._inner.complete(request)
+        with self._lock:
+            if self._last_end is not None:
+                remaining = self._delay_s - (self._clock() - self._last_end)
+                if remaining > 0.0:
+                    self._sleep(remaining)
+            try:
+                return self._inner.complete(request)
+            finally:
+                self._last_end = self._clock()
 
 
 @dataclass(frozen=True)
@@ -164,6 +209,7 @@ def run_candidate_evaluation(
     clock: Callable[[], float] = time.perf_counter,
     sleep: Callable[[float], None] = time.sleep,
     case_delay_s: float = 0.0,
+    call_delay_s: float = 0.0,
 ) -> CandidateEvaluation:
     """Evaluate the candidate over the versioned cases with bounded calls.
 
@@ -180,6 +226,9 @@ def run_candidate_evaluation(
         case_delay_s: Optional pause between completed cases to respect provider
             rate limits. It is outside the per-case call/time/cost bounds and
             does not change the evaluated verdicts.
+        call_delay_s: Optional pause between persona calls inside a case. It
+            serializes the concurrent fan-out, is included in the per-case time
+            bound, and does not change the evaluated verdicts.
 
     Returns:
         A sanitized candidate evaluation; no raw completion text is retained.
@@ -198,6 +247,14 @@ def run_candidate_evaluation(
         raise ValueError(
             f"case_delay_s must be between 0.0 and {MAX_CASE_DELAY_S}; got {case_delay_s!r}."
         )
+    if not 0.0 <= call_delay_s <= MAX_CALL_DELAY_S:
+        raise ValueError(
+            f"call_delay_s must be between 0.0 and {MAX_CALL_DELAY_S}; got {call_delay_s!r}."
+        )
+
+    paced_gateway: GatewayCompleter = (
+        PacedGateway(gateway, call_delay_s, sleep=sleep) if call_delay_s > 0.0 else gateway
+    )
 
     case_results: list[CandidateCaseResult] = []
     candidate_bundles: dict[str, EvidenceBundle] = {}
@@ -218,7 +275,7 @@ def run_candidate_evaluation(
 
         outcome = run_tier3(
             loaded.bundle,
-            gateway,
+            paced_gateway,
             params.tier3,
             f"{CANDIDATE_CORRELATION_PREFIX}{case_id}",
             rating_thresholds=params.rating_thresholds,
@@ -426,6 +483,15 @@ def main(argv: Sequence[str] | None = None) -> int:
             f"Allowed range 0-{MAX_CASE_DELAY_S:g}; default 0."
         ),
     )
+    parser.add_argument(
+        "--call-delay-s",
+        type=float,
+        default=0.0,
+        help=(
+            "Optional pause between persona calls inside each case for live-run "
+            f"rate-limit pacing. Allowed range 0-{MAX_CALL_DELAY_S:g}; default 0."
+        ),
+    )
     args = parser.parse_args(argv)
 
     golden_set = load_tier3_golden_set(args.manifest)
@@ -443,6 +509,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             },
             "aggregate_cost_stop_usd": AGGREGATE_COST_STOP_USD,
             "case_delay_s": args.case_delay_s,
+            "call_delay_s": args.call_delay_s,
             "note": "No provider call was made. Pass --execute to authorize a run.",
         }
         print(json.dumps(plan, indent=2))
@@ -462,6 +529,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         GatewayService(params.gateway),
         identity,
         case_delay_s=args.case_delay_s,
+        call_delay_s=args.call_delay_s,
     )
     payload = json.dumps(asdict(evaluation), indent=2)
     if args.output:

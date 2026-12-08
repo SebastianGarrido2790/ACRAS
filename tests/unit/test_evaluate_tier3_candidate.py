@@ -22,14 +22,18 @@ from scripts.evaluate_tier3_candidate import (
     APPROVED_MAX_COST_PER_CASE_USD,
     APPROVED_MAX_GATEWAY_CALLS_PER_CASE,
     APPROVED_MAX_SECONDS_PER_CASE,
+    MAX_CALL_DELAY_S,
     MAX_CASE_DELAY_S,
     CandidateIdentity,
+    PacedGateway,
     run_candidate_evaluation,
 )
 from src.config.loader import AppConfig, load_params
 from src.gateway.contracts import (
     GatewayError,
     GatewayErrorCategory,
+    GatewayMessage,
+    GatewayMessageRole,
     GatewayRequest,
     GatewayResult,
     ProviderUsage,
@@ -167,6 +171,7 @@ def evaluate(
     aggregate_cost_stop_usd: float = AGGREGATE_COST_STOP_USD,
     sleep: Callable[[float], None] | None = None,
     case_delay_s: float = 0.0,
+    call_delay_s: float = 0.0,
 ):
     """Run the candidate evaluator against a scripted gateway."""
     kwargs: dict[str, Any] = {}
@@ -179,6 +184,7 @@ def evaluate(
         IDENTITY,
         aggregate_cost_stop_usd=aggregate_cost_stop_usd,
         case_delay_s=case_delay_s,
+        call_delay_s=call_delay_s,
         **kwargs,
     )
 
@@ -315,6 +321,65 @@ def test_zero_case_delay_does_not_sleep() -> None:
     )
 
     assert sleeps == []
+
+
+def test_paced_gateway_spaces_calls_after_completion() -> None:
+    now = [0.0]
+    sleeps: list[float] = []
+
+    def clock() -> float:
+        return now[0]
+
+    def sleep(seconds: float) -> None:
+        sleeps.append(seconds)
+        now[0] += seconds
+
+    class TimedGateway:
+        def complete(self, request: GatewayRequest) -> GatewayResult:
+            now[0] += 1.0
+            return GatewayResult(
+                correlation_id=request.correlation_id,
+                content="{}",
+                provider="fake-provider",
+                model="fake-model",
+                latency_ms=1.0,
+            )
+
+    paced = PacedGateway(TimedGateway(), 5.0, clock=clock, sleep=sleep)
+    request = GatewayRequest(
+        correlation_id="pace",
+        messages=[GatewayMessage(role=GatewayMessageRole.USER, content="ping")],
+        max_tokens=32,
+        temperature=0.0,
+        json_mode=True,
+    )
+
+    paced.complete(request)
+    paced.complete(request)
+
+    assert sleeps == [5.0]
+
+
+def test_zero_call_delay_does_not_sleep() -> None:
+    sleeps: list[float] = []
+    evaluate(
+        subset("SC-01"),
+        PersonaGateway(agreed_replies()),
+        sleep=sleeps.append,
+    )
+
+    assert sleeps == []
+
+
+@pytest.mark.parametrize("delay", [-0.1, MAX_CALL_DELAY_S + 0.1])
+def test_call_delay_out_of_range_is_refused(delay: float) -> None:
+    with pytest.raises(ValueError, match="call_delay_s"):
+        evaluate(
+            subset("SC-01"),
+            PersonaGateway(agreed_replies()),
+            sleep=lambda _: None,
+            call_delay_s=delay,
+        )
 
 
 @pytest.mark.parametrize("delay", [-0.1, MAX_CASE_DELAY_S + 0.1])

@@ -1,6 +1,6 @@
 # Phase 5 — Staged Execution Plan
 
-**Status:** APPROVED — owner approval 2026-12-03. Stage 0 / Gate 0 passed; no implementation authorized.
+**Status:** APPROVED — owner approval 2026-12-03. Stages 0–3 / Gates 0–3 passed (Gate 3 re-approved on `tier3-golden-v3` 2026-12-07); Stage 4 closed 2026-12-08 with Gate 4 not passed; Stages 5–8 not started.
 **Planning baseline:** 2026-12-02; execution-plan approval recorded 2026-12-03.
 **Phase decisions:** `implementation_plan.md` D5-01…D5-06 approved/acknowledged; the numerical Tier 3 operating point and grounding-gate decision remain evidence-gated. P5-03's 20-case/$1 stop threshold and P5-04's 10-case/$0.50 qualification budget are approved.
 **Feature SDDs:** P5-01…P5-04 spec/plan/tasks approved by 2026-12-03; P5-04 live execution remains separately authorized.
@@ -169,7 +169,7 @@ Stages are strictly sequential. If a stage gate requires an owner decision, no l
 
 **Remediation status (2026-12-07):** The owner approved a golden-set grounding remediation (`001-evaluation-evidence/golden-set-remediation-proposal.md`). Six engineered-diverge cases were re-authored as `tier3-golden-v2`; the offline scorecard reported 7/7 detection and 0/13 false escalation at `0.50`, and the owner re-approved Gate 3 on v2 (`stages_evidence.md`). A live-robustness review then found the v2 SC-13/SC-14 boundary differed only by an authored `0.02` lean, so the owner authorized `tier3-golden-v3`: SC-13 was strengthened to a clear divergence and SC-14 to a clear convergence. The v3 offline scorecard reports 7/7 detection and 0/13 false escalation with a `0.30` margin, and the owner re-approved Gate 3 on v3 on 2026-12-07. The owner then authorized the versioned `tier3-prompts-v2` candidate revision (shared lean calibration plus per-persona decision rubrics); the authorized 2026-12-08 live run completed 20/20 on `tier3-golden-v3` at commit `b40c448` with known cost `$0.028489`, but detected 5/7 expected-diverge cases, falsely escalated SC-16, and used fallback on 12 cases. A paced rerun at `ee168c6` (`--call-delay-s 15`) reported 5/7 detection and 0/13 false escalation but fallback on 14/20, so Gate 4 remains unpassed. Authorized Groq-primary swaps at `205d502`/`343d2de` aborted incomplete (Groq `gpt-oss-20b` intermittently returns `invalid_provider_response`; `fallback_used` route-label fixed at `343d2de`), and a Gemini-primary rerun at `343d2de` stopped at SC-04 on a 60s time breach with fallback. With free-tier credentials only, a clean primary-only run is not currently achievable; any further candidate change or live run requires separate owner authorization.
 
-### Stage 4 — Tier 3 Candidate Qualification (P5-03)
+### Stage 4 — Tier 3 Candidate Qualification (P5-03) — **CLOSED 2026-12-08 (Gate 4 not passed)**
 
 **Goal.** Produce a versioned behavioral evaluation for a candidate prompt/model configuration before calling it promotion-ready.
 
@@ -317,7 +317,7 @@ Detailed stage records, command output, falsification evidence, and gate results
 | 1 | Evaluation Evidence & Contract Baseline | Separate versioned evaluation assets | None new | Evidence labels/provenance validate | Passed — 2026-12-04 |
 | 2 | Tier 1 Promotion-Path Gate | Dataset-independent dual-gate export control | None new | Fail-before-export and pass controls run in CI | Passed — 2026-12-04 |
 | 3 | Tier 3 Offline Evaluation & Threshold Evidence | Scorecard and owner-reviewed operating point | None new | Criteria disposition recorded | Passed — 2026-12-05 |
-| 4 | Tier 3 Candidate Qualification | Versioned, bounded provider-backed evaluation | None new | Candidate not ready on negative control | Not started |
+| 4 | Tier 3 Candidate Qualification | Versioned, bounded provider-backed evaluation | None new | Candidate not ready on negative control | Closed — 2026-12-08 (Gate 4 not passed) |
 | 5 | Grounding Qualification | Bounded comparison and recommendation | None new | Results recorded; no gate added | Not started |
 | 6 | CI Integration & Regression Verification | Required offline gate checks | None new | Failure is observable in CI | Not started |
 | 7 | Integrated Acceptance & One-Time Independent Falsification | Full evidence and mutation record | None new | Mutation detected; all checks green after restore | Not started |

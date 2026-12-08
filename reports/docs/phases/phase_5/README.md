@@ -1,6 +1,6 @@
 # ACRAS Phase 5 — Evaluation Harness & Governance Gates
 
-**Status:** Phase 5 decisions and all four feature SDD packages are approved. Stage 0 / Gate 0 passed 2026-12-03; Stage 1 / Gate 1 passed 2026-12-04; Stage 2 / Gate 2 passed 2026-12-04; Stage 3 / Gate 3 passed 2026-12-05 and was re-approved on `tier3-golden-v2` and `tier3-golden-v3` on 2026-12-07. Stages 4–8 await separate authorization.
+**Status:** Phase 5 decisions and all four feature SDD packages are approved. Stage 0 / Gate 0 passed 2026-12-03; Stage 1 / Gate 1 passed 2026-12-04; Stage 2 / Gate 2 passed 2026-12-04; Stage 3 / Gate 3 passed 2026-12-05 and was re-approved on `tier3-golden-v2` and `tier3-golden-v3` on 2026-12-07. Stage 4 closed 2026-12-08 (Gate 4 not passed); Stages 5–8 await separate authorization.
 
 ## Feature-Level SDD Integration
 

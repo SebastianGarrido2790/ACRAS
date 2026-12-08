@@ -12,7 +12,7 @@
 | 1 | Evaluation Evidence & Contract Baseline | Passed — 2026-12-04 | This record |
 | 2 | Tier 1 Promotion-Path Gate | Passed — 2026-12-04 | This record |
 | 3 | Tier 3 Offline Evaluation & Threshold Evidence | Passed — 2026-12-05 | This record |
-| 4 | Tier 3 Candidate Qualification | Evaluated; candidate not promotion-ready - 2026-12-07 | This record |
+| 4 | Tier 3 Candidate Qualification | Closed — Gate 4 not passed — 2026-12-08 | This record |
 | 5 | Grounding Qualification | Not started | — |
 | 6 | CI Integration & Regression Verification | Not started | — |
 | 7 | Integrated Acceptance & One-Time Independent Falsification | Not started | — |

@@ -28,6 +28,9 @@ from src.schemas.evidence_bundle import EvidenceBundle
 #: Canonical persona keys (INV-8 / ADR-008).
 PersonaKey = Literal["cro", "growth", "capital"]
 
+#: Versioned prompt-set identity for candidate evaluations (P5-03 evidence).
+PROMPT_VERSION: Final[str] = "tier3-prompts-v2"
+
 #: Explicit marker for evidence that is absent. Never render absence as a value.
 NOT_AVAILABLE: Final[str] = "not available"
 
@@ -143,14 +146,22 @@ def build_system_prompt(
     mandate: str,
     required_evidence: tuple[str, ...],
     supporting_evidence: tuple[str, ...] = (),
+    decision_rubric: str = "",
 ) -> str:
     """Compose one persona's system prompt, including the shared rules.
 
     Only the role framing and rubric differ between personas. The system prompt
     names no other persona, so a request cannot reveal a peer's mandate.
+    ``decision_rubric`` is the persona's own evidence-to-stance guidance; it must
+    not reference another persona or its evidence.
     """
     anchors = "\n".join(f"  {lean}: {description}" for lean, description in LEAN_ANCHOR_TABLE)
     supporting = ", ".join(supporting_evidence) if supporting_evidence else "none"
+    rubric = (
+        f"\nDecision rubric for this mandate:\n{decision_rubric.strip()}\n"
+        if decision_rubric.strip()
+        else ""
+    )
     return (
         f"You are the {role_name} persona in ACRAS, one of three independent "
         "credit-risk personas.\n"
@@ -172,6 +183,16 @@ def build_system_prompt(
         "- recommendation and lean are separate fields; they may diverge.\n"
         "- Lean anchors:\n"
         f"{anchors}\n"
+        "- Lean calibration:\n"
+        "  * Scale lean to the strength of your own mandate evidence; do not "
+        "default to a mild value when that evidence is decisive.\n"
+        "  * Decisive, unmitigated evidence must use a magnitude at or beyond "
+        "0.5. Reserve magnitudes below 0.2 for genuinely balanced evidence.\n"
+        "  * Absent required evidence keeps lean near 0.0 and confidence low; do "
+        "not guess a direction.\n"
+        "  * Keep the recommendation consistent with the direction and magnitude "
+        "of lean.\n"
+        f"{rubric}"
     )
 
 
@@ -183,6 +204,7 @@ def build_persona_messages(
     mandate: str,
     required_evidence: tuple[str, ...],
     supporting_evidence: tuple[str, ...] = (),
+    decision_rubric: str = "",
 ) -> list[GatewayMessage]:
     """Build the isolated system-plus-digest message pair for one persona."""
     return [
@@ -194,6 +216,7 @@ def build_persona_messages(
                 mandate=mandate,
                 required_evidence=required_evidence,
                 supporting_evidence=supporting_evidence,
+                decision_rubric=decision_rubric,
             ),
         ),
         GatewayMessage(role=GatewayMessageRole.USER, content=render_digest(bundle)),

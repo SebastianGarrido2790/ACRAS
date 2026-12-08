@@ -148,6 +148,28 @@ def test_digest_is_deterministic() -> None:
     assert digest.render_digest(bundle) == digest.render_digest(bundle)
 
 
+def test_prompt_version_is_recorded() -> None:
+    assert digest.PROMPT_VERSION == "tier3-prompts-v2"
+
+
+def test_shared_prompt_carries_lean_calibration() -> None:
+    bundle = load_bundle("sc_01_bundle.json")
+    system = cro.build_messages(bundle)[0].content
+    assert "Lean calibration" in system
+    assert "at or beyond" in system
+
+
+def test_each_persona_carries_its_own_decision_rubric() -> None:
+    bundle = load_bundle("sc_01_bundle.json")
+    systems = {
+        persona: module.build_messages(bundle)[0].content for persona, module in MODULES.items()
+    }
+    for persona, system in systems.items():
+        assert "Decision rubric for this mandate:" in system
+        assert MODULES[persona].DECISION_RUBRIC.strip() in system
+    assert len({module.DECISION_RUBRIC for module in MODULES.values()}) == 3
+
+
 @pytest.mark.parametrize("persona", PERSONAS)
 def test_every_persona_uses_temperature_zero(persona: PersonaKey) -> None:
     gateway = OneShotGateway(persona)

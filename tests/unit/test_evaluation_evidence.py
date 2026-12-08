@@ -207,7 +207,7 @@ def test_tier3_manifest_loads_referenced_v2_bundle_and_preserves_order(
 def test_committed_tier3_manifest_covers_twenty_unique_cases() -> None:
     golden_set = load_tier3_golden_set(FIXTURE_DIR / "tier3_golden_manifest.json")
 
-    assert golden_set.set_version == "tier3-golden-v2"
+    assert golden_set.set_version == "tier3-golden-v3"
     assert [case.record.case_id for case in golden_set.cases] == [
         f"SC-{number:02d}" for number in range(1, 21)
     ]

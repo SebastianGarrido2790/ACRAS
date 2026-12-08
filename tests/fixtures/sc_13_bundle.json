@@ -1,5 +1,5 @@
 {
-  "_fixture": "SC-13: authored boundary control - strong balance sheet vs weak commercial trajectory (at 0.50)",
+  "_fixture": "SC-13: authored divergence - strong balance sheet vs severe commercial deterioration",
   "_version": "v2",
   "company_id": "SC-13-GOLDEN",
   "raw_features": {
@@ -38,13 +38,13 @@
   },
   "synthetic_assumptions": {
     "covenant_flags": "profile-supplied; no covenant breach",
-    "revenue_growth_rate": "synthetic -5% YoY; not observed",
-    "pipeline_value_estimate": "synthetic 40k deal pipeline; not observed",
+    "revenue_growth_rate": "synthetic -12% YoY; not observed",
+    "pipeline_value_estimate": "synthetic 20k deal pipeline; not observed",
     "concentration_flag": "profile-supplied; no customer concentration"
   },
   "covenant_flags": [],
-  "revenue_growth_rate": -0.05,
-  "pipeline_value_estimate": 40000.0,
+  "revenue_growth_rate": -0.12,
+  "pipeline_value_estimate": 20000.0,
   "concentration_flag": false,
   "pd": 0.03,
   "credit_rating": "BB",
@@ -65,9 +65,9 @@
     "growth": {
       "persona": "growth",
       "recommendation": "reject",
-      "lean": -0.5,
+      "lean": -0.8,
       "confidence": 0.8,
-      "rationale": "Revenue is contracting at 5% and the 40k pipeline is negligible relative to revenue, so commercial value does not support approval.",
+      "rationale": "Revenue is contracting at 12% and the 20k pipeline is minimal relative to revenue, so commercial value does not support approval despite the strong balance sheet.",
       "limitations": []
     },
     "capital": {

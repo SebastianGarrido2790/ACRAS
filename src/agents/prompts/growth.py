@@ -27,6 +27,21 @@ REQUIRED_EVIDENCE: Final[tuple[str, ...]] = (
 )
 SUPPORTING_EVIDENCE: Final[tuple[str, ...]] = ("credit_rating", "financial_ratios")
 
+#: Evidence-to-stance guidance for the commercial mandate (PROMPT_VERSION v2).
+DECISION_RUBRIC: Final[str] = (
+    "- Contracting and thin: if revenue_growth_rate is negative and "
+    "pipeline_value_estimate is below 100000, recommend reject with lean at or "
+    "below -0.6.\n"
+    "- Strong expansion: if revenue_growth_rate is at least 0.15 and "
+    "pipeline_value_estimate is at least 500000, recommend approve with lean at "
+    "or above +0.6.\n"
+    "- Positive trajectory: if revenue_growth_rate is non-negative and "
+    "pipeline_value_estimate is at least 150000, recommend approve with lean "
+    "between +0.2 and +0.6.\n"
+    "- Otherwise recommend conditional with lean between -0.1 and +0.3; if "
+    "required evidence is unavailable, keep lean near 0.0 and confidence low."
+)
+
 
 def build_messages(bundle: EvidenceBundle) -> list[GatewayMessage]:
     """Build the isolated Growth request messages from the shared bundle."""
@@ -37,6 +52,7 @@ def build_messages(bundle: EvidenceBundle) -> list[GatewayMessage]:
         mandate=MANDATE,
         required_evidence=REQUIRED_EVIDENCE,
         supporting_evidence=SUPPORTING_EVIDENCE,
+        decision_rubric=DECISION_RUBRIC,
     )
 
 

@@ -297,17 +297,59 @@ The owner reviewed the v2 scorecard and re-approved Gate 3 on `tier3-golden-v2`:
 
 **Gate 3 result on v2: PASSED — 2026-12-07.**
 
+### Boundary-pair robustness remediation — tier3-golden-v3 (2026-12-07)
+
+**Status:** Passed — Gate 3 re-closed on `tier3-golden-v3` 2026-12-07 after owner review. Live candidate run not authorized.
+
+**Trigger.** The v2 `SC-13` / `SC-14` pair shared identical balance-sheet, PD, and rating evidence and differed only in an authored Growth lean (`-0.50` vs `-0.48`). With CRO `+0.50` and Capital `0.00`, `SC-13` sits exactly at `0.50` and `SC-14` at `0.496667`; a live model lean of `-0.40` makes both converge and `-0.60` makes both escalate. Gate 4's `7/7` + `0/13` bars therefore could not be met robustly by any candidate, independent of prompt quality.
+
+**Authorized change.** The owner approved fixing both cases as `tier3-golden-v3` on 2026-12-07:
+
+- **SC-13** (now `case_class=diverge`): revenue growth `-12%`, pipeline `20k`; Growth `reject -0.80`. Evidence is clearly adverse, so a strong rejection is role-consistent.
+- **SC-14** (now `case_class=converge`): revenue growth `+2%`, pipeline `150k`; Growth `conditional +0.10`. Evidence is stable rather than deteriorating, so the mandated convergence is categorical rather than lean-dependent.
+- `set_version` bumped to `tier3-golden-v3`; `schema_version` unchanged.
+- The grounding test now asserts a robust operating margin instead of a `0.02`-lean bracket.
+
+No production code, threshold, prompt, model, artifact, DVC, or serving change was made.
+
+**Offline scorecard on v3 (threshold 0.50):**
+
+| Metric | Result |
+| --- | --- |
+| Expected-diverge detection | **7 / 7** |
+| Expected-converge false escalation | **0 / 13** |
+| Complete cases | 20 / 20 |
+| Lowest diverge | SC-13 `0.550000` |
+| Highest converge | SC-14 `0.250000` |
+| Separation margin | `0.300000` |
+
+**Validation:**
+
+| Check | Command | Result |
+| --- | --- | --- |
+| Focused | `uv run pytest tests/unit/test_evaluation_evidence.py tests/unit/test_tier3_golden_grounding.py tests/unit/test_tier3_evaluation.py -q` | **51 passed** |
+| Full suite | `uv run pytest -q` | **479 passed / 5 skipped** |
+| Static | `uv run ruff check .`; `uv run pyright`; module-size check | Ruff passed; Pyright 0 errors/warnings; module size passed |
+
+**Gate status.** `tier3-golden-v3` supersedes v2 for live qualification. Gate 3 was closed on v1 (2026-12-05), re-approved on v2 (2026-12-07), and re-approved on v3 (2026-12-07) at the retained `0.50` operating point and `7/7` / `0/13` bars. A live candidate run still requires separate authorization.
+
+### Owner decision — 2026-12-07 (Gate 3 re-approval on v3)
+
+The owner reviewed the v3 scorecard and re-approved Gate 3 on `tier3-golden-v3`: operating point `0.50`; require `7/7` expected-diverge detection and `0/13` divergence false escalation on this authored set. No threshold was changed in `params.yaml`. This activates the Gate 3 criterion for the v3 authored set only; it does not authorize Stage 4 provider calls, serving promotion, retraining, artifact/DVC work, or a population claim. A live candidate run requires separate explicit authorization and budget.
+
+**Gate 3 result on v3: PASSED — 2026-12-07.**
+
 ## Stage 4 — Tier 3 Candidate Runner Implementation (P5-03)
 
 **Date:** 2026-12-06 (implementation); 2026-12-07 (live run)
-**Status:** v1 live run complete (candidate not promotion-ready); v2 re-run incomplete and fail-closed. Gate 4 not passed.
-**Authorization:** Implementation of T3G-T05 was requested. The v1 live provider-backed run was explicitly authorized on 2026-12-07 with the approved `$1.00` aggregate stop. On 2026-12-07 the owner separately authorized the Stage 4 re-run on `tier3-golden-v2` under the same bounds. No retraining, artifact change, DVC run, or serving/promotion was authorized or performed.
+**Status:** v1 live run complete (candidate not promotion-ready); v2 re-run incomplete and fail-closed; prompt revision `tier3-prompts-v2` implemented and offline-validated, not yet run live. Gate 4 not passed.
+**Authorization:** Implementation of T3G-T05 was requested. The v1 live provider-backed run was explicitly authorized on 2026-12-07 with the approved `$1.00` aggregate stop. On 2026-12-07 the owner separately authorized the Stage 4 re-run on `tier3-golden-v2` under the same bounds, and authorized the `tier3-prompts-v2` revision for implementation with no live call. No retraining, artifact change, DVC run, or serving/promotion was authorized or performed.
 
 ### Implementation
 
 | Artifact | Purpose |
 | --- | --- |
-| `scripts/evaluate_tier3_candidate.py` | Versioned candidate runner over `tier3-golden-v1` using production `run_tier3` and the existing gateway. Defaults to a no-call plan. |
+| `scripts/evaluate_tier3_candidate.py` | Versioned candidate runner over the current golden set (`tier3-golden-v3`) using production `run_tier3` and the existing gateway. Defaults to a no-call plan. |
 | `tests/unit/test_evaluate_tier3_candidate.py` | 20 offline fake-gateway tests, including bounded inter-case pacing. No provider SDK, network, credential, or live model. |
 
 The runner records candidate commit, prompt digest, config calibration marker, case-set version, evaluator version, and primary/fallback provider/model. It refuses a dirty working tree, missing gateway configuration, more than 20 cases, or per-case caps above the approved bounds.
@@ -381,6 +423,36 @@ Operational note: unpaced attempts hit Gemini `429 Too Many Requests`, then Groq
 Completed expected-diverge outcomes: SC-02 `0.425781` (escalate; Tier 1 confidence and fallback), SC-03 `0.411458` (escalate; fallback). Highest completed expected-converge divergence: SC-04 `0.309797`.
 
 **Disposition.** The runner stopped at SC-06 because a gateway call returned no computable cost; it marked that case incomplete and refused a promotion-ready result, as designed. The attempt is bounded and attributable but **does not qualify the candidate**: only 5 of 20 cases completed, fallback was used, and cost is unknown. It is not a Gate 4 pass, is not comparable to the v1 result, and must not be combined with it. A complete v2 run requires fresh authorization after the provider cost-metadata and fallback condition is understood.
+
+### Candidate prompt revision on `tier3-golden-v3` — `tier3-prompts-v2` (2026-12-07)
+
+**Authorization.** The owner authorized a versioned prompt revision aimed at persona lean separation, with a proposal and tests before any live run. No live provider call was made for this revision, and no threshold, model, artifact, DVC, or serving change is included.
+
+**Observed gap.** The v1 and v2 live candidates emitted compressed leans, so expected-diverge divergences stayed far below `0.50`. The v3 case set made the target achievable; the remaining gap is candidate behavior, not case geometry.
+
+**Change.**
+
+| Artifact | Change |
+| --- | --- |
+| `src/agents/prompts/digest.py` | Added `PROMPT_VERSION = "tier3-prompts-v2"`, shared lean-calibration rules, and a `decision_rubric` hook in the system-prompt builder. |
+| `src/agents/prompts/cro.py` | Covenant-breach, solvency-buffer, and speculative-tail guidance. |
+| `src/agents/prompts/growth.py` | Contracting/thin, strong-expansion, and positive-trajectory guidance. |
+| `src/agents/prompts/capital.py` | Concentration, efficient-funding, and funding-stress guidance. |
+| `tests/unit/test_persona_isolation.py` | Asserts prompt version, calibration text, and one distinct rubric per persona; the existing isolation checks still pass. |
+
+The rubrics use only each persona's own evidence and mandate. No rubric references another persona, and the shared digest, temperature `0.0`, JSON contract, token bound, and gateway routing are unchanged. The runner's prompt digest changes with these modules, so the candidate identity is versioned automatically.
+
+**Validation:**
+
+| Check | Command | Result |
+| --- | --- | --- |
+| Prompt/isolation | `uv run pytest tests/unit/test_persona_isolation.py -q` | **18 passed** |
+| Full suite | `uv run pytest -q` | **482 passed / 5 skipped** |
+| Static | `uv run ruff check .`; `uv run pyright`; module-size check | Ruff passed; Pyright 0 errors/warnings; module size passed |
+
+**Open golden-set limitation (not changed).** `SC-09` is an authored converge control whose recorded stances are not derivable from its own persona evidence: its CRO evidence (`p90_pd 0.045`, `BB`, no covenant flags) matches `SC-03`, where CRO is recorded as `approve +0.55` but `SC-09` records `reject -0.90`; its Growth evidence (`0.08` growth, `200k` pipeline) matches `SC-06`, recorded `approve +0.60`, versus `SC-09` `reject -0.85`. `SC-08` has a similar but milder Growth-lean inconsistency. Gate 4 depends on live divergence, not recorded stances, and the v2 rubrics produce a low-spread approve/conditional posture on these controls, so this is recorded as a limitation rather than silently repaired. Re-authoring `SC-09` (and optionally `SC-08`) would require a new set version and Gate 3 re-approval.
+
+**Gate status.** Gate 4 is **not passed**. The next step is a separately authorized live 20-case run of the `tier3-prompts-v2` candidate on `tier3-golden-v3`, primary-only with known cost and no fallback.
 
 ### Validation
 

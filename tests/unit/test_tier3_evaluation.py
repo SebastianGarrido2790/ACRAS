@@ -53,7 +53,7 @@ def test_scorecard_reports_explicit_denominators_and_current_threshold() -> None
     params = load_params()
     scorecard = evaluate_scorecard(_golden_set(), params)
 
-    assert scorecard.case_set_version == "tier3-golden-v2"
+    assert scorecard.case_set_version == "tier3-golden-v3"
     assert scorecard.evaluator_version == EVALUATOR_VERSION
     assert scorecard.threshold == params.tier3.divergence_threshold
     assert scorecard.expected_diverge_total == 7
@@ -76,13 +76,13 @@ def test_case_level_outcomes_match_authored_labels() -> None:
         assert case.escalation_status != "incomplete"
 
 
-def test_threshold_boundary_escalates_and_just_above_does_not() -> None:
+def test_exact_threshold_escalates_and_just_above_does_not() -> None:
     params = load_params()
     scorecard = evaluate_scorecard(_golden_set(), params)
     boundary = _by_id(scorecard, "SC-13")
 
+    assert scorecard.threshold == pytest.approx(0.50)
     assert boundary.divergence is not None
-    assert boundary.divergence == pytest.approx(0.50)
     assert boundary.threshold_flagged is True
     assert divergence_reaches_threshold(boundary.divergence, boundary.divergence)
 

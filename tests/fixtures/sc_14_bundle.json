@@ -1,5 +1,5 @@
 {
-  "_fixture": "SC-14: authored boundary control - strong balance sheet vs weaker commercial trajectory (below 0.50)",
+  "_fixture": "SC-14: authored convergence - strong balance sheet vs stable commercial trajectory",
   "_version": "v2",
   "company_id": "SC-14-GOLDEN",
   "raw_features": {
@@ -38,13 +38,13 @@
   },
   "synthetic_assumptions": {
     "covenant_flags": "profile-supplied; no covenant breach",
-    "revenue_growth_rate": "synthetic -3% YoY; not observed",
-    "pipeline_value_estimate": "synthetic 60k deal pipeline; not observed",
+    "revenue_growth_rate": "synthetic +2% YoY; not observed",
+    "pipeline_value_estimate": "synthetic 150k deal pipeline; not observed",
     "concentration_flag": "profile-supplied; no customer concentration"
   },
   "covenant_flags": [],
-  "revenue_growth_rate": -0.03,
-  "pipeline_value_estimate": 60000.0,
+  "revenue_growth_rate": 0.02,
+  "pipeline_value_estimate": 150000.0,
   "concentration_flag": false,
   "pd": 0.03,
   "credit_rating": "BB",
@@ -64,10 +64,10 @@
     },
     "growth": {
       "persona": "growth",
-      "recommendation": "reject",
-      "lean": -0.48,
+      "recommendation": "conditional",
+      "lean": 0.1,
       "confidence": 0.8,
-      "rationale": "Revenue is contracting at 3% and the 60k pipeline is weak, though slightly better than the boundary case; commercial value still does not support approval.",
+      "rationale": "Revenue growth is slightly positive at 2% and the 150k pipeline is below the growth mandate's approval threshold, so commercial value is neutral rather than opposed.",
       "limitations": []
     },
     "capital": {

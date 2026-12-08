@@ -28,6 +28,20 @@ REQUIRED_EVIDENCE: Final[tuple[str, ...]] = (
 )
 SUPPORTING_EVIDENCE: Final[tuple[str, ...]] = ("financial_ratios",)
 
+#: Evidence-to-stance guidance for the cost/funding mandate (PROMPT_VERSION v2).
+DECISION_RUBRIC: Final[str] = (
+    "- Concentration: if concentration_flag is true, treat funding efficiency "
+    "as impaired and recommend conditional or reject with lean at or below "
+    "-0.5.\n"
+    "- Efficient funding: if concentration_flag is false, credit_rating is BB "
+    "or better, interest_coverage is at least 3.0, and current_ratio is at "
+    "least 1.5, recommend approve with lean between +0.2 and +0.6.\n"
+    "- Funding stress: if interest_coverage is below 1.5 or current_ratio is "
+    "below 1.0, recommend conditional or reject with a negative lean.\n"
+    "- Otherwise recommend conditional with lean between -0.3 and +0.3; if "
+    "required evidence is unavailable, keep lean near 0.0 and confidence low."
+)
+
 
 def build_messages(bundle: EvidenceBundle) -> list[GatewayMessage]:
     """Build the isolated Capital request messages from the shared bundle."""
@@ -38,6 +52,7 @@ def build_messages(bundle: EvidenceBundle) -> list[GatewayMessage]:
         mandate=MANDATE,
         required_evidence=REQUIRED_EVIDENCE,
         supporting_evidence=SUPPORTING_EVIDENCE,
+        decision_rubric=DECISION_RUBRIC,
     )
 
 

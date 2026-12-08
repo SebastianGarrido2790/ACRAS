@@ -26,6 +26,20 @@ REQUIRED_EVIDENCE: Final[tuple[str, ...]] = (
 )
 SUPPORTING_EVIDENCE: Final[tuple[str, ...]] = ()
 
+#: Evidence-to-stance guidance for the tail-risk mandate (PROMPT_VERSION v2).
+DECISION_RUBRIC: Final[str] = (
+    "- Covenant risk: if covenant_flags is non-empty, treat it as material "
+    "unmitigated risk and recommend reject with lean at or below -0.6.\n"
+    "- Solvency buffer: with no covenant flags, credit_rating BBB or better, "
+    "p90_pd below 0.05, and interest coverage of at least 3.0, recommend "
+    "approve with lean at or above +0.4.\n"
+    "- Speculative tail: with no covenant flags but credit_rating BB or below "
+    "and p90_pd at or above 0.05, recommend conditional or reject with a "
+    "negative lean.\n"
+    "- Otherwise recommend conditional with lean between -0.3 and +0.3; if "
+    "required evidence is unavailable, keep lean near 0.0 and confidence low."
+)
+
 
 def build_messages(bundle: EvidenceBundle) -> list[GatewayMessage]:
     """Build the isolated CRO request messages from the shared bundle."""
@@ -36,6 +50,7 @@ def build_messages(bundle: EvidenceBundle) -> list[GatewayMessage]:
         mandate=MANDATE,
         required_evidence=REQUIRED_EVIDENCE,
         supporting_evidence=SUPPORTING_EVIDENCE,
+        decision_rubric=DECISION_RUBRIC,
     )
 
 

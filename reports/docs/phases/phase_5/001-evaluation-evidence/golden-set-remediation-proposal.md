@@ -251,6 +251,8 @@ open and requires separate authorization. Gate 3 was re-approved on
 `tier3-golden-v2` on 2026-12-07 with the retained `0.50` operating point and the
 `7/7` / `0/13` bars, as recorded in
 [`../stages_evidence.md`](../stages_evidence.md#golden-set-grounding-remediation--tier3-golden-v2-2026-12-07).
+`tier3-golden-v3` supersedes v2 for live qualification and awaits Gate 3
+re-approval (§9).
 
 ---
 
@@ -264,3 +266,27 @@ text). The subsequently authorized offline implementation and its results are
 recorded in [`../stages_evidence.md`](../stages_evidence.md#golden-set-grounding-remediation--tier3-golden-v2-2026-12-07);
 it still changes no production code, threshold, prompt, model, artifact, DVC,
 or serving configuration.
+
+---
+
+## 9. Addendum — boundary robustness, `tier3-golden-v3` (2026-12-07)
+
+**Trigger.** The v2 `SC-13` / `SC-14` pair was still an authored boundary: identical
+balance-sheet, PD, and rating evidence, with only a Growth lean difference
+(`-0.50` vs `-0.48`). For Gate 4, a live model would have to land inside a
+`0.01`-wide lean interval for `SC-13` to escalate and `SC-14` not; at `-0.40` both
+converge, at `-0.60` both escalate. The `7/7` + `0/13` bars were therefore not
+robustly achievable by any candidate.
+
+**Owner decision — 2026-12-07.** Approved fixing both cases as `tier3-golden-v3`:
+
+| Case | Change | Expected verdicts | Divergence |
+| --- | --- | --- | --- |
+| SC-13 | growth `-12%`, pipeline `20k`; `case_class=diverge` | CRO `approve +0.50`; Growth `reject -0.80`; Capital `conditional 0.00` | `0.550` |
+| SC-14 | growth `+2%`, pipeline `150k`; `case_class=converge` | CRO `approve +0.50`; Growth `conditional +0.10`; Capital `conditional 0.00` | `0.250` |
+
+The offline scorecard on v3 remains `7/7` detection and `0/13` false escalation
+at `0.50`, with a `0.30` separation margin. The owner re-approved Gate 3 on v3 on
+2026-12-07; any live candidate run remains a separate owner decision. No
+production code, threshold, prompt, model, artifact, DVC, or serving change is
+part of this addendum.

@@ -68,8 +68,8 @@ def _capital_opposition_is_grounded(bundle: EvidenceBundle) -> bool:
     return concentration or elevated_tail
 
 
-def test_committed_set_version_is_v2() -> None:
-    assert _load().set_version == "tier3-golden-v2"
+def test_committed_set_version_is_v3() -> None:
+    assert _load().set_version == "tier3-golden-v3"
 
 
 def test_each_reject_stance_is_grounded_in_role_evidence() -> None:
@@ -102,12 +102,13 @@ def test_each_expected_diverge_case_has_categorical_disagreement() -> None:
         )
 
 
-def test_boundary_pair_brackets_the_approved_threshold() -> None:
+def test_commercial_split_has_robust_operating_margin() -> None:
     cases = {loaded.record.case_id: loaded for loaded in _load().cases}
-    above = compute_divergence(tuple(_verdicts(cases["SC-13"].bundle).values()))
-    below = compute_divergence(tuple(_verdicts(cases["SC-14"].bundle).values()))
-    assert above == 0.5
-    assert 0.49 <= below < 0.5
+    diverge = compute_divergence(tuple(_verdicts(cases["SC-13"].bundle).values()))
+    converge = compute_divergence(tuple(_verdicts(cases["SC-14"].bundle).values()))
+    assert diverge >= 0.54
+    assert converge <= 0.30
+    assert diverge - converge >= 0.20
     assert cases["SC-13"].record.expected_divergence == "expected_diverge"
     assert cases["SC-14"].record.expected_divergence == "expected_converge"
 

@@ -1,6 +1,6 @@
 {
   "schema_version": "tier3-golden-v1",
-  "set_version": "tier3-golden-v2",
+  "set_version": "tier3-golden-v3",
   "cases": [
     {
       "case_id": "SC-01",
@@ -126,21 +126,21 @@
     {
       "case_id": "SC-13",
       "bundle_fixture": "sc_13_bundle.json",
-      "case_class": "boundary",
+      "case_class": "diverge",
       "expected_divergence": "expected_diverge",
       "expected_review_reasons": [
         "divergence_threshold"
       ],
-      "label_rationale": "Strong liquidity and 5.0x interest cover justify CRO approval, while -5% revenue growth and a 40k pipeline justify Growth rejection; Capital is conditional on BB cost of capital. Authored boundary control at exactly 0.50.",
+      "label_rationale": "Strong liquidity and 5.0x interest cover justify CRO approval, while -12% revenue growth and a 20k pipeline justify a strong Growth rejection; Capital is conditional on BB cost of capital. Authored divergence with categorical Growth opposition.",
       "source_type": "synthetic"
     },
     {
       "case_id": "SC-14",
       "bundle_fixture": "sc_14_bundle.json",
-      "case_class": "boundary",
+      "case_class": "converge",
       "expected_divergence": "expected_converge",
       "expected_review_reasons": [],
-      "label_rationale": "Same balance-sheet shape as SC-13 with milder commercial deterioration (-3% growth and a 60k pipeline), producing a Growth lean of -0.48 and divergence just below 0.50. Authored boundary control.",
+      "label_rationale": "Strong balance sheet keeps CRO favorable (+0.50) and Capital conditional (0.00); slightly positive 2% growth and a 150k pipeline keep Growth neutral (+0.10), so the authored verdicts converge. Authored convergence control replacing the former 0.02-lean boundary.",
       "source_type": "synthetic"
     },
     {

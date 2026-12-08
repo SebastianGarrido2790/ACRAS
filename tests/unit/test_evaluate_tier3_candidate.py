@@ -393,6 +393,17 @@ def test_case_delay_out_of_range_is_refused(delay: float) -> None:
         )
 
 
+def test_swap_gateway_providers_exchanges_pins() -> None:
+    config = PARAMS.gateway
+    assert config is not None
+
+    swapped = candidate_module.swap_gateway_providers(config)
+
+    assert swapped.primary == config.fallback
+    assert swapped.fallback == config.primary
+    assert swapped.cost_rates == config.cost_rates
+
+
 def test_case_set_over_limit_is_refused() -> None:
     loaded = load_tier3_golden_set(MANIFEST)
     oversized = LoadedTier3GoldenSet(

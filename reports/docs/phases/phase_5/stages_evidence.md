@@ -342,7 +342,7 @@ The owner reviewed the v3 scorecard and re-approved Gate 3 on `tier3-golden-v3`:
 ## Stage 4 — Tier 3 Candidate Runner Implementation (P5-03)
 
 **Date:** 2026-12-06 (implementation); 2026-12-07 (live run)
-**Status:** v1 live run complete (candidate not promotion-ready); v2 re-run incomplete and fail-closed; `tier3-prompts-v2` implemented and run live 20/20 on `tier3-golden-v3` (5/7 detection, 1/13 false escalation, fallback used), still not promotion-ready. Gate 4 not passed.
+**Status:** v1 live run complete (candidate not promotion-ready); v2 re-run incomplete and fail-closed; `tier3-prompts-v2` run live 20/20 on `tier3-golden-v3` (5/7 detection, 1/13 false escalation, fallback used), then paced rerun (5/7 detection, 0/13 false escalation, fallback on 14/20), still not promotion-ready. Gate 4 not passed.
 **Authorization:** Implementation of T3G-T05 was requested. The v1 live provider-backed run was explicitly authorized on 2026-12-07 with the approved `$1.00` aggregate stop. On 2026-12-07 the owner separately authorized the Stage 4 re-run on `tier3-golden-v2` under the same bounds, and authorized the `tier3-prompts-v2` revision for implementation with no live call. On 2026-12-08 the owner authorized the live 20-case `tier3-prompts-v2` run on `tier3-golden-v3` and the candidate commit needed for reproducibility. No retraining, artifact change, DVC run, or serving/promotion was authorized or performed.
 
 ### Implementation
@@ -367,6 +367,7 @@ The runner records candidate commit, prompt digest, config calibration marker, c
 | Retention | Only validated verdict fields and sanitized trace metadata; raw prompts and completion text are not stored. |
 | Live execution | Requires `--execute` plus `--acknowledge-budget 1.00`; no live call is made by default or by CI. |
 | Live pacing | Optional `--case-delay-s` (0-60s) pauses between completed cases and `--call-delay-s` (0-30s) serializes/spaces the three concurrent persona calls. Both are execution controls within the per-case time bound; they do not change per-case call/cost caps or evaluated verdicts. |
+| Candidate provider swap | `--swap-providers` runs the configured fallback provider as primary for one explicitly authorized run. The swap is recorded in the candidate identity; `params.yaml` and production routing are unchanged. |
 
 ### Live provider-backed run - 2026-12-07
 
@@ -495,6 +496,33 @@ Expected-converge outcomes: SC-16 `0.519104` **falsely escalated**; the next-hig
 **Indicated next corrections (not implemented).** The CRO "speculative tail" rule is the likely cause of the `SC-16` false escalation (BB, `p90_pd 0.08`, strong coverage); it should require weak coverage or a higher tail threshold before opposing. `SC-03` and `SC-18` need stronger role contrast, chiefly Growth/Capital lean magnitude. Fallback use at the 60s ceiling indicates primary quota is still exhausted intra-case; a clean run needs intra-case pacing or an approved primary change.
 
 **Run mechanics follow-up (2026-12-08).** The runner now supports `--call-delay-s` (0-30s), which serializes the concurrent persona fan-out and spaces calls to avoid a per-minute burst. It is an execution control included in the per-case time bound; requests, prompts, verdicts, and per-case caps are unchanged. 24 offline runner tests pass.
+
+### Paced primary rerun on `ee168c6` — 2026-12-08 (complete; fallback still used)
+
+**Authorization:** Owner authorized fixing the pacing and rerunning the same prompt candidate, then authorized the required commit. Same `$1.00` aggregate stop and per-case bounds.
+
+| Field | Value |
+| --- | --- |
+| Candidate commit | `ee168c6` |
+| Prompt version / digest | `tier3-prompts-v2` / `1f041c2a...3b6b44` |
+| Primary / fallback | `gemini/gemini-2.5-flash`; `groq/openai/gpt-oss-20b` |
+| Case set / evaluator | `tier3-golden-v3`; `tier3-candidate-eval-v1` |
+| Execution control | `--case-delay-s 60 --call-delay-s 15` |
+| Cases | **20 / 20 complete**, 0 failed |
+| Calls / provider attempts / tokens | 60 / 60 / 72,252 |
+| Cost | `$0.027095` known; no unknown cost |
+| Fallback | **Used on 14 / 20 cases** (SC-03, SC-04, SC-07, SC-08, SC-09, SC-11, SC-12, SC-13, SC-14, SC-15, SC-16, SC-17, SC-19, SC-20) |
+| Bound breaches | none |
+| Stop reason | none |
+| Detection | **5 / 7** (0.714286) |
+| False escalation | **0 / 13** (0.0) |
+| Promotion readiness | **False**; blockers `detection_below_approved_bar`, `fallback_provider_used` |
+
+Missed expected-diverge cases: SC-03 `0.325272` (fallback-served), SC-18 `0.351562` (primary-served). Highest expected-converge divergence: SC-04 `0.371739`.
+
+**Disposition.** Intra-case pacing removed the false escalation but did not resolve fallback use: 14 of 20 cases were served by the fallback provider, including SC-03. The result is therefore still not a clean primary-only candidate run and cannot pass Gate 4 under the fallback blocker. Detection remains `5/7`; SC-18 is primary-served evidence that at least one prompt correction is still required. Further prompt tuning on mixed-provider data is not justified until a primary-only run is possible.
+
+**Blocking condition.** With `--call-delay-s 15` the three persona calls are spaced across 30 seconds and cases are 60 seconds apart, yet Gemini still rate-limits. The configured Gemini credential's quota is insufficient for a 60-call primary-only run. A clean run needs a higher-quota credential (or a reset quota window) before more candidate evidence is meaningful.
 
 ### Validation
 

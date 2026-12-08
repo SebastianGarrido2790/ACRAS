@@ -19,7 +19,9 @@ cost, or on a per-case bound breach. The per-case cost check is post-run, so
 the aggregate threshold is a best-effort stop, not a hard in-flight ceiling.
 An optional ``--case-delay-s`` pause between cases and ``--call-delay-s`` pause
 between persona calls support live-run rate-limit pacing without changing
-per-case bounds or evaluated verdicts.
+per-case bounds or evaluated verdicts. ``--swap-providers`` runs the configured
+fallback provider as primary for one explicitly authorized candidate run; the
+swap is recorded in the candidate identity and ``params.yaml`` is unchanged.
 
 Only validated structured verdicts and sanitized trace metadata are retained.
 Raw prompts and completion text are not stored. The default CLI path is a
@@ -58,6 +60,7 @@ from src.agents.orchestration.graph import run_tier3  # noqa: E402
 from src.agents.orchestration.trace import BoundName  # noqa: E402
 from src.agents.persona_worker import GatewayCompleter  # noqa: E402
 from src.config.loader import AppConfig, Tier3Config, load_params  # noqa: E402
+from src.gateway.config import GatewayConfig  # noqa: E402
 from src.gateway.contracts import GatewayRequest, GatewayResult  # noqa: E402
 from src.gateway.service import GatewayService  # noqa: E402
 from src.schemas.evidence_bundle import EvidenceBundle  # noqa: E402
@@ -411,8 +414,24 @@ def _validate_budget(config: Tier3Config, aggregate_cost_stop_usd: float) -> Non
         raise ValueError("Configured cost cap exceeds the approved per-case bound.")
 
 
-def resolve_candidate_identity(params: AppConfig) -> CandidateIdentity:
+def swap_gateway_providers(config: GatewayConfig) -> GatewayConfig:
+    """Return a copy with primary and fallback settings exchanged.
+
+    Used only by an explicitly authorized candidate run. ``params.yaml`` and the
+    production routing are unchanged; the candidate identity records the swap.
+    """
+    return config.model_copy(update={"primary": config.fallback, "fallback": config.primary})
+
+
+def resolve_candidate_identity(
+    params: AppConfig, *, swap_providers: bool = False
+) -> CandidateIdentity:
     """Resolve the candidate commit, prompt digest, and provider/model pins.
+
+    Args:
+        params: Validated project configuration.
+        swap_providers: Use the fallback settings as primary and vice versa for
+            this run only; recorded in the returned identity.
 
     Raises:
         RuntimeError: If the working tree is dirty or the gateway config is
@@ -420,6 +439,7 @@ def resolve_candidate_identity(params: AppConfig) -> CandidateIdentity:
     """
     if params.gateway is None:
         raise RuntimeError("Gateway configuration is required for a candidate run.")
+    gateway = swap_gateway_providers(params.gateway) if swap_providers else params.gateway
     commit = _git_output("rev-parse", "HEAD")
     dirty = _git_output("status", "--porcelain")
     if dirty:
@@ -431,10 +451,10 @@ def resolve_candidate_identity(params: AppConfig) -> CandidateIdentity:
         git_commit=commit,
         prompt_version=prompt_digest(),
         config_version=params.tier3.calibration,
-        primary_provider=params.gateway.primary.provider,
-        primary_model=params.gateway.primary.model,
-        fallback_provider=params.gateway.fallback.provider,
-        fallback_model=params.gateway.fallback.model,
+        primary_provider=gateway.primary.provider,
+        primary_model=gateway.primary.model,
+        fallback_provider=gateway.fallback.provider,
+        fallback_model=gateway.fallback.model,
     )
 
 
@@ -492,6 +512,14 @@ def main(argv: Sequence[str] | None = None) -> int:
             f"rate-limit pacing. Allowed range 0-{MAX_CALL_DELAY_S:g}; default 0."
         ),
     )
+    parser.add_argument(
+        "--swap-providers",
+        action="store_true",
+        help=(
+            "Use the configured fallback provider as primary for this run only. "
+            "The swap is recorded in the candidate identity; params.yaml is unchanged."
+        ),
+    )
     args = parser.parse_args(argv)
 
     golden_set = load_tier3_golden_set(args.manifest)
@@ -510,6 +538,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             "aggregate_cost_stop_usd": AGGREGATE_COST_STOP_USD,
             "case_delay_s": args.case_delay_s,
             "call_delay_s": args.call_delay_s,
+            "swap_providers": args.swap_providers,
             "note": "No provider call was made. Pass --execute to authorize a run.",
         }
         print(json.dumps(plan, indent=2))
@@ -521,12 +550,15 @@ def main(argv: Sequence[str] | None = None) -> int:
             "approved aggregate stop threshold."
         )
 
-    identity = resolve_candidate_identity(params)
+    identity = resolve_candidate_identity(params, swap_providers=args.swap_providers)
     assert params.gateway is not None
+    gateway_config = (
+        swap_gateway_providers(params.gateway) if args.swap_providers else params.gateway
+    )
     evaluation = run_candidate_evaluation(
         golden_set,
         params,
-        GatewayService(params.gateway),
+        GatewayService(gateway_config),
         identity,
         case_delay_s=args.case_delay_s,
         call_delay_s=args.call_delay_s,

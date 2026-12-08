@@ -85,9 +85,7 @@ class BreakerTransitionListener(pybreaker.CircuitBreakerListener):
                 provider=provider,
                 model=self._models_by_provider.get(provider, "unknown"),
                 breaker_state=_normalize_state(new_state.name),
-                previous_state=_normalize_state(old_state.name)
-                if old_state is not None
-                else None,
+                previous_state=_normalize_state(old_state.name) if old_state is not None else None,
             ),
         )
 
@@ -249,8 +247,13 @@ class GatewayService:
             )
             raise
         cost = calculate_cost_usd(result.model, result.usage, self._config.cost_rates)
+        # The route is decided here, not by the adapter: a provider invoked as
+        # primary must report fallback_used=False even if its adapter is
+        # normally used as the fallback (e.g. an authorized provider swap).
+        updates: dict[str, object] = {"fallback_used": fallback_used}
         if cost is not None:
-            result = result.model_copy(update={"cost_usd": cost})
+            updates["cost_usd"] = cost
+        result = result.model_copy(update=updates)
         emit_event(
             self._logger,
             build_result_event(result, attempt=attempt, cost_rates=self._config.cost_rates),

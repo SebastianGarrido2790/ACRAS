@@ -77,9 +77,7 @@ def _models_by_provider() -> dict[str, str]:
 
 def _chat_body(text: str) -> dict[str, Any]:
     return {
-        "choices": [
-            {"message": {"role": "assistant", "content": text}, "finish_reason": "stop"}
-        ],
+        "choices": [{"message": {"role": "assistant", "content": text}, "finish_reason": "stop"}],
         "usage": {"prompt_tokens": 5, "completion_tokens": 3, "total_tokens": 8},
     }
 
@@ -140,9 +138,7 @@ def _client(
 
 
 def _outcomes(records: list[dict[str, Any]]) -> list[tuple[str, str, int, str]]:
-    return [
-        (e["event_type"], e["outcome"], e["attempt"], e["provider"]) for e in records
-    ]
+    return [(e["event_type"], e["outcome"], e["attempt"], e["provider"]) for e in records]
 
 
 def test_primary_success_skips_fallback(
@@ -177,6 +173,36 @@ def test_primary_success_skips_fallback(
     assert success_event["cost_usd"] == result.cost_usd
     assert success_event["usage"]["total_tokens"] == 8
     assert success_event["schema_version"] == "v1"
+
+
+def test_primary_route_overrides_adapter_fallback_flag(
+    events: tuple[logging.Logger, list[dict[str, Any]]],
+) -> None:
+    """A provider swapped to primary must not report fallback_used=True."""
+    logger, records = events
+    counts = {"gemini": 0, "groq": 0}
+    config = _config()
+    swapped = config.model_copy(update={"primary": config.fallback, "fallback": config.primary})
+    service = GatewayService(
+        swapped,
+        client=_client(
+            lambda r: _ok("primary answer"),
+            lambda r: _ok("fallback answer"),
+            counts,
+        ),
+        logger=logger,
+    )
+
+    result = service.complete(_request())
+
+    assert result.provider == "groq"
+    assert result.fallback_used is False
+    assert counts == {"gemini": 0, "groq": 1}
+    assert _outcomes(records) == [
+        ("attempt", "started", 1, "groq"),
+        ("success", "success", 1, "groq"),
+    ]
+    assert records[1]["fallback_used"] is False
 
 
 def test_eligible_primary_failure_routes_to_fallback_once(
@@ -279,9 +305,7 @@ def test_malformed_primary_response_routes_to_fallback_once(
     assert ("failure", "invalid_provider_response", 1, "gemini") in _outcomes(records)
 
 
-def _open_breaker_with(
-    breakers: GatewayBreakers, provider: str, logger: logging.Logger
-) -> None:
+def _open_breaker_with(breakers: GatewayBreakers, provider: str, logger: logging.Logger) -> None:
     def attempt() -> None:
         raise GatewayError(
             category=GatewayErrorCategory.TIMEOUT_ERROR,

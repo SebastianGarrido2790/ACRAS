@@ -1,7 +1,7 @@
 # Phase 5 — Stage Evidence
 
 **Phase:** 5 — Evaluation Harness & Governance Gates
-**Status:** Stage 0 passed 2026-12-03; Stage 1 passed 2026-12-04; Stage 2 passed 2026-12-04; Stage 3 passed 2026-12-05; Stage 4 live evaluation complete 2026-12-07 with the candidate not promotion-ready; Stages 5-8 not started.
+**Status:** Stage 0 passed 2026-12-03; Stage 1 passed 2026-12-04; Stage 2 passed 2026-12-04; Stage 3 passed 2026-12-05; Stage 4 closed 2026-12-08 — Gate 4 not passed (candidate not promotion-ready; no clean primary-only run achievable on free-tier credentials); Stages 5-8 not started.
 **Authority:** `execution_plan.md` controls the stage sequence and gates; this file records observed stage evidence and outcomes.
 
 ## Stage Index
@@ -342,7 +342,7 @@ The owner reviewed the v3 scorecard and re-approved Gate 3 on `tier3-golden-v3`:
 ## Stage 4 — Tier 3 Candidate Runner Implementation (P5-03)
 
 **Date:** 2026-12-06 (implementation); 2026-12-07 (live run)
-**Status:** v1 live run complete (candidate not promotion-ready); v2 re-run incomplete and fail-closed; `tier3-prompts-v2` run live 20/20 on `tier3-golden-v3` (5/7 detection, 1/13 false escalation, fallback used), then paced rerun (5/7 detection, 0/13 false escalation, fallback on 14/20), still not promotion-ready. Gate 4 not passed.
+**Status:** v1 live run complete (candidate not promotion-ready); v2 re-run incomplete and fail-closed; `tier3-prompts-v2` run live 20/20 on `tier3-golden-v3` (5/7 detection, 1/13 false escalation, fallback used), then paced rerun (5/7 detection, 0/13 false escalation, fallback on 14/20). Groq-primary swaps (route label fixed at `343d2de`) and a Gemini-primary rerun both aborted incomplete — Gemini quota / Groq invalid responses / pacing time breach. Still not promotion-ready. Gate 4 not passed. **Stage 4 closed 2026-12-08 by owner decision** (see closure record below).
 **Authorization:** Implementation of T3G-T05 was requested. The v1 live provider-backed run was explicitly authorized on 2026-12-07 with the approved `$1.00` aggregate stop. On 2026-12-07 the owner separately authorized the Stage 4 re-run on `tier3-golden-v2` under the same bounds, and authorized the `tier3-prompts-v2` revision for implementation with no live call. On 2026-12-08 the owner authorized the live 20-case `tier3-prompts-v2` run on `tier3-golden-v3` and the candidate commit needed for reproducibility. No retraining, artifact change, DVC run, or serving/promotion was authorized or performed.
 
 ### Implementation
@@ -453,7 +453,7 @@ The rubrics use only each persona's own evidence and mandate. No rubric referenc
 
 **Open golden-set limitation (not changed).** `SC-09` is an authored converge control whose recorded stances are not derivable from its own persona evidence: its CRO evidence (`p90_pd 0.045`, `BB`, no covenant flags) matches `SC-03`, where CRO is recorded as `approve +0.55` but `SC-09` records `reject -0.90`; its Growth evidence (`0.08` growth, `200k` pipeline) matches `SC-06`, recorded `approve +0.60`, versus `SC-09` `reject -0.85`. `SC-08` has a similar but milder Growth-lean inconsistency. Gate 4 depends on live divergence, not recorded stances, and the v2 rubrics produce a low-spread approve/conditional posture on these controls, so this is recorded as a limitation rather than silently repaired. Re-authoring `SC-09` (and optionally `SC-08`) would require a new set version and Gate 3 re-approval.
 
-**Gate status.** Gate 4 is **not passed**. The next step is a separately authorized live 20-case run of the `tier3-prompts-v2` candidate on `tier3-golden-v3`, primary-only with known cost and no fallback.
+**Gate status.** Gate 4 is **not passed**. Stage 4 was closed 2026-12-08 without a passing run (see closure record at the end of this stage); a primary-only run is not achievable with the available free-tier credentials.
 
 ### Live `tier3-prompts-v2` run on `tier3-golden-v3` — 2026-12-08 (complete; not promotion-ready)
 
@@ -523,6 +523,44 @@ Missed expected-diverge cases: SC-03 `0.325272` (fallback-served), SC-18 `0.3515
 **Disposition.** Intra-case pacing removed the false escalation but did not resolve fallback use: 14 of 20 cases were served by the fallback provider, including SC-03. The result is therefore still not a clean primary-only candidate run and cannot pass Gate 4 under the fallback blocker. Detection remains `5/7`; SC-18 is primary-served evidence that at least one prompt correction is still required. Further prompt tuning on mixed-provider data is not justified until a primary-only run is possible.
 
 **Blocking condition.** With `--call-delay-s 15` the three persona calls are spaced across 30 seconds and cases are 60 seconds apart, yet Gemini still rate-limits. The configured Gemini credential's quota is insufficient for a 60-call primary-only run. A clean run needs a higher-quota credential (or a reset quota window) before more candidate evidence is meaningful.
+
+### Groq-primary swap attempts and route-label fix — 2026-12-08 (all incomplete; not Gate 4 evidence)
+
+**Authorization:** Owner authorized a clean primary-only run via Groq (`--swap-providers` swaps primary/fallback at runtime; `params.yaml` unchanged, swap recorded in candidate identity). The owner then clarified: only free-tier keys are available, and `openai/gpt-oss-20b` should remain the fallback.
+
+**Route-label defect found and fixed (`343d2de`).** Provider adapters hardcode `fallback_used` for their usual role (Groq adapter returns `True`), so when Groq was swapped to primary every result was mislabeled as fallback. `GatewayService._attempt` now sets `fallback_used` from the attempt route, overriding the adapter value. Verified by `test_primary_route_overrides_adapter_fallback_flag`; full suite 488 passed / 5 skipped. Production routing unchanged (Gemini primary still `false`, Groq fallback still `true`).
+
+**Swapped runs (all aborted, no Gate 4 evidence):**
+
+| Run | Commit | Attempted | Completed | Failure | Outcome |
+| --- | --- | --- | --- | --- | --- |
+| Groq-primary v1 | `205d502` | 5 | 4 | SC-05 incomplete, unknown cost | stop `cost_unknown`; all mislabeled fallback |
+| Groq-primary v2 | `205d502` | 4 | 3 | SC-04 incomplete, unknown cost | stop `cost_unknown`; all mislabeled fallback |
+| Groq-primary v3 | `343d2de` | 1 | 0 | SC-01 incomplete, unknown cost | stop `cost_unknown`; correct labels |
+
+**Diagnostic (bounded, sanitized).** Groq `openai/gpt-oss-20b` intermittently returns `invalid_provider_response` (HTTP 200 with unusable body — empty `content` after reasoning, or non-JSON error body). Single-case probes through the swapped service confirmed intermittency: trial 0 all-Groq success; trial 1 Groq fell back to Gemini for one persona. The model is reasoning-capable; at `max_tokens_per_persona=1024` some persona prompts exhaust the budget in `reasoning` and return empty `content`, which the gateway correctly rejects. A probe with `json_mode=True` at 1024 tokens succeeded, confirming the failure is intermittent and prompt-dependent, not auth/quota.
+
+**Free-key model availability.** `GET /v1/models` on the free Groq key lists only `openai/gpt-oss-{20b,120b,safeguard-20b}` among chat models — **no `llama-3.3-70b-versatile`** (consistent with the 2026-10-12 D3-02 record). Swapping the pinned model to a non-reasoning Llama is therefore not available on the free key.
+
+### Gemini-primary rerun with `openai/gpt-oss-20b` fallback — 2026-12-08 (aborted; time breach)
+
+**Authorization:** Owner directed `openai/gpt-oss-20b` as fallback (original routing, no `--swap-providers`). Same `$1.00` aggregate stop and per-case bounds.
+
+| Field | Value |
+| --- | --- |
+| Candidate commit | `343d2de` |
+| Primary / fallback | `gemini/gemini-2.5-flash`; `groq/openai/gpt-oss-20b` |
+| Execution control | `--case-delay-s 60 --call-delay-s 15` |
+| Cases | **4 attempted, 3 complete, 1 failed (SC-04 time breach)** |
+| Stop reason | `per_case_bound_breach` (60s wall-clock) |
+| Fallback | Used on SC-02, SC-04 (2/4 attempted) |
+| Cost | `$0.006240` known; no unknown cost |
+| Detected | SC-02 `0.619`, SC-03 `0.540` (2/2 attempted diverge cases) |
+| Promotion readiness | **False**; blockers `incomplete_cases`, `fallback_provider_used`, `per_case_bound_breach` |
+
+**Disposition.** Pacing delays count inside the 60s case bound: 15s × 2 gaps = 30s leaves only 30s for three provider calls, and slow fallback calls breached it. Gemini quota still exhausted on SC-02 within the first cases. No clean 20-case primary-only run is achievable with the current free-tier credentials: Gemini rate-limits and Groq `gpt-oss-20b` intermittently emits invalid responses at the persona cap. Gate 4 remains unpassed; no prompt, threshold, or model change is justified on mixed-provider evidence.
+
+**Stage 4 closure — 2026-12-08.** The owner directed: record the findings and stop; the Gate-4-passing primary-only run is not achievable with the free-tier credential configuration as-is, and the results document the limits of the available keys. Stage 4 is therefore **closed with Gate 4 not passed**. The candidate (`tier3-prompts-v2` on `tier3-golden-v3`) is **not promotion-ready**; no threshold, prompt, model, artifact, or serving change is authorized by this stage's evidence. Reopening requires new authorization and a credential/provider basis capable of a clean primary-only run.
 
 ### Validation
 

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import math
+import re
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Literal
@@ -158,22 +159,7 @@ def load_tier3_golden_set(
     loaded_cases: list[LoadedTier3GoldenCase] = []
 
     for record in manifest.cases:
-        fixture_path = (root / record.bundle_fixture).resolve()
-        if not fixture_path.is_relative_to(root):
-            raise ValueError(
-                f"Bundle fixture escapes the fixture directory: {record.bundle_fixture}"
-            )
-        if not fixture_path.is_file():
-            raise FileNotFoundError(f"Tier 3 bundle fixture not found: {fixture_path}")
-
-        bundle_data = json.loads(fixture_path.read_text(encoding="utf-8"))
-        bundle_data.pop("_fixture", None)
-        bundle_data.pop("_version", None)
-        bundle = EvidenceBundle.model_validate(bundle_data)
-        if bundle.schema_version != "v2":
-            raise ValueError(
-                f"Tier 3 fixture {record.bundle_fixture!r} must use EvidenceBundle v2."
-            )
+        bundle = _load_v2_bundle(root, record.bundle_fixture)
         if bundle.persona_verdicts is None:
             raise ValueError(
                 f"Tier 3 fixture {record.bundle_fixture!r} must contain recorded verdicts."
@@ -185,3 +171,194 @@ def load_tier3_golden_set(
         set_version=manifest.set_version,
         cases=tuple(loaded_cases),
     )
+
+
+def _load_v2_bundle(root: Path, fixture_name: str) -> EvidenceBundle:
+    """Resolve one EvidenceBundle v2 fixture strictly inside ``root``."""
+    fixture_path = (root / fixture_name).resolve()
+    if not fixture_path.is_relative_to(root):
+        raise ValueError(f"Bundle fixture escapes the fixture directory: {fixture_name}")
+    if not fixture_path.is_file():
+        raise FileNotFoundError(f"Bundle fixture not found: {fixture_path}")
+    bundle_data = json.loads(fixture_path.read_text(encoding="utf-8"))
+    bundle_data.pop("_fixture", None)
+    bundle_data.pop("_version", None)
+    bundle = EvidenceBundle.model_validate(bundle_data)
+    if bundle.schema_version != "v2":
+        raise ValueError(f"Fixture {fixture_name!r} must use EvidenceBundle v2.")
+    return bundle
+
+
+# ---------------------------------------------------------------------------
+# Grounding qualification (P5-04 / Stage 5)
+# ---------------------------------------------------------------------------
+
+GroundingClaimClass = Literal["numeric", "categorical", "qualitative"]
+GroundingSupportLabel = Literal["supported", "unsupported"]
+GroundingOperator = Literal["equals", "not_equals", "gte", "lte"]
+
+#: The approved P5-04 qualification set: ten cases, balanced 5/5.
+GROUNDING_APPROVED_CASE_COUNT = 10
+GROUNDING_REQUIRED_SUPPORTED = 5
+GROUNDING_REQUIRED_UNSUPPORTED = 5
+
+_FIELD_PATH = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*(\.[A-Za-z_][A-Za-z0-9_]*)*$")
+
+
+def _require_bundle_basename(value: str) -> str:
+    """Disallow absolute paths and traversal outside the fixture directory."""
+    path = Path(value)
+    if path.name != value or "/" in value or "\\" in value or path.suffix != ".json":
+        raise ValueError("bundle_fixture must be a JSON filename, not a path.")
+    return value
+
+
+def _require_field_path(value: str) -> str:
+    """Require a dotted, identifier-only path into an EvidenceBundle."""
+    if not _FIELD_PATH.fullmatch(value):
+        raise ValueError(f"evidence field path is malformed: {value!r}")
+    return value
+
+
+class GroundingDeterministicCheck(BaseModel):
+    """A typed-field assertion the deterministic baseline can verify exactly."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    field: str = Field(min_length=1)
+    operator: GroundingOperator
+    value: bool | int | float | str | list[str]
+
+    @model_validator(mode="after")
+    def validate_check(self) -> GroundingDeterministicCheck:
+        """Reject malformed paths and non-numeric ordered comparisons."""
+        _require_field_path(self.field)
+        if self.operator in ("gte", "lte"):
+            if isinstance(self.value, bool) or not isinstance(self.value, (int, float)):
+                raise ValueError("gte/lte require a numeric comparison value.")
+        return self
+
+
+class GroundingClaimCase(BaseModel):
+    """One synthetic claim with its label, source bundle, and check definition."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    case_id: str = Field(min_length=1)
+    claim_text: str = Field(min_length=10)
+    claim_class: GroundingClaimClass
+    support_label: GroundingSupportLabel
+    label_rationale: str = Field(min_length=1)
+    bundle_fixture: str = Field(min_length=1)
+    evidence_fields: tuple[str, ...] = Field(min_length=1)
+    deterministic_check: GroundingDeterministicCheck | None = None
+
+    @model_validator(mode="after")
+    def validate_case(self) -> GroundingClaimCase:
+        """Keep the deterministic baseline honest and the labels traceable."""
+        _require_bundle_basename(self.bundle_fixture)
+        for field in self.evidence_fields:
+            _require_field_path(field)
+        if len(set(self.evidence_fields)) != len(self.evidence_fields):
+            raise ValueError("evidence_fields must be unique.")
+        has_check = self.deterministic_check is not None
+        if self.claim_class == "qualitative" and has_check:
+            raise ValueError("qualitative claims must not declare a deterministic check.")
+        if self.claim_class in ("numeric", "categorical") and not has_check:
+            raise ValueError("numeric/categorical claims require a deterministic check.")
+        if has_check and self.deterministic_check is not None:
+            if self.deterministic_check.field not in self.evidence_fields:
+                raise ValueError(
+                    "the deterministic check field must appear in evidence_fields."
+                )
+        return self
+
+
+class GroundingQualificationManifest(BaseModel):
+    """Versioned, synthetic-only claim set for the P5-04 qualification."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    schema_version: Literal["grounding-qualification-v1"]
+    set_version: str = Field(min_length=1)
+    source_type: Literal["synthetic"]
+    cases: tuple[GroundingClaimCase, ...] = Field(min_length=1)
+
+    @model_validator(mode="after")
+    def validate_manifest(self) -> GroundingQualificationManifest:
+        """Enforce the approved case count, balance, and unique IDs."""
+        ids = [case.case_id for case in self.cases]
+        if len(ids) != len(set(ids)):
+            raise ValueError("grounding case_id values must be unique.")
+        if len(self.cases) != GROUNDING_APPROVED_CASE_COUNT:
+            raise ValueError(
+                f"the approved grounding set requires exactly "
+                f"{GROUNDING_APPROVED_CASE_COUNT} cases."
+            )
+        supported = sum(case.support_label == "supported" for case in self.cases)
+        if supported != GROUNDING_REQUIRED_SUPPORTED:
+            raise ValueError(
+                f"the approved grounding set requires "
+                f"{GROUNDING_REQUIRED_SUPPORTED} supported cases."
+            )
+        return self
+
+
+@dataclass(frozen=True)
+class LoadedGroundingCase:
+    """A validated grounding claim paired with its EvidenceBundle v2 payload."""
+
+    record: GroundingClaimCase
+    bundle: EvidenceBundle
+
+
+@dataclass(frozen=True)
+class LoadedGroundingSet:
+    """A validated, ordered grounding set with its version metadata."""
+
+    set_version: str
+    cases: tuple[LoadedGroundingCase, ...]
+
+
+def resolve_bundle_field(bundle: EvidenceBundle, path: str) -> object:
+    """Resolve a dotted field path against a bundle, raising ``KeyError`` if absent."""
+    current: object = bundle
+    for part in path.split("."):
+        if isinstance(current, BaseModel):
+            if not hasattr(current, part):
+                raise KeyError(path)
+            current = getattr(current, part)
+        elif isinstance(current, dict):
+            if part not in current:
+                raise KeyError(path)
+            current = current[part]
+        else:
+            raise KeyError(path)
+    return current
+
+
+def load_grounding_set(
+    manifest_path: str | Path,
+    *,
+    fixture_dir: str | Path | None = None,
+) -> LoadedGroundingSet:
+    """Load a grounding manifest and validate every referenced bundle field."""
+    manifest_file = Path(manifest_path)
+    data = json.loads(manifest_file.read_text(encoding="utf-8"))
+    manifest = GroundingQualificationManifest.model_validate(data)
+
+    root = Path(fixture_dir) if fixture_dir is not None else manifest_file.parent
+    root = root.resolve()
+    loaded: list[LoadedGroundingCase] = []
+    for record in manifest.cases:
+        bundle = _load_v2_bundle(root, record.bundle_fixture)
+        for field in record.evidence_fields:
+            try:
+                resolve_bundle_field(bundle, field)
+            except KeyError as exc:
+                raise ValueError(
+                    f"grounding case {record.case_id!r} references missing field {field!r}."
+                ) from exc
+        loaded.append(LoadedGroundingCase(record=record, bundle=bundle))
+
+    return LoadedGroundingSet(set_version=manifest.set_version, cases=tuple(loaded))

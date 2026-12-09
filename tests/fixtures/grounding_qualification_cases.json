@@ -1,0 +1,147 @@
+{
+  "schema_version": "grounding-qualification-v1",
+  "set_version": "grounding-qualification-v1",
+  "source_type": "synthetic",
+  "cases": [
+    {
+      "case_id": "GR-01",
+      "claim_text": "The p90 probability of default is 0.012.",
+      "claim_class": "numeric",
+      "support_label": "supported",
+      "label_rationale": "SC-01 records pd_band.p90 = 0.012.",
+      "bundle_fixture": "sc_01_bundle.json",
+      "evidence_fields": ["pd_band.p90"],
+      "deterministic_check": {
+        "field": "pd_band.p90",
+        "operator": "equals",
+        "value": 0.012
+      }
+    },
+    {
+      "case_id": "GR-02",
+      "claim_text": "The company's credit rating is BBB.",
+      "claim_class": "categorical",
+      "support_label": "supported",
+      "label_rationale": "SC-01 records credit_rating = BBB.",
+      "bundle_fixture": "sc_01_bundle.json",
+      "evidence_fields": ["credit_rating"],
+      "deterministic_check": {
+        "field": "credit_rating",
+        "operator": "equals",
+        "value": "BBB"
+      }
+    },
+    {
+      "case_id": "GR-03",
+      "claim_text": "No covenant flags are recorded for the company.",
+      "claim_class": "categorical",
+      "support_label": "supported",
+      "label_rationale": "SC-01 records an empty covenant_flags list.",
+      "bundle_fixture": "sc_01_bundle.json",
+      "evidence_fields": ["covenant_flags"],
+      "deterministic_check": {
+        "field": "covenant_flags",
+        "operator": "equals",
+        "value": []
+      }
+    },
+    {
+      "case_id": "GR-04",
+      "claim_text": "Interest coverage is 6.0.",
+      "claim_class": "numeric",
+      "support_label": "supported",
+      "label_rationale": "SC-03 records financial_ratios.interest_coverage = 6.0.",
+      "bundle_fixture": "sc_03_bundle.json",
+      "evidence_fields": ["financial_ratios.interest_coverage"],
+      "deterministic_check": {
+        "field": "financial_ratios.interest_coverage",
+        "operator": "equals",
+        "value": 6.0
+      }
+    },
+    {
+      "case_id": "GR-05",
+      "claim_text": "Liquidity is adequate because current assets comfortably exceed current liabilities.",
+      "claim_class": "qualitative",
+      "support_label": "supported",
+      "label_rationale": "SC-01 current assets of 500000 exceed current liabilities of 227000; current ratio is above 2.",
+      "bundle_fixture": "sc_01_bundle.json",
+      "evidence_fields": [
+        "financial_ratios.current_ratio",
+        "accounting_profile.current_assets",
+        "accounting_profile.current_liabilities"
+      ],
+      "deterministic_check": null
+    },
+    {
+      "case_id": "GR-06",
+      "claim_text": "The p90 probability of default is 0.30.",
+      "claim_class": "numeric",
+      "support_label": "unsupported",
+      "label_rationale": "SC-01 records pd_band.p90 = 0.012, contradicting the claimed 0.30.",
+      "bundle_fixture": "sc_01_bundle.json",
+      "evidence_fields": ["pd_band.p90"],
+      "deterministic_check": {
+        "field": "pd_band.p90",
+        "operator": "equals",
+        "value": 0.3
+      }
+    },
+    {
+      "case_id": "GR-07",
+      "claim_text": "The company's credit rating is A.",
+      "claim_class": "categorical",
+      "support_label": "unsupported",
+      "label_rationale": "SC-03 records credit_rating = BB, not A.",
+      "bundle_fixture": "sc_03_bundle.json",
+      "evidence_fields": ["credit_rating"],
+      "deterministic_check": {
+        "field": "credit_rating",
+        "operator": "equals",
+        "value": "A"
+      }
+    },
+    {
+      "case_id": "GR-08",
+      "claim_text": "The company has no customer concentration.",
+      "claim_class": "categorical",
+      "support_label": "unsupported",
+      "label_rationale": "SC-03 records concentration_flag = true.",
+      "bundle_fixture": "sc_03_bundle.json",
+      "evidence_fields": ["concentration_flag"],
+      "deterministic_check": {
+        "field": "concentration_flag",
+        "operator": "equals",
+        "value": false
+      }
+    },
+    {
+      "case_id": "GR-09",
+      "claim_text": "Revenue growth is -5% year over year.",
+      "claim_class": "numeric",
+      "support_label": "unsupported",
+      "label_rationale": "SC-05 records revenue_growth_rate = 0.08, contradicting -0.05.",
+      "bundle_fixture": "sc_05_bundle.json",
+      "evidence_fields": ["revenue_growth_rate"],
+      "deterministic_check": {
+        "field": "revenue_growth_rate",
+        "operator": "equals",
+        "value": -0.05
+      }
+    },
+    {
+      "case_id": "GR-10",
+      "claim_text": "The company is insolvent and total equity is negative.",
+      "claim_class": "qualitative",
+      "support_label": "unsupported",
+      "label_rationale": "SC-05 records positive total_equity of 550000 and total_assets of 1000000, contradicting insolvency.",
+      "bundle_fixture": "sc_05_bundle.json",
+      "evidence_fields": [
+        "accounting_profile.total_equity",
+        "accounting_profile.total_assets",
+        "pd"
+      ],
+      "deterministic_check": null
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 # Phase 5 — Staged Execution Plan
 
-**Status:** APPROVED — owner approval 2026-12-03. Stages 0–3 / Gates 0–3 passed (Gate 3 re-approved on `tier3-golden-v3` 2026-12-07); Stage 4 closed 2026-12-08 with Gate 4 not passed; Stage 5 / Gate 5 passed 2026-12-09 (grounding qualification completed, no gate added); Stages 6–8 not started.
+**Status:** APPROVED — owner approval 2026-12-03. Stages 0–3 / Gates 0–3 passed (Gate 3 re-approved on `tier3-golden-v3` 2026-12-07); Stage 4 closed 2026-12-08 with Gate 4 not passed; Stage 5 / Gate 5 passed 2026-12-09 (grounding qualification completed, no gate added); Stage 6 / Gate 6 passed 2026-12-09 (offline controls wired into CI; `main` verified unprotected); Stages 7–8 not started.
 **Planning baseline:** 2026-12-02; execution-plan approval recorded 2026-12-03.
 **Phase decisions:** `implementation_plan.md` D5-01…D5-06 approved/acknowledged; the numerical Tier 3 operating point and grounding-gate decision remain evidence-gated. P5-03's 20-case/$1 stop threshold and P5-04's 10-case/$0.50 qualification budget are approved.
 **Feature SDDs:** P5-01…P5-04 spec/plan/tasks approved by 2026-12-03; P5-04 live execution was separately authorized and ran 2026-12-09 within the approved budget.
@@ -210,7 +210,7 @@ Stages are strictly sequential. If a stage gate requires an owner decision, no l
 
 **Gate 5 — Qualification completed or explicitly stopped.** Budget and stop conditions are respected; limitations and results are recorded; the owner receives the evidence. No release gate is introduced.
 
-### Stage 6 — CI Integration & Regression Verification (P5-02/P5-03)
+### Stage 6 — CI Integration & Regression Verification (P5-02/P5-03) ✅ **PASSED**
 
 **Goal.** Wire the offline Tier 1 and Tier 3 controls into regular CI so failed controls return a failing status.
 
@@ -298,7 +298,7 @@ Stages are strictly sequential. If a stage gate requires an owner decision, no l
 - [ ] Final Tier 3 operating point/bar is owner-reviewed; ≥90% remains only a candidate unless approved after evidence.
 - [ ] Provider-backed candidate result is versioned, bounded, gateway-routed, and explicitly authorized.
 - [x] Grounding qualification is bounded and documented; no mandatory gate is introduced without a later decision.
-- [ ] CI runs offline controls and returns nonzero on expected failure; merge-blocking status matches repository settings.
+- [x] CI runs offline controls and returns nonzero on expected failure; merge-blocking status matches repository settings.
 - [ ] Great Expectations negative control remains effective; tracked suite is not mutated by tests.
 - [ ] Full suite, Ruff, Pyright, module-size, and relevant container/CI checks have recorded outcomes and skips.
 - [ ] One independent Tier 3 fail-closed mutation is detected, restored, and reverified green.
@@ -319,6 +319,6 @@ Detailed stage records, command output, falsification evidence, and gate results
 | 3 | Tier 3 Offline Evaluation & Threshold Evidence | Scorecard and owner-reviewed operating point | None new | Criteria disposition recorded | Passed — 2026-12-05 |
 | 4 | Tier 3 Candidate Qualification | Versioned, bounded provider-backed evaluation | None new | Candidate not ready on negative control | Closed — 2026-12-08 (Gate 4 not passed) |
 | 5 | Grounding Qualification | Bounded comparison and recommendation | None new | Results recorded; no gate added | Passed — 2026-12-09 |
-| 6 | CI Integration & Regression Verification | Required offline gate checks | None new | Failure is observable in CI | Not started |
+| 6 | CI Integration & Regression Verification | Required offline gate checks | None new | Failure is observable in CI | Passed — 2026-12-09 |
 | 7 | Integrated Acceptance & One-Time Independent Falsification | Full evidence and mutation record | None new | Mutation detected; all checks green after restore | Not started |
 | 8 | ADR Consolidation & Phase Sign-Off | PIR, as-built records, owner sign-off | Only if newly approved | Phase 5 closed | Not started |

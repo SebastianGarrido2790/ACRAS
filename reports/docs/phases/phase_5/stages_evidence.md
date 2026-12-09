@@ -1,7 +1,7 @@
 # Phase 5 — Stage Evidence
 
 **Phase:** 5 — Evaluation Harness & Governance Gates
-**Status:** Stage 0 passed 2026-12-03; Stage 1 passed 2026-12-04; Stage 2 passed 2026-12-04; Stage 3 passed 2026-12-05; Stage 4 closed 2026-12-08 — Gate 4 not passed (candidate not promotion-ready; no clean primary-only run achievable on free-tier credentials); Stage 5 passed 2026-12-09 — Gate 5 passed (grounding qualification completed within budget; no gate added); Stages 6-8 not started.
+**Status:** Stage 0 passed 2026-12-03; Stage 1 passed 2026-12-04; Stage 2 passed 2026-12-04; Stage 3 passed 2026-12-05; Stage 4 closed 2026-12-08 — Gate 4 not passed (candidate not promotion-ready; no clean primary-only run achievable on free-tier credentials); Stage 5 passed 2026-12-09 — Gate 5 passed (grounding qualification completed within budget; no gate added); Stage 6 passed 2026-12-09 — Gate 6 passed (offline controls wired into CI; branch-protection status verified as unprotected); Stages 7-8 not started.
 **Authority:** `execution_plan.md` controls the stage sequence and gates; this file records observed stage evidence and outcomes.
 
 ## Stage Index
@@ -14,7 +14,7 @@
 | 3 | Tier 3 Offline Evaluation & Threshold Evidence | Passed — 2026-12-05 | This record |
 | 4 | Tier 3 Candidate Qualification | Closed — Gate 4 not passed — 2026-12-08 | This record |
 | 5 | Grounding Qualification | Passed — 2026-12-09 | This record |
-| 6 | CI Integration & Regression Verification | Not started | — |
+| 6 | CI Integration & Regression Verification | Passed — 2026-12-09 | This record |
 | 7 | Integrated Acceptance & One-Time Independent Falsification | Not started | — |
 | 8 | ADR Consolidation & Phase Sign-Off | Not started | — |
 
@@ -675,4 +675,59 @@ The set includes unsupported claims that contradict the source evidence: numeric
 The bounded evidence supports **deferring a qualitative grounding release gate**. On this authored set both candidates scored cleanly, but the deterministic baseline cannot assess qualitative claims, the judge's `10/10` result is untested for repeatability, and ten synthetic cases cannot establish a population bar. Recommendation: keep qualitative grounding as a qualification/observability aid, do not add a mandatory CI or promotion gate, and revisit only with a larger, independently labeled claim set and a repeatability measurement under a separately approved budget.
 
 **Gate 5 result: PASSED — 2026-12-09.** The qualification ran within its call/cost budget, stopped conditions were respected, sanitized results and limitations are recorded, and no release gate was introduced. The defer/adopt decision on a future grounding gate remains a separate owner decision; this stage does not authorize one.
+
+## Stage 6 — CI Integration & Regression Verification (P5-02/P5-03)
+
+**Date:** 2026-12-09
+**Status:** Passed — Gate 6 passed 2026-12-09.
+**Authorization:** Owner directed Stage 6 on 2026-12-09. Scope was limited to wiring the approved offline controls into the existing CI test path and verifying regression behavior. No workflow change beyond the offline control step; no provider, data, DVC, model, prompt, threshold, or serving change.
+
+### Change
+
+`.github/workflows/ci.yml` `test` job gains one step after the full pytest suite:
+
+```text
+Run Offline Gate Controls (Tier 1 / Tier 3 / GX / Grounding)
+```
+
+It invokes `uv run pytest` with explicit node IDs so a renamed or missing control fails the step rather than silently disappearing:
+
+| Control | Node IDs |
+| --- | --- |
+| Tier 1 pure gate | `tests/unit/test_promotion_gate.py` (5 tests) |
+| Tier 1 export block/pass | `test_model_promotion.py::test_export_control_{passing_candidate_writes_only_temporary_bundle,high_auc_miscalibrated_candidate_is_blocked,calibrated_chance_auc_candidate_is_blocked,invalid_input_fails_closed}` |
+| Tier 3 offline evaluator | `tests/unit/test_tier3_evaluation.py` (14 tests) |
+| Evidence contract | `tests/unit/test_evaluation_evidence.py` |
+| GX non-mutation | `test_data_contracts.py::test_build_bankruptcy_suite_does_not_mutate_tracked_suite` |
+| Grounding (offline) | `tests/unit/test_grounding_qualification.py` |
+
+The full suite (`uv run pytest tests/ -v`) remains the primary step; the new step makes the gate controls explicit and mandatory. All selected tests use synthetic fixtures only; none requires provider credentials, DVC, or raw data.
+
+### Verification
+
+| Check | Command / observation | Result |
+| --- | --- | --- |
+| CI workflow YAML | `python -c "yaml.safe_load(...)"` | Parses; `test` job has 6 steps; new step present |
+| Gate-control step | `uv run pytest` on the selected node IDs `-q -rs` | **101 passed, 0 skipped** in 9.05 s |
+| Clean-checkout skip behavior | Selected controls require no data/provider; `-rs` reported no skips | No control is data/provider-gated |
+| Full suite | `uv run pytest tests/ -q` | **531 passed, 5 skipped** in 83.71 s |
+| Skip inventory | Full-suite skip summary | 5 skips are all data/provider/Docker-gated tests outside the gate controls (live gateway smoke, raw-data/processed-data, doc-label); none is a gate control |
+| Lint | `uv run ruff check .` | Passed |
+| Type check | `uv run pyright` | 0 errors, 0 warnings |
+| Module size | `uv run python scripts/check_module_size.py` | Passed |
+| GX non-mutation | GX control test included in full suite; `git status` compared before/after | Tracked expectation suite unchanged; only the intended `ci.yml` edit is present |
+| Failure propagation | Non-repo probe: a deliberate failing test run through `uv run pytest` | Exit code **1**; same runner as CI, so a failing control fails the job |
+| Branch protection | `gh api repos/SebastianGarrido2790/ACRAS/branches/main/protection` | HTTP **404 "Branch not protected"** — `main` has no required status checks |
+
+### Falsification
+
+The expected-failure (block) controls executed through the same command the CI step uses and all passed, meaning the Tier 1 high-AUC/miscalibrated, chance-AUC, and invalid-input controls still detect a blocked export. Per the plan, no additional repo source mutation was introduced; the independent Tier 3 fail-closed mutation is reserved for Stage 7.
+
+### Limitations and gate status
+
+- `main` is **not protected** and has no required status checks. A failing workflow is observable but is **not** merge-blocking; no such claim is made.
+- The local full suite runs with raw/processed data present; five non-gate tests skip in a clean checkout. The explicit gate-control step is unaffected by those skips.
+- Failure propagation is evidenced by pytest's nonzero exit code; the deliberate mutation test of a gate control remains Stage 7 work.
+
+**Gate 6 result: PASSED — 2026-12-09.** Offline controls execute without data/provider dependencies, a failing test returns nonzero, GX tests do not mutate the tracked suite, and the branch-protection status is verified (unprotected, so no merge-blocking claim).
 

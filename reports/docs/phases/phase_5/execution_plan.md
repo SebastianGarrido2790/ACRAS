@@ -1,9 +1,9 @@
 # Phase 5 — Staged Execution Plan
 
-**Status:** APPROVED — owner approval 2026-12-03. Stages 0–3 / Gates 0–3 passed (Gate 3 re-approved on `tier3-golden-v3` 2026-12-07); Stage 4 closed 2026-12-08 with Gate 4 not passed; Stages 5–8 not started.
+**Status:** APPROVED — owner approval 2026-12-03. Stages 0–3 / Gates 0–3 passed (Gate 3 re-approved on `tier3-golden-v3` 2026-12-07); Stage 4 closed 2026-12-08 with Gate 4 not passed; Stage 5 / Gate 5 passed 2026-12-09 (grounding qualification completed, no gate added); Stages 6–8 not started.
 **Planning baseline:** 2026-12-02; execution-plan approval recorded 2026-12-03.
 **Phase decisions:** `implementation_plan.md` D5-01…D5-06 approved/acknowledged; the numerical Tier 3 operating point and grounding-gate decision remain evidence-gated. P5-03's 20-case/$1 stop threshold and P5-04's 10-case/$0.50 qualification budget are approved.
-**Feature SDDs:** P5-01…P5-04 spec/plan/tasks approved by 2026-12-03; P5-04 live execution remains separately authorized.
+**Feature SDDs:** P5-01…P5-04 spec/plan/tasks approved by 2026-12-03; P5-04 live execution was separately authorized and ran 2026-12-09 within the approved budget.
 
 ---
 
@@ -190,7 +190,7 @@ Stages are strictly sequential. If a stage gate requires an owner decision, no l
 
 **Stage 4 status: CLOSED 2026-12-08; Gate 4 not passed (candidate not promotion-ready; no clean primary-only run achievable on free-tier credentials).** `scripts/evaluate_tier3_candidate.py` provides the versioned, gateway-routed runner and a default no-call plan; 20 offline fake-gateway tests cover success, failure, fallback, unknown cost, per-case limits, aggregate stop, refusal, sanitization, and bounded pacing. The authorized live run completed 20/20 cases with 60 gateway calls, no fallback, no unknown cost, and `$0.0300266` known cost; it detected `0/7` expected-diverge cases and recorded no promotion-ready result. Gate 4 is evaluated as bounded and attributable, but not passed. The subsequent golden-set grounding review found six of the seven expected-diverge cases were not evidence-grounded, so the v1 `0/7` result is not clean candidate evidence; see the Stage 3 remediation record. The owner separately authorized a v2 re-run on 2026-12-07 under the same `$1.00` stop; it stopped fail-closed at `cost_unknown` after 6 cases (5 complete, 1 incomplete) with fallback use and is **not** candidate qualification evidence. Gate 4 remains not passed. Stage 4 was closed 2026-12-08 by owner decision after the credential/provider limits were established (see the Stage 4 closure record in `stages_evidence.md`); reopening requires new authorization and a basis capable of a clean primary-only run. See [`stages_evidence.md`](stages_evidence.md#stage-4--tier-3-candidate-runner-implementation-p5-03).
 
-### Stage 5 — Qualitative Grounding Qualification (P5-04)
+### Stage 5 — Qualitative Grounding Qualification (P5-04) ✅ **PASSED**
 
 **Goal.** Determine whether a qualitative grounding check adds enough measured value to justify a future release gate; do not implement the gate in this stage.
 
@@ -297,7 +297,7 @@ Stages are strictly sequential. If a stage gate requires an owner decision, no l
 - [ ] Tier 3 offline evaluator uses production deterministic scoring and reports detection plus false escalation.
 - [ ] Final Tier 3 operating point/bar is owner-reviewed; ≥90% remains only a candidate unless approved after evidence.
 - [ ] Provider-backed candidate result is versioned, bounded, gateway-routed, and explicitly authorized.
-- [ ] Grounding qualification is bounded and documented; no mandatory gate is introduced without a later decision.
+- [x] Grounding qualification is bounded and documented; no mandatory gate is introduced without a later decision.
 - [ ] CI runs offline controls and returns nonzero on expected failure; merge-blocking status matches repository settings.
 - [ ] Great Expectations negative control remains effective; tracked suite is not mutated by tests.
 - [ ] Full suite, Ruff, Pyright, module-size, and relevant container/CI checks have recorded outcomes and skips.
@@ -318,7 +318,7 @@ Detailed stage records, command output, falsification evidence, and gate results
 | 2 | Tier 1 Promotion-Path Gate | Dataset-independent dual-gate export control | None new | Fail-before-export and pass controls run in CI | Passed — 2026-12-04 |
 | 3 | Tier 3 Offline Evaluation & Threshold Evidence | Scorecard and owner-reviewed operating point | None new | Criteria disposition recorded | Passed — 2026-12-05 |
 | 4 | Tier 3 Candidate Qualification | Versioned, bounded provider-backed evaluation | None new | Candidate not ready on negative control | Closed — 2026-12-08 (Gate 4 not passed) |
-| 5 | Grounding Qualification | Bounded comparison and recommendation | None new | Results recorded; no gate added | Not started |
+| 5 | Grounding Qualification | Bounded comparison and recommendation | None new | Results recorded; no gate added | Passed — 2026-12-09 |
 | 6 | CI Integration & Regression Verification | Required offline gate checks | None new | Failure is observable in CI | Not started |
 | 7 | Integrated Acceptance & One-Time Independent Falsification | Full evidence and mutation record | None new | Mutation detected; all checks green after restore | Not started |
 | 8 | ADR Consolidation & Phase Sign-Off | PIR, as-built records, owner sign-off | Only if newly approved | Phase 5 closed | Not started |

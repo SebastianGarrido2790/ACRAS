@@ -1,6 +1,6 @@
 # Tasks — 004 Grounding Qualification
 
-**Status:** APPROVED — owner approved 2026-12-03. Tasks are not executable until the Phase 5 execution plan and Stage 0 gate are approved; live evaluation also requires separate run authorization.
+**Status:** APPROVED — owner approved 2026-12-03. GRQ-T01–T04 implemented offline and GRQ-T05 executed 2026-12-09 under explicit authorization; Stage 5 / Gate 5 passed 2026-12-09. This qualification adds no release gate.
 
 Phase-level order and gates are controlled by [`../execution_plan.md`](../execution_plan.md). These tasks implement only P5-04; they do not add a release gate.
 
@@ -63,3 +63,7 @@ Phase-level order and gates are controlled by [`../execution_plan.md`](../execut
 | P5-GR-04 | GRQ-T02…T05 | Miss/false-flag metrics, limitations, repeatability not measured |
 | P5-GR-05 | GRQ-T04/T05 | Recommendation only; no release gate emitted |
 | P5-GR-06 | GRQ-T04/T05 | Stops on budget/unknown cost; partial runs never pass |
+
+## Completion evidence — 2026-12-09
+
+Offline: 43 focused tests, full suite 531 passed / 5 skipped, Ruff and Pyright clean on new/changed files. Live (GRQ-T05): commit `e6519a1`; `grounding-qualification-v1`; `grounding-qualification-eval-v1`; `gemini/gemini-2.5-flash` primary, `groq/openai/gpt-oss-20b` fallback; 10/10 complete; 10 gateway calls / 13 provider attempts; 3,304 tokens; `$0.001708` known cost; fallback on 3 cases; total latency 13,937.9 ms. Deterministic baseline: 0 missed support and 0 false support on 8 assessable cases, 2 unassessable. Judge: 0 missed support, 0 false support, 0 uncertain on 10 cases; repeatability not measured. No release gate added. Detailed record: [`../stages_evidence.md`](../stages_evidence.md) Stage 5.

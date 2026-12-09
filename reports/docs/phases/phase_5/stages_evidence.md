@@ -1,7 +1,7 @@
 # Phase 5 — Stage Evidence
 
 **Phase:** 5 — Evaluation Harness & Governance Gates
-**Status:** Stage 0 passed 2026-12-03; Stage 1 passed 2026-12-04; Stage 2 passed 2026-12-04; Stage 3 passed 2026-12-05; Stage 4 closed 2026-12-08 — Gate 4 not passed (candidate not promotion-ready; no clean primary-only run achievable on free-tier credentials); Stages 5-8 not started.
+**Status:** Stage 0 passed 2026-12-03; Stage 1 passed 2026-12-04; Stage 2 passed 2026-12-04; Stage 3 passed 2026-12-05; Stage 4 closed 2026-12-08 — Gate 4 not passed (candidate not promotion-ready; no clean primary-only run achievable on free-tier credentials); Stage 5 passed 2026-12-09 — Gate 5 passed (grounding qualification completed within budget; no gate added); Stages 6-8 not started.
 **Authority:** `execution_plan.md` controls the stage sequence and gates; this file records observed stage evidence and outcomes.
 
 ## Stage Index
@@ -13,7 +13,7 @@
 | 2 | Tier 1 Promotion-Path Gate | Passed — 2026-12-04 | This record |
 | 3 | Tier 3 Offline Evaluation & Threshold Evidence | Passed — 2026-12-05 | This record |
 | 4 | Tier 3 Candidate Qualification | Closed — Gate 4 not passed — 2026-12-08 | This record |
-| 5 | Grounding Qualification | Not started | — |
+| 5 | Grounding Qualification | Passed — 2026-12-09 | This record |
 | 6 | CI Integration & Regression Verification | Not started | — |
 | 7 | Integrated Acceptance & One-Time Independent Falsification | Not started | — |
 | 8 | ADR Consolidation & Phase Sign-Off | Not started | — |
@@ -580,4 +580,99 @@ Missed expected-diverge cases: SC-03 `0.325272` (fallback-served), SC-18 `0.3515
 - The 2026-12-07 v2 re-run stopped fail-closed at `cost_unknown` after 6 cases with fallback use; it supplies no candidate qualification result.
 - Gate 4 is evaluated: the run was bounded and attributable, but no promotion-ready result was recorded. No model, prompt, provider, artifact, or serving change is authorized by this evidence.
 - The runner is decision-support evidence only; it approves no loan and promotes no configuration.
+
+## Stage 5 — Grounding Qualification (P5-04)
+
+**Date:** 2026-12-09
+**Status:** Passed — Gate 5 passed 2026-12-09. Qualification completed within the approved budget; recommendation recorded; no release gate added.
+**Authorization:** Owner authorized the Stage 5 live run on 2026-12-09 after approving and committing the offline runner (GRQ-T01–T04, commit `e6519a1`) and confirming the `10-case` / `$0.50` budget, gateway-only judge, and stop conditions. No production prompt, threshold, model, artifact, DVC, or serving change was authorized or made.
+
+### Implementation
+
+| Artifact | Purpose |
+| --- | --- |
+| `tests/fixtures/grounding_qualification_cases.json` | Ten synthetic claim cases (5 supported / 5 unsupported) drawn from existing synthetic `EvidenceBundle` v2 fixtures; each case records claim text, support label, rationale, source fields, and an optional typed-field check. |
+| `scripts/evaluate_grounding_candidate.py` | Bounded, manually invoked qualification runner. Plan-only by default; a live run requires `--execute --acknowledge-budget 0.50`. Gateway-only judge (no provider SDK, no tools), one completion per case, structured verdict with field citations, validates output, and stops before the next case on invalid output, gateway failure, unknown cost, or the `$0.50` aggregate threshold. Refuses a dirty working tree. |
+| `tests/unit/test_grounding_qualification.py` | 43 offline tests: manifest contract, deterministic baseline stability, ordered comparisons, judge schema/citation/failure paths, fallback accounting, budget stops, dirty-tree refusal, and sanitized reporting. |
+
+Evaluator version: `grounding-qualification-eval-v1`; case set: `grounding-qualification-v1`; judge prompt: `grounding-judge-v1`.
+
+### Bounds applied
+
+| Bound | Approved value | Observed |
+| --- | ---: | --- |
+| Synthetic claims | 10 | 10 |
+| Gateway completions | ≤10 (one per case, no repair) | 10 |
+| Provider attempts | ≤20 | 13 |
+| Output tokens per judge | 512 | applied |
+| Aggregate cost stop | `$0.50` | not reached |
+| Judge repeatability | not measured | not measured |
+
+### Live qualification result — 2026-12-09
+
+| Field | Value |
+| --- | --- |
+| Candidate commit | `e6519a1` |
+| Prompt version / digest | `grounding-judge-v1` / `49327b76...27a7` |
+| Primary / fallback | `gemini/gemini-2.5-flash`; `groq/openai/gpt-oss-20b` |
+| Case set / evaluator | `grounding-qualification-v1`; `grounding-qualification-eval-v1` |
+| Cases | **10 / 10 complete**, 0 incomplete |
+| Calls / provider attempts / tokens | 10 / 13 / 3,304 |
+| Cost | `$0.001708` known; no unknown cost |
+| Fallback | **Used on 3 / 10 cases** (GR-02, GR-07, GR-10) |
+| Total latency | 13,937.9 ms (~13.9 s) |
+| Bound breaches | none |
+| Stop reason | none (all cases attempted) |
+
+### Scorecard
+
+| Candidate | Scored cases | Missed support | False support | Unassessable | Uncertain |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Deterministic baseline | 8 / 10 | **0 / 5** | **0 / 5** | 2 (GR-05, GR-10) | n/a |
+| Gateway judge | 10 / 10 | **0 / 5** | **0 / 5** | 0 | 0 |
+
+Deterministic missed/false-support rates are `0/5` and `0/5` over the eight assessable cases; the judge's missed-support and false-support rates are `0/5` and `0/5` over all ten. The two qualitative claims (GR-05 supported, GR-10 unsupported) are `unassessable` by the typed-field baseline by design; the judge classified both correctly.
+
+Per-case outcomes (all judge verdicts matched the authored label):
+
+| Case | Class | Label | Deterministic | Judge | Fallback |
+| --- | --- | --- | --- | --- | --- |
+| GR-01 | numeric | supported | supported | supported | no |
+| GR-02 | categorical | supported | supported | supported | yes |
+| GR-03 | categorical | supported | supported | supported | no |
+| GR-04 | numeric | supported | supported | supported | no |
+| GR-05 | qualitative | supported | unassessable | supported | no |
+| GR-06 | numeric | unsupported | unsupported | unsupported | no |
+| GR-07 | categorical | unsupported | unsupported | unsupported | yes |
+| GR-08 | categorical | unsupported | unsupported | unsupported | no |
+| GR-09 | numeric | unsupported | unsupported | unsupported | no |
+| GR-10 | qualitative | unsupported | unassessable | unsupported | yes |
+
+### Falsification control
+
+The set includes unsupported claims that contradict the source evidence: numeric (GR-06, GR-09), categorical (GR-07, GR-08), and qualitative (GR-10). The deterministic baseline flagged all four typed-field contradictions and returned `unassessable` for the qualitative claim rather than guessing; the judge flagged all five unsupported claims with field citations. No unsupported claim passed either candidate.
+
+### Validation
+
+| Check | Command / observation | Result |
+| --- | --- | --- |
+| Focused runner tests | `uv run pytest tests/unit/test_grounding_qualification.py -q` | **43 passed** |
+| Default suite | `uv run pytest -q` | **531 passed / 5 skipped** |
+| Static checks | `uv run ruff check ...`; `uv run pyright ...` on new/changed files | Ruff passed; Pyright 0 errors/warnings |
+| No-call plan | `uv run python scripts/evaluate_grounding_candidate.py` | Prints the 10-case budget plan; no provider call |
+| Live run | `uv run python scripts/evaluate_grounding_candidate.py --execute --acknowledge-budget 0.50` | 10/10 complete; `$0.001708`; no stop |
+
+### Limitations and gate status
+
+- Ten authored synthetic claims are a bounded qualification, not a representative population sample; no population-quality or production-grounding claim is made.
+- Judge repeatability is **not measured** under the approved one-call-per-case budget; one completion per case supports no reliability claim. The observed `10/10` agreement on this set is a point result, not a repeatability estimate.
+- The deterministic baseline only checks explicitly declared typed-field assertions and is `unassessable` for general semantic claims; the resulting `0/5` missed-support rate applies to the eight assessable cases, not to qualitative grounding generally.
+- Fallback provider use on 3 cases is recorded; it does not create a promotion blocker because this qualification adds no gate, but it means the judge result is not uniformly primary-served evidence.
+- Only validated verdicts and sanitized metadata were retained; raw prompts, completions, and secrets were not stored.
+
+### Recommendation — 2026-12-09
+
+The bounded evidence supports **deferring a qualitative grounding release gate**. On this authored set both candidates scored cleanly, but the deterministic baseline cannot assess qualitative claims, the judge's `10/10` result is untested for repeatability, and ten synthetic cases cannot establish a population bar. Recommendation: keep qualitative grounding as a qualification/observability aid, do not add a mandatory CI or promotion gate, and revisit only with a larger, independently labeled claim set and a repeatability measurement under a separately approved budget.
+
+**Gate 5 result: PASSED — 2026-12-09.** The qualification ran within its call/cost budget, stopped conditions were respected, sanitized results and limitations are recorded, and no release gate was introduced. The defer/adopt decision on a future grounding gate remains a separate owner decision; this stage does not authorize one.
 

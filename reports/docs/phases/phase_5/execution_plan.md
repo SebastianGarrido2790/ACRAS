@@ -1,6 +1,6 @@
 # Phase 5 — Staged Execution Plan
 
-**Status:** APPROVED — owner approval 2026-12-03. Stages 0–3 / Gates 0–3 passed (Gate 3 re-approved on `tier3-golden-v3` 2026-12-07); Stage 4 closed 2026-12-08 with Gate 4 not passed; Stage 5 / Gate 5 passed 2026-12-09 (grounding qualification completed, no gate added); Stage 6 / Gate 6 passed 2026-12-09 (offline controls wired into CI; `main` verified unprotected); Stages 7–8 not started.
+**Status:** APPROVED — owner approval 2026-12-03. Stages 0–3 / Gates 0–3 passed (Gate 3 re-approved on `tier3-golden-v3` 2026-12-07); Stage 4 closed 2026-12-08 with Gate 4 not passed; Stage 5 / Gate 5 passed 2026-12-09 (grounding qualification completed, no gate added); Stage 6 / Gate 6 passed 2026-12-09 (offline controls wired into CI; `main` verified unprotected); Stage 7 / Gate 7 passed 2026-12-09 (integrated acceptance; one independent Tier 3 fail-open mutation detected and restored); Stage 8 not started.
 **Planning baseline:** 2026-12-02; execution-plan approval recorded 2026-12-03.
 **Phase decisions:** `implementation_plan.md` D5-01…D5-06 approved/acknowledged; the numerical Tier 3 operating point and grounding-gate decision remain evidence-gated. P5-03's 20-case/$1 stop threshold and P5-04's 10-case/$0.50 qualification budget are approved.
 **Feature SDDs:** P5-01…P5-04 spec/plan/tasks approved by 2026-12-03; P5-04 live execution was separately authorized and ran 2026-12-09 within the approved budget.
@@ -231,7 +231,7 @@ Stages are strictly sequential. If a stage gate requires an owner decision, no l
 
 **Gate 6 — CI behavior is observable.** Offline controls execute without data/provider dependencies, failing controls return nonzero, GX tests do not mutate tracked files, and branch-protection claims match verified repository settings.
 
-### Stage 7 — Integrated Acceptance & One-Time Independent Falsification
+### Stage 7 — Integrated Acceptance & One-Time Independent Falsification ✅ **PASSED**
 
 **Goal.** Verify the accepted feature set as one system and independently challenge the novel Tier 3 fail-closed boundary.
 
@@ -291,18 +291,18 @@ Stages are strictly sequential. If a stage gate requires an owner decision, no l
 
 ## 7. Acceptance Evidence Checklist
 
-- [ ] Approved decision and SDD package; execution plan approval recorded.
-- [ ] Tier 1 and Tier 3 evidence are separately versioned with distinct labels/provenance.
-- [ ] Tier 1 export-path pass/fail controls execute in clean CI; failed candidate creates no artifact.
-- [ ] Tier 3 offline evaluator uses production deterministic scoring and reports detection plus false escalation.
-- [ ] Final Tier 3 operating point/bar is owner-reviewed; ≥90% remains only a candidate unless approved after evidence.
-- [ ] Provider-backed candidate result is versioned, bounded, gateway-routed, and explicitly authorized.
+- [x] Approved decision and SDD package; execution plan approval recorded.
+- [x] Tier 1 and Tier 3 evidence are separately versioned with distinct labels/provenance.
+- [x] Tier 1 export-path pass/fail controls execute in clean CI; failed candidate creates no artifact.
+- [x] Tier 3 offline evaluator uses production deterministic scoring and reports detection plus false escalation.
+- [x] Final Tier 3 operating point/bar is owner-reviewed; ≥90% remains only a candidate unless approved after evidence.
+- [x] Provider-backed candidate result is versioned, bounded, gateway-routed, and explicitly authorized.
 - [x] Grounding qualification is bounded and documented; no mandatory gate is introduced without a later decision.
 - [x] CI runs offline controls and returns nonzero on expected failure; merge-blocking status matches repository settings.
-- [ ] Great Expectations negative control remains effective; tracked suite is not mutated by tests.
-- [ ] Full suite, Ruff, Pyright, module-size, and relevant container/CI checks have recorded outcomes and skips.
-- [ ] One independent Tier 3 fail-closed mutation is detected, restored, and reverified green.
-- [ ] No unapproved retrain, promotion, provider call, DVC run, secret, or unrelated file change.
+- [x] Great Expectations negative control remains effective; tracked suite is not mutated by tests.
+- [x] Full suite, Ruff, Pyright, module-size, and relevant container/CI checks have recorded outcomes and skips.
+- [x] One independent Tier 3 fail-closed mutation is detected, restored, and reverified green.
+- [x] No unapproved retrain, promotion, provider call, DVC run, secret, or unrelated file change.
 - [ ] PIR, ADRs, status, roadmap, limitations, and Phase 6 entry conditions agree with observed evidence.
 
 ---
@@ -320,5 +320,5 @@ Detailed stage records, command output, falsification evidence, and gate results
 | 4 | Tier 3 Candidate Qualification | Versioned, bounded provider-backed evaluation | None new | Candidate not ready on negative control | Closed — 2026-12-08 (Gate 4 not passed) |
 | 5 | Grounding Qualification | Bounded comparison and recommendation | None new | Results recorded; no gate added | Passed — 2026-12-09 |
 | 6 | CI Integration & Regression Verification | Required offline gate checks | None new | Failure is observable in CI | Passed — 2026-12-09 |
-| 7 | Integrated Acceptance & One-Time Independent Falsification | Full evidence and mutation record | None new | Mutation detected; all checks green after restore | Not started |
+| 7 | Integrated Acceptance & One-Time Independent Falsification | Full evidence and mutation record | None new | Mutation detected; all checks green after restore | Passed — 2026-12-09 |
 | 8 | ADR Consolidation & Phase Sign-Off | PIR, as-built records, owner sign-off | Only if newly approved | Phase 5 closed | Not started |

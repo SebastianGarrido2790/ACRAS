@@ -1,7 +1,7 @@
 # Phase 5 — Stage Evidence
 
 **Phase:** 5 — Evaluation Harness & Governance Gates
-**Status:** Stage 0 passed 2026-12-03; Stage 1 passed 2026-12-04; Stage 2 passed 2026-12-04; Stage 3 passed 2026-12-05; Stage 4 closed 2026-12-08 — Gate 4 not passed (candidate not promotion-ready; no clean primary-only run achievable on free-tier credentials); Stage 5 passed 2026-12-09 — Gate 5 passed (grounding qualification completed within budget; no gate added); Stage 6 passed 2026-12-09 — Gate 6 passed (offline controls wired into CI; branch-protection status verified as unprotected); Stages 7-8 not started.
+**Status:** Stage 0 passed 2026-12-03; Stage 1 passed 2026-12-04; Stage 2 passed 2026-12-04; Stage 3 passed 2026-12-05; Stage 4 closed 2026-12-08 — Gate 4 not passed (candidate not promotion-ready; no clean primary-only run achievable on free-tier credentials); Stage 5 passed 2026-12-09 — Gate 5 passed (grounding qualification completed within budget; no gate added); Stage 6 passed 2026-12-09 — Gate 6 passed (offline controls wired into CI; branch-protection status verified as unprotected); Stage 7 passed 2026-12-09 — Gate 7 passed (integrated acceptance + one independent Tier 3 fail-open mutation detected and restored); Stage 8 not started.
 **Authority:** `execution_plan.md` controls the stage sequence and gates; this file records observed stage evidence and outcomes.
 
 ## Stage Index
@@ -15,7 +15,7 @@
 | 4 | Tier 3 Candidate Qualification | Closed — Gate 4 not passed — 2026-12-08 | This record |
 | 5 | Grounding Qualification | Passed — 2026-12-09 | This record |
 | 6 | CI Integration & Regression Verification | Passed — 2026-12-09 | This record |
-| 7 | Integrated Acceptance & One-Time Independent Falsification | Not started | — |
+| 7 | Integrated Acceptance & One-Time Independent Falsification | Passed — 2026-12-09 | This record |
 | 8 | ADR Consolidation & Phase Sign-Off | Not started | — |
 
 ## Stage 0 — Pre-Implementation Verification & Dependency Check
@@ -730,4 +730,68 @@ The expected-failure (block) controls executed through the same command the CI s
 - Failure propagation is evidenced by pytest's nonzero exit code; the deliberate mutation test of a gate control remains Stage 7 work.
 
 **Gate 6 result: PASSED — 2026-12-09.** Offline controls execute without data/provider dependencies, a failing test returns nonzero, GX tests do not mutate the tracked suite, and the branch-protection status is verified (unprotected, so no merge-blocking claim).
+
+## Stage 7 — Integrated Acceptance & One-Time Independent Falsification
+
+**Date:** 2026-12-09
+**Status:** Passed — Gate 7 passed 2026-12-09.
+**Authorization:** Owner directed Stage 7 on 2026-12-09. Scope was limited to integrated acceptance verification and one independent Tier 3 fail-open mutation in a scratch copy. No production code, prompt, threshold, model, artifact, DVC, or serving change; the mutation was not committed.
+
+### Integrated acceptance evidence
+
+| Check | Command / observation | Result |
+| --- | --- | --- |
+| Full CI-equivalent suite | `uv run pytest tests/ -q` | **531 passed, 5 skipped** in 96.88 s |
+| Lint | `uv run ruff check .` | Passed |
+| Type check | `uv run pyright` | 0 errors, 0 warnings |
+| Module size | `uv run python scripts/check_module_size.py` | Passed |
+| Acceptance selection | P5-02 export controls + P5-03 evaluator + P5-04 grounding | **63 passed** in 10.06 s |
+| Remote CI (Stage 6 step) | GitHub Actions run `48388793294` on `18c8e22` | **Success** (1m41s); new gate-control step executed |
+| Working tree | `git status --porcelain` after acceptance | Only the intended Stage 7 doc edits; no source mutation |
+
+### Feature acceptance
+
+| Feature | Evidence | Result |
+| --- | --- | --- |
+| P5-02 Tier 1 export gate | 4 export controls: passing writes only a temp bundle; high-AUC/miscalibrated, chance-AUC, and invalid-input candidates raise and write no artifact | Pass/block behavior holds |
+| P5-03 Tier 3 evaluator | 14 deterministic tests; authored set `tier3-golden-v3`; `7/7` detection and `0/13` false escalation at `0.50`; collapsed candidate blocked by `no_expected_diverge_detected` and `detection_below_approved_bar` | Gate 3 criterion holds |
+| P5-04 Grounding | Stage 5 record: 10/10 cases, 0 missed/false support, 0 uncertain, `$0.001708`; offline runner tests 43 pass | Qualification record consistent |
+
+**Dependency caveat.** Stage 7's plan lists inputs "Gates 0–6", but Gate 4 was explicitly **closed without passing** (Stage 4, 2026-12-08). Stage 7 was owner-directed and proceeds on Gates 0–3, 5, and 6 plus the owner's Stage 4 closure. This record does **not** claim Gate 4 passed, does not claim a promotion-ready Tier 3 candidate, and does not re-run provider evidence.
+
+### Independent review and falsification
+
+A fresh-context independent review was run before acceptance. It found the first mutation direction (`_escalate_reasons` guard → `if True:`) was wrong: that forces over-escalation (a fail-closed direction), not a bypass of the non-divergent rejection, and the P5-03 scorecard does not consult `evaluate_escalation`. That direction was discarded and is not evidence.
+
+**Selected mutation — one line, scratch worktree at `18c8e22`:**
+
+```python
+# scripts/tier3_evaluation.py::evaluate_scorecard
+- detected = tuple(case for case in expected_diverge if case.threshold_flagged)
++ detected = expected_diverge  # Stage 7 falsification: bypass non-detection rejection
+```
+
+This is the fail-open direction for the Tier 3 promotion rejection: every expected-diverge case is counted as detected, so a collapsed candidate that detects nothing is reported as `7/7` and can satisfy the detection bar. It bypasses the rejection of a non-divergent candidate.
+
+**Observed detection:**
+
+| Check | Result |
+| --- | --- |
+| Named negative control (`test_collapsed_candidate_is_not_promotion_ready`) | **FAILED** — `assert 7 == 0` on `scorecard.detected_count` |
+| Explicit CI gate-control step (same node set as `.github/workflows/ci.yml`) | **1 failed, 100 passed**, exit **1** |
+| Restoration (`git checkout -- scripts/tier3_evaluation.py`) and re-run | **46 passed** (`test_tier3_evaluation.py` + `test_evaluation_evidence.py`), exit **0** |
+| Worktree removal | `git worktree list` shows only `C:/Users/sebas/Desktop/ACRAS 18c8e22 [main]` |
+| Final tree | `git status --porcelain` clean apart from the intended Stage 7 docs |
+
+The mutation was not committed. The required negative control and the CI gate step both fail under it, and both return green after restoration.
+
+### Residual observations
+
+- The P5-03 scorecard computes detection from `divergence_reaches_threshold` and does not call `evaluate_escalation`; the production escalation guard is covered separately by `tests/unit/test_escalation.py` and the per-case label check in `tests/unit/test_evaluation_evidence.py`. This is a layered-test observation, not a Gate 7 failure.
+- An initial `if True:` mutation was rejected on independent review as over-escalation rather than a fail-open bypass; it is recorded here for honesty and is not counted as the required falsification.
+- `main` remains unprotected; a failing CI job is observable but not merge-blocking.
+- Five full-suite skips remain data/provider/Docker-gated; none is a gate control.
+- The Tier 3 candidate remains not promotion-ready (Gate 4 not passed); this stage validates the controls, not a candidate.
+
+**Gate 7 result: PASSED — 2026-12-09.** All applicable offline acceptance checks pass, P5-02/P5-03/P5-04 evidence is consistent, the independent Tier 3 fail-open mutation is detected by the named negative control and the CI gate step, the mutation is restored, and the final tree is clean.
 

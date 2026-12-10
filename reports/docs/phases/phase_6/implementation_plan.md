@@ -1,6 +1,6 @@
 # Phase 6 — Dashboard & Audit Layer · Implementation Plan & Decisions
 
-**Status:** Draft for owner review — **Batch 1 core pipeline & audit-persistence decisions (`D6-01`, `D6-01a`, `D6-02`, `D6-03`, `D6-03a`) are ✅ Approved**; Batch 2 (`D6-04`, `D6-05`, `D6-05a`) and Batch 3 (`D6-06`) remain **Proposed**. Candidate feature dispositions (`P6-01`, `P6-02`) remain pending until their dependent batches are approved; no Phase 6 code, schema, configuration, or container change is authorized by this document beyond the SDD drafting scope stated in §7.
+**Status:** Draft for owner review — **Batch 1 core pipeline & audit-persistence decisions (`D6-01`, `D6-01a`, `D6-02`, `D6-03`, `D6-03a`) and Batch 2 interface & execution-mode decisions (`D6-04`, `D6-05`, `D6-05a`) are ✅ Approved**; Batch 3 (`D6-06`) remains **Proposed**. Candidate feature dispositions (`P6-01`, `P6-02`) remain pending until Batch 3 is acknowledged; no Phase 6 code, schema, configuration, or container change is authorized by this document beyond the SDD drafting scope stated in §7 and the bounded `D6-05a` live check.
 **Planning baseline:** 2026-12-10 (commit `f2b24f6` on `main`; Phase 5 closed with owner sign-off 2026-12-09).
 
 ---
@@ -104,9 +104,9 @@ Two cohesive, non-overlapping candidate features cover all Phase 6 scope without
 | **D6-02** | Reconstructible `AuditRecord` Envelope & Reconstruction Contract | Bridges `Tier3Trace` gap so completed reports reconstruct deterministically from stored trace logs | **Yes** | **✅ Approved  (Option A)** |
 | **D6-03** | Durable Audit Storage Backend & Immutability Policy | SQLite (WAL + canonical JSON + SHA-256) vs. flat JSON files vs. external Postgres | **Yes** | **✅ Approved  (Option A)** |
 | ↳ **D6-03a** | Escalation Surfacing Scope (Read-Only vs. Separate Human Disposition Log) | Whether UI only surfaces `escalate`/`incomplete` states or also logs a separate human review note | **Yes** (nested under D6-03) | **✅ Approved  (Option 1)** |
-| **D6-04** | Assessment API & Dashboard Framework + Packaging Boundary | Resolves `system_design.md` §4 (`FastAPI + HTML` vs. `FastAPI + Streamlit`) and container split | **Yes** | Proposed |
-| **D6-05** | Execution Modes (`Live` vs. `Offline Replay`) & Governance Disclosures | Explicit mode separation + mandatory A-04 CV Brier and Gate 4 not-passed banners | **Yes** | Proposed |
-| ↳ **D6-05a** | Live Single-Case Execution Pacing | **Unresolved** pending a bounded 2-case live check (`≤ 6` gateway calls, `≤ $0.05`) on free-tier keys | **Yes** (nested under D6-05) | Proposed (Unresolved) |
+| **D6-04** | Assessment API & Dashboard Framework + Packaging Boundary | Resolves `system_design.md` §4 (`FastAPI + HTML` vs. `FastAPI + Streamlit`) and container split | **Yes** | **✅ Approved  (Option A)** |
+| **D6-05** | Execution Modes (`Live` vs. `Offline Replay`) & Governance Disclosures | Explicit mode separation + mandatory A-04 CV Brier and Gate 4 not-passed banners | **Yes** | **✅ Approved  (Option A)** |
+| ↳ **D6-05a** | Live Single-Case Execution Pacing | **Unresolved** pending a bounded 2-case live check (`≤ 6` gateway calls, `≤ $0.05`) on free-tier keys | **Yes** (nested under D6-05) | **✅ Approved (Option 3 — bounded check authorized; pacing default Unresolved)** |
 | **D6-06** | Hermetic Verification Boundary, Security Controls & De-Scope Trigger | Offline CI checks, XSS/tamper/no-auto-approve assertions, and Roadmap UI de-scope rule | **No** — only one viable option exists under the applicable constraints | Proposed (Record-only) |
 
 ### Recommended Approval Batches
@@ -114,7 +114,7 @@ Two cohesive, non-overlapping candidate features cover all Phase 6 scope without
 | Batch | Decisions | Why This Order |
 | --- | --- | --- |
 | **Batch 1 — Core Pipeline & Audit Persistence** ✅ **Approved** | **D6-01**, **D6-01a**, **D6-02**, **D6-03**, **D6-03a** | Locks the backend end-to-end contract, `v2` repair, trace reconstruction envelope, and SQLite storage model (`P6-01`) before specifying API routes or UI surfaces. |
-| **Batch 2 — Interface, Execution Modes & Live Qualification** | **D6-04**, **D6-05**, **D6-05a** | Resolves the API/UI framework (`P6-02`), mode isolation, required disclosures, and authorizes the tiny bounded live check (`D6-05a`) to settle interactive pacing empirically. |
+| **Batch 2 — Interface, Execution Modes & Live Qualification** ✅ **Approved** | **D6-04**, **D6-05**, **D6-05a** | Resolves the API/UI framework (`P6-02`), mode isolation, required disclosures, and authorizes the tiny bounded live check (`D6-05a`) to settle interactive pacing empirically. |
 | **Batch 3 — Record-Only Governance & Verification** | **D6-06** | Acknowledges hermetic CI verification, input/output security rules, and the Roadmap de-scope boundary. |
 
 ---
@@ -301,7 +301,7 @@ Option A has the lowest dependency footprint, single-process operation (`main.py
 **Human approval required** (deferred architectural decision in `system_design.md` §4 and minor dependency addition).
 
 #### Decision Status
-**Proposed** — awaiting owner approval (Batch 2).
+**✅ Approved** — Batch 2.
 
 #### Consequences
 `pyproject.toml` adds only the approved UI dependency in a non-serving dependency group (excluded from `--no-default-groups` Tier 1 Docker build); `Tier 1` container stays unchanged; dashboard layer holds zero business/scoring logic.
@@ -338,7 +338,7 @@ Option A enables reliable offline demonstration/testing without ever disguising 
 **Human approval required** (operational modes and governance disclosures).
 
 #### Decision Status
-**Proposed** — awaiting owner approval (Batch 2).
+**✅ Approved** — Batch 2.
 
 #### Consequences
 Offline mode never masquerades as live inference; `live_gateway` routes strictly through `GatewayService` (INV-6); every report and `AuditRecord` preserves honest A-04 and Gate 4 provenance.
@@ -357,7 +357,7 @@ Offline mode never masquerades as live inference; `live_gateway` routes strictly
 - **Trade-offs:** Choosing Option 1 or Option 2 without testing guesses whether a single `3`-call request hits free-tier burst throttling. Option 3 costs pennies (`< $0.01` expected) and replaces guesswork with current measured evidence before setting the UI default.
 - **Recommendation:** **Option 3 (Unresolved pending bounded 2-case live check).** Authorize the 2-case / `$0.05` check in Batch 2; if live keys are unavailable at test time, default conservatively to Option 1 (no `graph.py` change) with an optional configurable `call_delay_s` setting in `Tier3Config` or UI runtime config.
 - **Approval:** **Human approval required** (authorizing bounded live provider check and final pacing default).
-- **Decision Status:** **Proposed (Unresolved)** — awaiting owner approval (Batch 2).
+- **Decision Status:** **✅ Approved (Option 3)** — Batch 2: the bounded 2-case / `≤ $0.05` live check is authorized; the final pacing default (Option 1 vs. Option 2) remains **Unresolved pending that evidence**.
 - **Consequences:** No unauthorized live provider calls occur before Batch 2 approval; `run_tier3`'s `60s` / `6`-call / `$0.05` bounds remain unchanged.
 
 ---

@@ -1,7 +1,7 @@
 # Phase 5 — Stage Evidence
 
 **Phase:** 5 — Evaluation Harness & Governance Gates
-**Status:** Stage 0 passed 2026-12-03; Stage 1 passed 2026-12-04; Stage 2 passed 2026-12-04; Stage 3 passed 2026-12-05; Stage 4 closed 2026-12-08 — Gate 4 not passed (candidate not promotion-ready; no clean primary-only run achievable on free-tier credentials); Stage 5 passed 2026-12-09 — Gate 5 passed (grounding qualification completed within budget; no gate added); Stage 6 passed 2026-12-09 — Gate 6 passed (offline controls wired into CI; branch-protection status verified as unprotected); Stage 7 passed 2026-12-09 — Gate 7 passed (integrated acceptance + one independent Tier 3 fail-open mutation detected and restored); Stage 8 not started.
+**Status:** Stage 0 passed 2026-12-03; Stage 1 passed 2026-12-04; Stage 2 passed 2026-12-04; Stage 3 passed 2026-12-05; Stage 4 closed 2026-12-08 — Gate 4 not passed (candidate not promotion-ready; no clean primary-only run achievable on free-tier credentials); Stage 5 passed 2026-12-09 — Gate 5 passed (grounding qualification completed within budget; no gate added); Stage 6 passed 2026-12-09 — Gate 6 passed (offline controls wired into CI; branch-protection status verified as unprotected); Stage 7 passed 2026-12-09 — Gate 7 passed (integrated acceptance + one independent Tier 3 fail-open mutation detected and restored); Stage 8 passed 2026-12-09 — Gate 8 passed; **Phase 5 closed with owner sign-off 2026-12-09**.
 **Authority:** `execution_plan.md` controls the stage sequence and gates; this file records observed stage evidence and outcomes.
 
 ## Stage Index
@@ -16,7 +16,7 @@
 | 5 | Grounding Qualification | Passed — 2026-12-09 | This record |
 | 6 | CI Integration & Regression Verification | Passed — 2026-12-09 | This record |
 | 7 | Integrated Acceptance & One-Time Independent Falsification | Passed — 2026-12-09 | This record |
-| 8 | ADR Consolidation & Phase Sign-Off | Not started | — |
+| 8 | ADR Consolidation & Phase Sign-Off | Passed — 2026-12-09 (Phase 5 closed; owner sign-off) | This record |
 
 ## Stage 0 — Pre-Implementation Verification & Dependency Check
 
@@ -794,4 +794,72 @@ The mutation was not committed. The required negative control and the CI gate st
 - The Tier 3 candidate remains not promotion-ready (Gate 4 not passed); this stage validates the controls, not a candidate.
 
 **Gate 7 result: PASSED — 2026-12-09.** All applicable offline acceptance checks pass, P5-02/P5-03/P5-04 evidence is consistent, the independent Tier 3 fail-open mutation is detected by the named negative control and the CI gate step, the mutation is restored, and the final tree is clean.
+
+## Stage 8 — ADR Consolidation & Phase Sign-Off
+
+**Date:** 2026-12-09
+**Status:** Passed — Gate 8 passed; **Phase 5 closed**. Owner sign-off recorded 2026-12-09.
+**Authorization:** Owner directed Stage 8 and explicitly confirmed Phase 5 sign-off on 2026-12-09. No code, prompt, threshold, model, artifact, DVC, or serving change was made in Stage 8; this stage is documentation reconciliation and sign-off.
+
+### Reconciliation — decided vs. built vs. verified
+
+| Decision / SDD | Implemented evidence | Status |
+| --- | --- | --- |
+| D5-01 / P5-01 evidence contracts | `tests/evaluation_support.py`, versioned Tier 1 gate controls and `tier3-golden-v3`; separation/fail-closed tests | Verified |
+| D5-02 / A-04 retain frozen Tier 1 model | No retrain or threshold change; `tier1_calibration_disclosure.md` status reconciled to record A-04 retain/no-retrain | Verified; disclosure updated |
+| P5-02 Tier 1 export gate | `promote_and_export_model` pass/block controls; failing candidates write no artifact | Verified |
+| P5-03 Tier 3 divergence/promotion | Offline scorecard (7/7, 0/13 at `0.50`), collapsed-candidate block, bounded candidate runner; live candidate not promotion-ready (Gate 4 not passed) | Verified; promotion not passed |
+| P5-04 grounding qualification | 10-case runner and live qualification (10/10; 0 missed/false support; `$0.001708`); repeatability unmeasured; no gate | Verified; gate deferred |
+| D5-03/04 CI and DVC boundary | Explicit offline gate-control CI step; no provider/DVC dependency; no full `dvc repro` | Verified with DVC limitation |
+| D5-05 no qualitative gate by default | No grounding gate added; recommendation recorded | Verified |
+| D5-06 grounding scope | Qualification isolated from divergence/escalation; judge untrusted, no tools/decision authority | Verified |
+
+**ADR consolidation.** No new ADR is created or amended. The accepted ADR ledger (`ADR-001…ADR-034`) is unchanged; the Phase 5 work implements existing invariants/ADRs and introduces no new architectural decision meeting the ADR threshold. No prior accepted ADR was edited.
+
+### Reconciliation of stale records
+
+| Record | Reconcile action | Result |
+| --- | --- | --- |
+| R-15 (GX suite mutation) | Forward reconciliation note added to `pre-phase_4_remediation/remediation_plan.md`; historical 2026-11-01 status preserved | Current code/tests confirm non-mutation; full suite leaves tracked GX suite unchanged |
+| A-04 (Tier 1 freeze/retrain) | `evaluations/tier1_calibration_disclosure.md` status and open conditions updated | Retain/no-retrain recorded (2026-10-23; reaffirmed D5-02); independent final evaluation remains open if retrain is later authorized |
+| DVC status | Recorded as limitation; no remote, no `dvc.lock`, no full repro authorized | Clean-clone reproduction unverified; not a Phase 5 gate blocker |
+| CI branch protection | Verified via `gh api` | `main` is **unprotected**; failing CI observable, not merge-blocking |
+| Calibration-bound claims | PIR and disclosure retain the conservative CV Brier `0.022884`; test-set Brier marked optimistic | No population/independent calibration claim |
+
+### Phase 5 PIR
+
+Completed in [`implementation_plan.md`](implementation_plan.md) §8 with actuals, findings, severity, remediation, and status for all eight review items. Material findings: Gate 4 not passed (owner-accepted), DVC clean-clone unverified, `main` unprotected, grounding repeatability unmeasured. No finding is unresolved without an owner disposition.
+
+### Gate outcomes
+
+| Gate | Outcome |
+| --- | --- |
+| Gate 1 — evidence contracts | Passed 2026-12-04 |
+| Gate 2 — Tier 1 export control | Passed 2026-12-04 |
+| Gate 3 — Tier 3 offline criterion | Passed 2026-12-05; re-approved on v2/v3 2026-12-07 |
+| Gate 4 — Tier 3 candidate promotion | **Not passed**; Stage 4 closed by owner 2026-12-08 |
+| Gate 5 — grounding qualification | Passed 2026-12-09 (no gate added) |
+| Gate 6 — CI integration | Passed 2026-12-09 |
+| Gate 7 — integrated acceptance + falsification | Passed 2026-12-09 |
+| Gate 8 — phase closure | Passed 2026-12-09 |
+
+### Exit criteria and Phase 6 entry
+
+- **Roadmap exit criterion:** a deliberately miscalibrated Tier 1 model and a deliberately non-divergent Tier 3 configuration are both demonstrably blocked — **met** by the Stage 2 export controls and the Stage 3/Stage 7 collapsed-candidate controls.
+- **Phase 5 done:** versioned evidence, Tier 1 export gate, Tier 3 offline scorecard and bounded candidate runner, grounding qualification, CI offline controls, independent falsification, PIR, and reconciled records are complete.
+- **Phase 6 may start** against the Phase 4 trace contract and the accepted gates. Entry limitations: Tier 3 candidate remains not promotion-ready (Gate 4 not passed); DVC clean-clone is unverified; `main` has no required checks; grounding has no gate. Phase 6 must not claim a promotion-ready candidate or population grounding from this phase.
+
+### Residuals and limitations
+
+- Gate 4 not passed: free-tier credentials cannot produce a clean primary-only Tier 3 candidate run; `tier3-prompts-v2` on `tier3-golden-v3` remains not promotion-ready.
+- DVC: remote absent, no lockfile, no full `dvc repro` performed; clean-clone reproduction unverified.
+- CI: `main` unprotected; a failing workflow is observable but not merge-blocking.
+- Grounding: ten synthetic cases, judge repeatability unmeasured; recommendation is defer, not a gate.
+- Five full-suite skips remain data/provider/Docker-gated; no gate control skips.
+
+### Owner sign-off
+
+On 2026-12-09 the owner reviewed the Phase 5 exit criteria and residuals (Gate 4 not passed and owner-closed 2026-12-08; DVC clean-clone unverified; `main` unprotected) and explicitly signed off Phase 5, authorizing Gate 8 closure.
+
+**Gate 8 result: PASSED — 2026-12-09. Phase 5 is closed; Phase 6 may start.** All earlier gates passed except Gate 4, which is owner-closed with no passing candidate; material findings are resolved or owner-accepted; ADR/PIR/status records agree; exit evidence is complete; owner sign-off is recorded.
 

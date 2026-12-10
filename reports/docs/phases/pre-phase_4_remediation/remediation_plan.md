@@ -272,6 +272,8 @@ Then present a human decision on whether to retain the frozen artifact with that
 
 **Done when.** Full `uv run pytest` leaves `git status --porcelain` completely clean and preserves the SHA-256 digest of `gx/expectations/bankruptcy_data_suite.json`.
 
+**Reconciliation — 2026-12-09 (Phase 5 Stage 8).** Current source defaults `build_bankruptcy_suite()` to an ephemeral, non-persisting context; `tests/unit/test_data_contracts.py::test_build_bankruptcy_suite_does_not_mutate_tracked_suite` passes, and the 2026-12-09 Stage 7 full-suite run left `git status --porcelain` free of GX-suite changes (the only uncommitted files were the Stage 7 docs). The historical 2026-11-01 status above is preserved; for Phase 5 closure R-15 is treated as resolved by current evidence, and any future suite-mutation regression is a stop-the-line failure.
+
 ## 5. Execution sequence
 
 Execution workflow moved to [`execution_plan.md`](execution_plan.md) (Wave A–C, Wave A execution rules, Wave A work order, and critical path). This file retains planning only: decisions (§3), evidence and options (§4), the Phase 4 entry gate (§6), approvals (§7), open inputs (§8), and the owner decision record (§9).

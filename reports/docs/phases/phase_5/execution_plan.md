@@ -1,6 +1,6 @@
 # Phase 5 — Staged Execution Plan
 
-**Status:** APPROVED — owner approval 2026-12-03. Stages 0–3 / Gates 0–3 passed (Gate 3 re-approved on `tier3-golden-v3` 2026-12-07); Stage 4 closed 2026-12-08 with Gate 4 not passed; Stage 5 / Gate 5 passed 2026-12-09 (grounding qualification completed, no gate added); Stage 6 / Gate 6 passed 2026-12-09 (offline controls wired into CI; `main` verified unprotected); Stage 7 / Gate 7 passed 2026-12-09 (integrated acceptance; one independent Tier 3 fail-open mutation detected and restored); Stage 8 not started.
+**Status:** APPROVED — owner approval 2026-12-03. **Phase 5 CLOSED 2026-12-09 with owner sign-off.** Stages 0–3 / Gates 0–3 passed (Gate 3 re-approved on `tier3-golden-v3` 2026-12-07); Stage 4 closed 2026-12-08 with Gate 4 not passed; Stage 5 / Gate 5 passed 2026-12-09; Stage 6 / Gate 6 passed 2026-12-09; Stage 7 / Gate 7 passed 2026-12-09; Stage 8 / Gate 8 passed 2026-12-09.
 **Planning baseline:** 2026-12-02; execution-plan approval recorded 2026-12-03.
 **Phase decisions:** `implementation_plan.md` D5-01…D5-06 approved/acknowledged; the numerical Tier 3 operating point and grounding-gate decision remain evidence-gated. P5-03's 20-case/$1 stop threshold and P5-04's 10-case/$0.50 qualification budget are approved.
 **Feature SDDs:** P5-01…P5-04 spec/plan/tasks approved by 2026-12-03; P5-04 live execution was separately authorized and ran 2026-12-09 within the approved budget.
@@ -251,7 +251,7 @@ Stages are strictly sequential. If a stage gate requires an owner decision, no l
 
 **Gate 7 — Integrated evidence accepted.** All applicable criteria pass; the independent mutation is detected and restored; no unapproved provider/data/model change or unexplained file remains.
 
-### Stage 8 — ADR Consolidation & Phase Sign-Off
+### Stage 8 — ADR Consolidation & Phase Sign-Off ✅ **PASSED**
 
 **Goal.** Close the loop between decided, built, verified, and recorded before Phase 6 may start.
 
@@ -303,7 +303,7 @@ Stages are strictly sequential. If a stage gate requires an owner decision, no l
 - [x] Full suite, Ruff, Pyright, module-size, and relevant container/CI checks have recorded outcomes and skips.
 - [x] One independent Tier 3 fail-closed mutation is detected, restored, and reverified green.
 - [x] No unapproved retrain, promotion, provider call, DVC run, secret, or unrelated file change.
-- [ ] PIR, ADRs, status, roadmap, limitations, and Phase 6 entry conditions agree with observed evidence.
+- [x] PIR, ADRs, status, roadmap, limitations, and Phase 6 entry conditions agree with observed evidence.
 
 ---
 
@@ -321,4 +321,4 @@ Detailed stage records, command output, falsification evidence, and gate results
 | 5 | Grounding Qualification | Bounded comparison and recommendation | None new | Results recorded; no gate added | Passed — 2026-12-09 |
 | 6 | CI Integration & Regression Verification | Required offline gate checks | None new | Failure is observable in CI | Passed — 2026-12-09 |
 | 7 | Integrated Acceptance & One-Time Independent Falsification | Full evidence and mutation record | None new | Mutation detected; all checks green after restore | Passed — 2026-12-09 |
-| 8 | ADR Consolidation & Phase Sign-Off | PIR, as-built records, owner sign-off | Only if newly approved | Phase 5 closed | Not started |
+| 8 | ADR Consolidation & Phase Sign-Off | PIR, as-built records, owner sign-off | Only if newly approved | Phase 5 closed | Passed — 2026-12-09 (owner sign-off) |

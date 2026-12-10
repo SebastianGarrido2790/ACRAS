@@ -114,6 +114,8 @@ It answers: *what major capabilities do we expect to build, in what dependency o
 
 ## Phase 5 — Evaluation Harness & Governance Gates
 
+**Status:** Closed 2026-12-09 with owner sign-off. Exit criteria met: deliberately miscalibrated Tier 1 and non-divergent Tier 3 controls are both demonstrably blocked. Gate 4 (Tier 3 candidate promotion) was closed not passed; no promotion-ready candidate is claimed.
+
 **Goal:** Turn designed calibration and divergence rules into automated, enforced checks.
 
 **Possible capabilities:**

@@ -1,6 +1,6 @@
 # Tier 1 Calibration Disclosure (A-04 / W-A5 / D-07)
 
-*Status: recorded; freeze/retrain decision not yet made (A-04 approved as retain with disclosure).*
+*Status: recorded; A-04 retain/no-retrain decided (2026-10-23; reaffirmed Phase 5 D5-02, 2026-12-02). Independent final evaluation remains incomplete.*
 
 ## Evidence (from W-A5 / `wave_a_return.md` / ADR-027 / promotion gate)
 
@@ -10,7 +10,7 @@
 - Mean predicted PD (post-calibration on full data): `3.47%`; observed base rate (44 / 1,364): `3.2258%`.
 - Gate threshold `brier_threshold: 0.030`; CV Brier `0.022884` is below threshold; selection-effect optimism quantified (`wave_a_return.md` W-A5).
 - Selection-leakage effect (test-set used for ranking 12 candidates): documented as optimistic; independent final evaluation not performed.
-- Retrain: **not authorized** until selection-effect quantified and owner records freeze/retrain decision (`remediation_plan.md` §4 R-06 / A-04).
+- Retrain: **not authorized**; A-04 retain/no-retrain recorded (2026-10-23; reaffirmed Phase 5 D5-02, 2026-12-02) pending an independent final evaluation.
 
 ## Disclosure statement (for human review / audit)
 
@@ -18,5 +18,5 @@ The frozen Tier 1 artifact (promoted `794d6bc`, ADR-027) carries the disclosed C
 
 ## Open conditions
 
-- Owner must record freeze vs. retrain (`remediation_plan.md` §9.3 / A-04 condition).
+- A-04 retain/no-retrain is recorded (2026-10-23; reaffirmed Phase 5 D5-02, 2026-12-02); the remaining open item is an independent final evaluation if a retrain is later authorized.
 - If retrain authorized: reserve independent test set (not used in selection); compare Platt vs. isotonic inside selection; add reliability-curve criterion if evidence supports.

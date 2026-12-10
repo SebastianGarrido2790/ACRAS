@@ -1,6 +1,6 @@
 # Phase 6 — Dashboard & Audit Layer · Implementation Plan & Decisions
 
-**Status:** Draft for owner review — all approval-required decisions (`D6-01`…`D6-05`, including nested sub-decisions `D6-01a`, `D6-03a`, `D6-05a`) and candidate feature dispositions (`P6-01`, `P6-02`) are **Proposed**; no Phase 6 code, schema, configuration, or container change is authorized by this document.
+**Status:** Draft for owner review — **Batch 1 core pipeline & audit-persistence decisions (`D6-01`, `D6-01a`, `D6-02`, `D6-03`, `D6-03a`) are ✅ Approved**; Batch 2 (`D6-04`, `D6-05`, `D6-05a`) and Batch 3 (`D6-06`) remain **Proposed**. Candidate feature dispositions (`P6-01`, `P6-02`) remain pending until their dependent batches are approved; no Phase 6 code, schema, configuration, or container change is authorized by this document beyond the SDD drafting scope stated in §7.
 **Planning baseline:** 2026-12-10 (commit `f2b24f6` on `main`; Phase 5 closed with owner sign-off 2026-12-09).
 
 ---
@@ -52,7 +52,7 @@ Evidence below comes from direct read-only inspection of source modules, configu
 
 | Inconsistency | Evidence | Required Handling in Phase 6 / Phase 7 |
 | --- | --- | --- |
-| **Deployment guide vs. actual `Dockerfile`** | `.agents/engineering/deployment.md` (§Current State) still claims `Dockerfile` copies no source and runs `python --version`, whereas `Dockerfile` copies `params.yaml`, `src/`, `artifacts/` and runs `src.tier1_ml.app:app`. | Treat `Dockerfile` + `tests/integration/test_container.py` as truth; preserve the lean Tier 1 image and update deployment docs during close-out. |
+| **Deployment guide vs. actual `Dockerfile`** | `Dockerfile` copies no source and runs `python --version`, whereas `Dockerfile` copies `params.yaml`, `src/`, `artifacts/` and runs `src.tier1_ml.app:app`. | Treat `Dockerfile` + `tests/integration/test_container.py` as truth; preserve the lean Tier 1 image and update deployment docs during close-out. |
 | **`README.md` status & architecture diagram** | `README.md` still shows Phase 5/6 as `*Pending*`, lists `Pydantic-AI` badge (`pydantic-ai` is absent from `pyproject.toml`), and retains redundant `Data Scientist Agent` / `Financial Analyst Agent` diagram boxes removed in Phase 4 (`blueprint.md` §3–4). | Do not copy stale README structure into Phase 6 code or specs; reconcile README in Phase 7 close-out. |
 | **A-01 / `Tier2SimulationService` v2 mismatch** | `wave_a_return.md` A-01/A-05 locked `accounting_profile` for `v2` ratio derivation, yet `src/tier2_simulation/service.py` only emits `v1` and falls back to `raw_features`. | Fix via an explicit `v2`-preserving orchestration path in `P6-01` while keeping existing `v1` Tier 2 tests valid. |
 
@@ -99,11 +99,11 @@ Two cohesive, non-overlapping candidate features cover all Phase 6 scope without
 
 | ID | Title | Scope / Impact | Approval Required | Status |
 | --- | --- | --- | --- | --- |
-| **D6-01** | End-to-End Pipeline Wiring & Structured Profile Input Contract | Fixes `Tier 1 → Tier 2 v2 → Tier 3` seam and `94` vs `11`-field profile entry without fake mapping | **Yes** | Proposed |
-| ↳ **D6-01a** | Tier 1 Invocation Boundary from Phase 6 Orchestrator | In-process `Tier1ModelService` default vs. strict HTTP microservice hop; preserves lean Tier 1 image | **Yes** (nested under D6-01) | Proposed |
-| **D6-02** | Reconstructible `AuditRecord` Envelope & Reconstruction Contract | Bridges `Tier3Trace` gap so completed reports reconstruct deterministically from stored trace logs | **Yes** | Proposed |
-| **D6-03** | Durable Audit Storage Backend & Immutability Policy | SQLite (WAL + canonical JSON + SHA-256) vs. flat JSON files vs. external Postgres | **Yes** | Proposed |
-| ↳ **D6-03a** | Escalation Surfacing Scope (Read-Only vs. Separate Human Disposition Log) | Whether UI only surfaces `escalate`/`incomplete` states or also logs a separate human review note | **Yes** (nested under D6-03) | Proposed |
+| **D6-01** | End-to-End Pipeline Wiring & Structured Profile Input Contract | Fixes `Tier 1 → Tier 2 v2 → Tier 3` seam and `94` vs `11`-field profile entry without fake mapping | **Yes** | **✅ Approved  (Option A)** |
+| ↳ **D6-01a** | Tier 1 Invocation Boundary from Phase 6 Orchestrator | In-process `Tier1ModelService` default vs. strict HTTP microservice hop; preserves lean Tier 1 image | **Yes** (nested under D6-01) | **✅ Approved  (Option A)** |
+| **D6-02** | Reconstructible `AuditRecord` Envelope & Reconstruction Contract | Bridges `Tier3Trace` gap so completed reports reconstruct deterministically from stored trace logs | **Yes** | **✅ Approved  (Option A)** |
+| **D6-03** | Durable Audit Storage Backend & Immutability Policy | SQLite (WAL + canonical JSON + SHA-256) vs. flat JSON files vs. external Postgres | **Yes** | **✅ Approved  (Option A)** |
+| ↳ **D6-03a** | Escalation Surfacing Scope (Read-Only vs. Separate Human Disposition Log) | Whether UI only surfaces `escalate`/`incomplete` states or also logs a separate human review note | **Yes** (nested under D6-03) | **✅ Approved  (Option 1)** |
 | **D6-04** | Assessment API & Dashboard Framework + Packaging Boundary | Resolves `system_design.md` §4 (`FastAPI + HTML` vs. `FastAPI + Streamlit`) and container split | **Yes** | Proposed |
 | **D6-05** | Execution Modes (`Live` vs. `Offline Replay`) & Governance Disclosures | Explicit mode separation + mandatory A-04 CV Brier and Gate 4 not-passed banners | **Yes** | Proposed |
 | ↳ **D6-05a** | Live Single-Case Execution Pacing | **Unresolved** pending a bounded 2-case live check (`≤ 6` gateway calls, `≤ $0.05`) on free-tier keys | **Yes** (nested under D6-05) | Proposed (Unresolved) |
@@ -113,7 +113,7 @@ Two cohesive, non-overlapping candidate features cover all Phase 6 scope without
 
 | Batch | Decisions | Why This Order |
 | --- | --- | --- |
-| **Batch 1 — Core Pipeline & Audit Persistence** | **D6-01**, **D6-01a**, **D6-02**, **D6-03**, **D6-03a** | Locks the backend end-to-end contract, `v2` repair, trace reconstruction envelope, and SQLite storage model (`P6-01`) before specifying API routes or UI surfaces. |
+| **Batch 1 — Core Pipeline & Audit Persistence** ✅ **Approved** | **D6-01**, **D6-01a**, **D6-02**, **D6-03**, **D6-03a** | Locks the backend end-to-end contract, `v2` repair, trace reconstruction envelope, and SQLite storage model (`P6-01`) before specifying API routes or UI surfaces. |
 | **Batch 2 — Interface, Execution Modes & Live Qualification** | **D6-04**, **D6-05**, **D6-05a** | Resolves the API/UI framework (`P6-02`), mode isolation, required disclosures, and authorizes the tiny bounded live check (`D6-05a`) to settle interactive pacing empirically. |
 | **Batch 3 — Record-Only Governance & Verification** | **D6-06** | Acknowledges hermetic CI verification, input/output security rules, and the Roadmap de-scope boundary. |
 
@@ -152,7 +152,7 @@ Option A is marginally more work than Option C because it repairs the `v2` pipel
 **Human approval required** (cross-tier orchestration contract and product input surface).
 
 #### Decision Status
-**Proposed** — awaiting owner approval (Batch 1).
+**✅ Approved** — Batch 1.
 
 #### Consequences
 `src/` gains a dedicated end-to-end assessment orchestrator (`Tier 1 → Tier 2 v2 → Tier 3`), a `v2`-preserving Tier 2 assembly path, and checked-in self-contained `94`-feature sample profiles usable in clean checkouts and CI.
@@ -170,7 +170,7 @@ Option A is marginally more work than Option C because it repairs the `v2` pipel
 - **Trade-offs:** Option A minimizes local operational friction and test complexity while leaving the door open for multi-container deployment via `ACRAS_TIER1_URL`; Option B exercises the Tier 1 HTTP endpoint natively at the cost of always running two processes.
 - **Recommendation:** **Option A.** Add a small integration test verifying the optional HTTP adapter against `src.tier1_ml.app` `TestClient` so both paths stay verified without requiring two live servers.
 - **Approval:** **Human approval required** (service boundary and deployment topology).
-- **Decision Status:** **Proposed** — awaiting owner approval (Batch 1).
+- **Decision Status:** **✅ Approved** — Batch 1.
 - **Consequences:** `src/tier1_ml/` and `Dockerfile` remain untouched and lean (zero MLflow, zero Tier 3/UI deps). Local/CI Phase 6 execution works in a single process.
 
 ---
@@ -208,7 +208,7 @@ Option A keeps `EvidenceBundle` v2 and `Tier3Trace` 100% untouched, makes recons
 **Human approval required** (canonical audit contract).
 
 #### Decision Status
-**Proposed** — awaiting owner approval (Batch 1).
+**✅ Approved** — Batch 1.
 
 #### Consequences
 Phase 4 `Tier3Trace` and `EvidenceBundle` v2 stay backward-compatible; every persisted run carries complete input, calculation, version, and provider-event lineage, and `incomplete` runs cleanly persist with `report_sha256=None` (`report=None`).
@@ -243,7 +243,7 @@ PRD FR9 & NFR Auditability; Roadmap Phase 6; `blueprint.md` §7 (single-instance
 **Human approval required** (durable storage model and runtime artifact path).
 
 #### Decision Status
-**Proposed** — awaiting owner approval (Batch 1).
+**✅ Approved** — Batch 1.
 
 #### Consequences
 Zero third-party DB dependency; fast escalation-queue queries; verifiable tamper detection on trace reconstruction; easy single-file backup/inspection.
@@ -261,7 +261,7 @@ Zero third-party DB dependency; fast escalation-queue queries; verifiable tamper
 - **Trade-offs:** Option 1 is strictly minimal, matches the Roadmap phrasing (*"escalation-state surfacing"*), avoids unauthenticated write endpoints, and leaves zero ambiguity about auth scope. Option 2 visually completes the HITL workflow loop in a live demo, at the cost of one extra table/endpoint and unauthenticated reviewer-name attribution (requiring an explicit "demo-only, no production auth" notice).
 - **Recommendation:** **Option 1** as the lean Phase 6 default (preserving minimal scope and avoiding unauthenticated review writes), unless the owner explicitly prefers Option 2 for interactive demo walkthroughs.
 - **Approval:** **Human approval required** (UI/API write surface).
-- **Decision Status:** **Proposed** — awaiting owner approval (Batch 1).
+- **Decision Status:** **✅ Approved** — Batch 1.
 - **Consequences:** Under Option 1, the database has one immutable `audit_runs` table and zero post-run mutation paths; under Option 2, `human_reviews` is strictly append-only and isolated from `audit_runs`.
 
 ---

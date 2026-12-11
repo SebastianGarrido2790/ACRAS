@@ -1,6 +1,6 @@
 # Phase 6 — Dashboard & Audit Layer · Implementation Plan & Decisions
 
-**Status:** Draft for owner review — **Batch 1 core pipeline & audit-persistence decisions (`D6-01`, `D6-01a`, `D6-02`, `D6-03`, `D6-03a`) and Batch 2 interface & execution-mode decisions (`D6-04`, `D6-05`, `D6-05a`) are ✅ Approved**; Batch 3 (`D6-06`) remains **Proposed**. Candidate feature dispositions (`P6-01`, `P6-02`) remain pending until Batch 3 is acknowledged; no Phase 6 code, schema, configuration, or container change is authorized by this document beyond the SDD drafting scope stated in §7 and the bounded `D6-05a` live check.
+**Status:** Draft for owner review — **all Phase 6 decisions are resolved: Batch 1 (`D6-01`, `D6-01a`, `D6-02`, `D6-03`, `D6-03a`) and Batch 2 (`D6-04`, `D6-05`, `D6-05a`) are ✅ Approved, and Batch 3 (`D6-06`) is ✅ Acknowledged (record-only)**. Candidate feature dispositions (`P6-01`, `P6-02`) are ✅ Accepted; no Phase 6 code, schema, configuration, or container change is authorized by this document beyond the SDD drafting scope stated in §7 and the bounded `D6-05a` live check.
 **Planning baseline:** 2026-12-10 (commit `f2b24f6` on `main`; Phase 5 closed with owner sign-off 2026-12-09).
 
 ---
@@ -90,8 +90,8 @@ Two cohesive, non-overlapping candidate features cover all Phase 6 scope without
 
 | Candidate ID / SDD Folder | Candidate Feature | Requirement / Need | Current-State Evidence & Dependencies | Primary Acceptance Evidence | SDD Depth & Disposition |
 | --- | --- | --- | --- | --- | --- |
-| **`P6-01`** / `001-e2e-audit-persistence` | End-to-End Tier 1→2→3 Assessment Orchestrator & Immutable Trace Reconstruction Store | PRD FR1–FR9; Roadmap Phase 6 Exit Criterion; INV-1/2/6/9/10; ADR-031/032/033 | `run_simulation_pipeline` emits `v1` and drops `v2` fields; no Tier 1→2→3 wiring exists; `Tier3Trace` omits bundle/version inputs; zero durable trace store exists. **Decisions:** D6-01, D6-01a, D6-02, D6-03, D6-06. | Deterministic end-to-end execution produces valid `v2` bundle + `Tier3Outcome`; immutable `AuditRecord` persists to SQLite with SHA-256 integrity; `Tier3Report` + byte-identical `markdown` reconstruct solely from stored `AuditRecord` without pipeline re-run; `incomplete` persists `report=None`; zero secrets/raw completions saved. | **Accepted (pending decision approval).** One concise SDD (`spec.md` → `plan.md` → `tasks.md`). |
-| **`P6-02`** / `002-risk-dashboard-api` | Assessment HTTP API, Risk Manager Dashboard & Escalation-State Surfacing | PRD FR1/FR8; User Stories (Ana, Rodrigo, Marcela); Roadmap input/view & escalation surfacing; `system_design.md` §4 | No Phase 6 API, web UI, or escalation queue exists; `Tier 1` container must stay lean (ADR-010/022). **Decisions:** D6-03a, D6-04, D6-05, D6-05a, D6-06. **Depends on:** `P6-01`. | API & UI submit structured company profiles in explicit `live` or `offline_replay` mode; render PD, P10/P50/P90, ratios, provenance, persona verdicts/`limitations`, divergence, confidence, A-04/Gate 4 disclosures, and `escalate`/`incomplete` queue; view/verify reconstructed report from stored trace; HTML escaping & validation fail closed; `TestClient` suite green offline. | **Accepted (pending decision approval).** One concise SDD (`spec.md` → `plan.md` → `tasks.md`); escalation surfacing merged here, not a 3rd spec. |
+| **`P6-01`** / `001-e2e-audit-persistence` | End-to-End Tier 1→2→3 Assessment Orchestrator & Immutable Trace Reconstruction Store | PRD FR1–FR9; Roadmap Phase 6 Exit Criterion; INV-1/2/6/9/10; ADR-031/032/033 | `run_simulation_pipeline` emits `v1` and drops `v2` fields; no Tier 1→2→3 wiring exists; `Tier3Trace` omits bundle/version inputs; zero durable trace store exists. **Decisions:** D6-01, D6-01a, D6-02, D6-03, D6-06. | Deterministic end-to-end execution produces valid `v2` bundle + `Tier3Outcome`; immutable `AuditRecord` persists to SQLite with SHA-256 integrity; `Tier3Report` + byte-identical `markdown` reconstruct solely from stored `AuditRecord` without pipeline re-run; `incomplete` persists `report=None`; zero secrets/raw completions saved. | **✅ Accepted (dependent decisions resolved).** One concise SDD (`spec.md` → `plan.md` → `tasks.md`). |
+| **`P6-02`** / `002-risk-dashboard-api` | Assessment HTTP API, Risk Manager Dashboard & Escalation-State Surfacing | PRD FR1/FR8; User Stories (Ana, Rodrigo, Marcela); Roadmap input/view & escalation surfacing; `system_design.md` §4 | No Phase 6 API, web UI, or escalation queue exists; `Tier 1` container must stay lean (ADR-010/022). **Decisions:** D6-03a, D6-04, D6-05, D6-05a, D6-06. **Depends on:** `P6-01`. | API & UI submit structured company profiles in explicit `live` or `offline_replay` mode; render PD, P10/P50/P90, ratios, provenance, persona verdicts/`limitations`, divergence, confidence, A-04/Gate 4 disclosures, and `escalate`/`incomplete` queue; view/verify reconstructed report from stored trace; HTML escaping & validation fail closed; `TestClient` suite green offline. | **✅ Accepted (dependent decisions resolved).** One concise SDD (`spec.md` → `plan.md` → `tasks.md`); escalation surfacing merged here, not a 3rd spec. |
 
 ---
 
@@ -107,7 +107,7 @@ Two cohesive, non-overlapping candidate features cover all Phase 6 scope without
 | **D6-04** | Assessment API & Dashboard Framework + Packaging Boundary | Resolves `system_design.md` §4 (`FastAPI + HTML` vs. `FastAPI + Streamlit`) and container split | **Yes** | **✅ Approved  (Option A)** |
 | **D6-05** | Execution Modes (`Live` vs. `Offline Replay`) & Governance Disclosures | Explicit mode separation + mandatory A-04 CV Brier and Gate 4 not-passed banners | **Yes** | **✅ Approved  (Option A)** |
 | ↳ **D6-05a** | Live Single-Case Execution Pacing | **Unresolved** pending a bounded 2-case live check (`≤ 6` gateway calls, `≤ $0.05`) on free-tier keys | **Yes** (nested under D6-05) | **✅ Approved (Option 3 — bounded check authorized; pacing default Unresolved)** |
-| **D6-06** | Hermetic Verification Boundary, Security Controls & De-Scope Trigger | Offline CI checks, XSS/tamper/no-auto-approve assertions, and Roadmap UI de-scope rule | **No** — only one viable option exists under the applicable constraints | Proposed (Record-only) |
+| **D6-06** | Hermetic Verification Boundary, Security Controls & De-Scope Trigger | Offline CI checks, XSS/tamper/no-auto-approve assertions, and Roadmap UI de-scope rule | **No** — only one viable option exists under the applicable constraints | **✅ Acknowledged (Record-only)** |
 
 ### Recommended Approval Batches
 
@@ -115,7 +115,7 @@ Two cohesive, non-overlapping candidate features cover all Phase 6 scope without
 | --- | --- | --- |
 | **Batch 1 — Core Pipeline & Audit Persistence** ✅ **Approved** | **D6-01**, **D6-01a**, **D6-02**, **D6-03**, **D6-03a** | Locks the backend end-to-end contract, `v2` repair, trace reconstruction envelope, and SQLite storage model (`P6-01`) before specifying API routes or UI surfaces. |
 | **Batch 2 — Interface, Execution Modes & Live Qualification** ✅ **Approved** | **D6-04**, **D6-05**, **D6-05a** | Resolves the API/UI framework (`P6-02`), mode isolation, required disclosures, and authorizes the tiny bounded live check (`D6-05a`) to settle interactive pacing empirically. |
-| **Batch 3 — Record-Only Governance & Verification** | **D6-06** | Acknowledges hermetic CI verification, input/output security rules, and the Roadmap de-scope boundary. |
+| **Batch 3 — Record-Only Governance & Verification** ✅ **Acknowledged** | **D6-06** | Acknowledges hermetic CI verification, input/output security rules, and the Roadmap de-scope boundary. |
 
 ---
 
@@ -388,7 +388,7 @@ INV-1, INV-2, INV-6, INV-9, INV-10; `blueprint.md` §§8–10 (untrusted inputs,
 > No approval required — only one viable option exists under the applicable constraints.
 
 #### Decision Status
-**Proposed (Record-only)** — Batch 3 acknowledgment.
+**✅ Acknowledged** — Batch 3 (record-only; no approval required).
 
 #### Consequences
 `P6-01` and `P6-02` specs must include adversarial boundary tests (malformed payloads, NaN/Inf, XSS payloads in string fields, tampered SQLite trace SHA-256 detection, incomplete → no report, zero secrets logged) alongside reconstruction tests.

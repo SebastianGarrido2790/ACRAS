@@ -1,6 +1,6 @@
 # Feature Specification — 001 End-to-End Assessment & Audit Persistence
 
-**Status:** DRAFT — owner review required; no implementation authorization.
+**Status:** ✅ APPROVED — owner approved 2026-12-11; implementation remains gated by the Phase 6 `execution_plan.md` and stage authorization.
 **Phase:** Phase 6 — Dashboard & Audit Layer
 **Feature ID:** P6-01
 **Authority:** [`../implementation_plan.md`](../implementation_plan.md) decisions **D6-01**, **D6-01a**, **D6-02**, **D6-03**, **D6-06** (approved/acknowledged 2026-12-10); PRD FR1–FR9; `invariants.md` (INV-1/2/4/6/9/10).

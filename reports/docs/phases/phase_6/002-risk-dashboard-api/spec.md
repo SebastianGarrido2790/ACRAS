@@ -1,6 +1,6 @@
 # Feature Specification — 002 Assessment API, Risk Manager Dashboard & Escalation Surfacing
 
-**Status:** DRAFT — owner review required; no implementation authorization.
+**Status:** ✅ APPROVED — owner approved 2026-12-11; implementation remains gated by the Phase 6 `execution_plan.md` and stage authorization.
 **Phase:** Phase 6 — Dashboard & Audit Layer
 **Feature ID:** P6-02
 **Authority:** [`../implementation_plan.md`](../implementation_plan.md) decisions **D6-03a** (Option 1), **D6-04** (Option A), **D6-05** (Option A), **D6-05a** (Option 3 — pacing default unresolved pending bounded check), **D6-06** (Record-only); [`../001-e2e-audit-persistence/spec.md`](../001-e2e-audit-persistence/spec.md); PRD FR1/FR8/FR9; `invariants.md` (INV-1/2/6/9/10).
@@ -148,7 +148,7 @@ The FastAPI + Jinja2 assessment and audit surface (`P6-02`) is implemented over 
 ## 13. Clarification Gate
 
 - **Q-1 — `D6-05a` Live pacing default (Unresolved pending authorized 2-case check):** Batch 2 authorized a bounded 2-case live check (`≤ 6` gateway calls, `≤ $0.05`) to compare `call_delay_s=0` vs. serialized pacing on current free-tier keys. Until that check runs, this spec requires `call_delay_s` to be configurable with a `0.0` default (`P6-02-FR-16`).
-- **Q-2 — `offline_replay` verdict source:** In `offline_replay` mode, should the UI/API only replay scripted verdicts bundled with the checked-in sample presets (or caller-supplied test fixture verdicts in API tests), rejecting arbitrary unscripted edits in `offline_replay`? *Recommended:* yes — preset-bundled scripted verdicts for UI `offline_replay` (plus injectable completer in tests) so replay never fabricates verdicts for arbitrary custom inputs.
+- **Q-2 — RESOLVED (owner approved 2026-12-11):** In `offline_replay` mode, the UI/API only replays scripted verdicts bundled with the checked-in sample presets (plus injectable completers in tests); arbitrary unscripted edits in `offline_replay` are rejected so replay never fabricates verdicts.
 
 ## 14. References
 

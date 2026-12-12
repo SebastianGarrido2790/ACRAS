@@ -29,9 +29,7 @@ Confirm before Stage 0 begins:
 - [x] `main` baseline `f2b24f6` confirmed: `531 passed, 5 skipped`; Ruff, Pyright, and module-size clean (HEAD `b384e57`, docs-only commits on top — no production code delta).
 - [x] Required invariants (`INV-1`, `INV-2`, `INV-4`, `INV-6`, `INV-9`, `INV-10`) unchanged and verifiable from current source.
 - [x] No production `GEMINI_API_KEY` or `GROQ_API_KEY` committed to any tracked file.
-- [x] `D6-05a` live check authorization confirmed; spending cap (`≤ $0.05`) on record.
-
----
+- [x] `D6-05a` live check authorization confirmed; spending cap (`≤ $0.05`) on record.---
 
 ## 3. Approved Feature Set & Stage Mapping
 
@@ -101,21 +99,7 @@ Feature SDD locations:
 
 **Gate:** `pytest` passes (`531+` passed, `5` skipped), Ruff/Pyright/module-size clean; all §2 preconditions confirmed in writing; no Phase 6 production code exists.
 
-**Gate status: ✅ Passed 2026-12-11**
-
-Evidence:
-- `pytest`: 531 passed, 5 skipped (HEAD `b384e57`; matches Phase 5 closure record exactly)
-- `ruff check .`: All checks passed
-- `pyright`: 0 errors, 0 warnings, 0 informations
-- `check_module_size.py`: PASS — all files under 1,000 lines
-- `src/assessment/`, `src/dashboard/`: absent — no Phase 6 production code
-- `artifacts/promoted_model_bundle.joblib`: present, 818,437 bytes
-- `Tier1ModelService`: loads cleanly — `xgboost` / `isotonic` / Brier `0.020766` / AUC `0.9595`
-- `Tier3Trace` (13 fields), `build_report` signature, `EvidenceBundle` v2 (all fields including `accounting_profile`, `provenance`, `synthetic_assumptions`, 4 Tier 3 fields): intact, match Phase 4/5 closure records
-- `run_simulation_pipeline`: intact `(bundle, config) -> EvidenceBundle`
-- `CANONICAL_FEATURES`: 94; `ACCOUNTING_PROFILE_KEYS`: 11
-- Committed API key values: none found
-- Note: `EvidenceBundle` canonical import is from `src/tier2_simulation/service.py` (no separate `schemas.py` in that package); Stage 1 must import from there or from `src/agents/orchestration/`.
+**Gate status: ✅ Passed 2026-12-11** — full evidence in [`stages_evidence.md`](stages_evidence.md).
 
 ---
 
@@ -356,6 +340,7 @@ To be completed at Stage 8 with actual evidence; not marked complete until obser
 ## References
 
 - [Phase 6 Implementation Plan](implementation_plan.md)
+- [Phase 6 Stage Evidence](stages_evidence.md)
 - [P6-01 Feature SDD](001-e2e-audit-persistence/)
 - [P6-02 Feature SDD](002-risk-dashboard-api/)
 - [Standing Invariants](../../../../invariants.md)

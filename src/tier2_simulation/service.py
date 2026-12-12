@@ -18,6 +18,8 @@ from __future__ import annotations
 
 import math
 
+from src.assessment.models import AssessmentRequest
+from src.assessment.tier1_client import Tier1Scorer
 from src.config.loader import SimulationConfig
 from src.schemas.evidence_bundle import VALID_CREDIT_RATINGS, EvidenceBundle
 from src.tier2_simulation.engine import run_monte_carlo_simulation
@@ -27,6 +29,7 @@ __all__ = [
     "InvalidTier1InputError",
     "Tier2SimulationService",
     "run_simulation_pipeline",
+    "run_v2_simulation_pipeline",
     "compute_financial_ratios",
 ]
 
@@ -105,6 +108,76 @@ def run_simulation_pipeline(
         credit_rating=credit_rating,
         pd_band=pd_band,
         financial_ratios=financial_ratios,
+        persona_verdicts=None,
+    )
+
+
+def _validate_scored_tier1(pd_value: float, credit_rating: str) -> None:
+    """Reject a scorer result that Tier 2 cannot consume, before any matrix work."""
+    if not math.isfinite(pd_value) or not 0.0 <= pd_value <= 1.0:
+        raise InvalidTier1InputError(
+            f"Tier 1 `pd` must be a finite value in [0.0, 1.0]; got {pd_value!r}."
+        )
+    if credit_rating not in VALID_CREDIT_RATINGS:
+        raise InvalidTier1InputError(
+            "Tier 1 `credit_rating` must be one of "
+            f"{sorted(VALID_CREDIT_RATINGS)}; got {credit_rating!r}."
+        )
+
+
+def run_v2_simulation_pipeline(
+    request: AssessmentRequest,
+    scorer: Tier1Scorer,
+    config: SimulationConfig,
+) -> EvidenceBundle:
+    """Score a dual-block request and assemble a v2-preserving evidence bundle.
+
+    Unlike `run_simulation_pipeline`, which deliberately emits `v1`, this path
+    keeps `accounting_profile`, `provenance`, `synthetic_assumptions`, and the
+    four Tier 3 fields on the bundle. Ratios come exclusively from the validated
+    accounting block; the Tier 1 raw features are never used as a ratio source.
+
+    Args:
+        request: Validated dual-block assessment input.
+        scorer: In-process or HTTP Tier 1 boundary.
+        config: Validated simulation hyperparameters.
+
+    Returns:
+        A new immutable `EvidenceBundle` with `schema_version="v2"`.
+
+    Raises:
+        InvalidTier1InputError: If the scorer returns unusable Tier 1 output.
+        SimulationConfigError: If the engine configuration/correlation is invalid.
+    """
+    pd_value, credit_rating, _tier1_meta = scorer.score(
+        request.company_id, request.raw_features
+    )
+    _validate_scored_tier1(pd_value, credit_rating)
+
+    pd_band = run_monte_carlo_simulation(pd_value, config)
+    financial_ratios = compute_financial_ratios(dict(request.accounting_profile))
+
+    return EvidenceBundle(
+        company_id=request.company_id,
+        raw_features=dict(request.raw_features),
+        schema_version="v2",
+        pd=pd_value,
+        credit_rating=credit_rating,
+        pd_band=pd_band,
+        financial_ratios=financial_ratios,
+        accounting_profile=dict(request.accounting_profile),
+        covenant_flags=(
+            list(request.covenant_flags) if request.covenant_flags is not None else None
+        ),
+        revenue_growth_rate=request.revenue_growth_rate,
+        pipeline_value_estimate=request.pipeline_value_estimate,
+        concentration_flag=request.concentration_flag,
+        provenance=request.resolved_provenance(),
+        synthetic_assumptions=(
+            dict(request.synthetic_assumptions)
+            if request.synthetic_assumptions is not None
+            else None
+        ),
         persona_verdicts=None,
     )
 

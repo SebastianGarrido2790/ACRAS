@@ -16,6 +16,7 @@ from src.tier2_simulation.service import (
     InvalidTier1InputError,
     Tier2SimulationService,
     run_simulation_pipeline,
+    run_v2_simulation_pipeline,
 )
 
 __all__ = [
@@ -25,6 +26,7 @@ __all__ = [
     "compute_financial_ratios",
     "run_monte_carlo_simulation",
     "run_simulation_pipeline",
+    "run_v2_simulation_pipeline",
     "vasicek_cdf",
     "vasicek_pdf",
     "vasicek_quantile",

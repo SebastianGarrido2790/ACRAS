@@ -1,6 +1,6 @@
 # Phase 6 — Dashboard & Audit Layer · Execution Plan
 
-**Status:** Draft — pending Stage 0 gate before any implementation begins.
+**Status:** Stage 0 ✅ Passed (2026-12-11) — Stage 1 authorized.
 **Planning baseline:** 2026-12-11 (SDD packages approved; all Phase 6 decisions resolved — Batches 1–3).
 **Phase Implementation Plan:** [`implementation_plan.md`](implementation_plan.md)
 
@@ -23,13 +23,13 @@ Authority hierarchy: `implementation_plan.md` decisions → this plan's stage ga
 
 Confirm before Stage 0 begins:
 
-- [ ] All Phase 6 decisions (`D6-01`…`D6-06`) have recorded approval/acknowledgement status in `implementation_plan.md`.
-- [ ] Phase 5 sign-off is on record (`stages_evidence.md` Gate 8, 2026-12-09).
-- [ ] Both SDD packages (`001-e2e-audit-persistence/`, `002-risk-dashboard-api/`) are `✅ APPROVED` with `spec.md`, `plan.md`, and `tasks.md` present.
-- [ ] `main` baseline `f2b24f6` is confirmed: `531 passed, 5 skipped`; Ruff, Pyright, and module-size clean.
-- [ ] Required invariants (`INV-1`, `INV-2`, `INV-4`, `INV-6`, `INV-9`, `INV-10`) are unchanged and verifiable from current source.
-- [ ] No production `GEMINI_API_KEY` or `GROQ_API_KEY` is committed to any file in the working tree.
-- [ ] `D6-05a` live check authorization is confirmed; spending cap (`≤ $0.05`) understood before any live call is made.
+- [x] All Phase 6 decisions (`D6-01`…`D6-06`) have recorded approval/acknowledgement status in `implementation_plan.md`.
+- [x] Phase 5 sign-off is on record (`stages_evidence.md` Gate 8, 2026-12-09).
+- [x] Both SDD packages (`001-e2e-audit-persistence/`, `002-risk-dashboard-api/`) are `✅ APPROVED` with `spec.md`, `plan.md`, and `tasks.md` present.
+- [x] `main` baseline `f2b24f6` confirmed: `531 passed, 5 skipped`; Ruff, Pyright, and module-size clean (HEAD `b384e57`, docs-only commits on top — no production code delta).
+- [x] Required invariants (`INV-1`, `INV-2`, `INV-4`, `INV-6`, `INV-9`, `INV-10`) unchanged and verifiable from current source.
+- [x] No production `GEMINI_API_KEY` or `GROQ_API_KEY` committed to any tracked file.
+- [x] `D6-05a` live check authorization confirmed; spending cap (`≤ $0.05`) on record.
 
 ---
 
@@ -37,7 +37,7 @@ Confirm before Stage 0 begins:
 
 | Feature ID | Feature | SDD Location | Stage(s) | Dependencies | Status |
 | --- | --- | --- | --- | --- | --- |
-| `P6-01` | End-to-End Assessment Orchestrator & Immutable Audit Persistence | `001-e2e-audit-persistence/` | 1–4 | Phase 1–4 contracts (`Tier1ModelService`, `Tier2SimulationService`, `run_tier3`, `EvidenceBundle v2`) | Not started |
+| `P6-01` | End-to-End Assessment Orchestrator & Immutable Audit Persistence | `001-e2e-audit-persistence/` | 1–4 | Phase 1–4 contracts (`Tier1ModelService`, `Tier2SimulationService`, `run_tier3`, `EvidenceBundle v2`) | In progress |
 | `P6-02` | Assessment HTTP API, Risk Manager Dashboard & Escalation Surfacing | `002-risk-dashboard-api/` | 5–7 | `P6-01` orchestrator, `AuditStore`, `reconstruct_report` interfaces complete (Stage 4 gate) | Not started |
 
 `P6-01` must fully pass Stage 4's gate before any `P6-02` work begins. Both features span more than one stage; each stage below maps to a coherent, independently verifiable deliverable within the feature.
@@ -48,7 +48,7 @@ Confirm before Stage 0 begins:
 
 | Stage | Name | Gate (one line) | Falsification |
 | --- | --- | --- | --- |
-| 0 | Pre-Implementation Verification | Baseline suite passes; all required artifacts and approvals confirmed. | — |
+| 0 | Pre-Implementation Verification | Baseline suite passes; all required artifacts and approvals confirmed. | — | ✅ Passed 2026-12-11 |
 | 1 | Dual-Block Contracts & Tier 2 `v2` Assembly Path | `v2` bundle preserves all required fields; existing `v1` Tier 2 tests pass unchanged. | Inject `v1`-only Tier 2 path; confirm `accounting_profile` is `None` on the assembled bundle (should be caught by validator). |
 | 2 | `AuditRecord` Envelope & Report Reconstruction Contract | `reconstruct_report` rebuilds byte-identical `Tier3Report.markdown` from stored record alone; SHA-256 mismatch fails closed. | — |
 | 3 | Append-Only SQLite `AuditStore` with Integrity Verification | Tampered `record_sha256` fails on read; `UPDATE`/`DELETE` aborted by DB triggers. | Tamper stored `audit_record_json`; confirm read raises integrity error. |
@@ -100,6 +100,22 @@ Feature SDD locations:
 **ADR Implements:** None.
 
 **Gate:** `pytest` passes (`531+` passed, `5` skipped), Ruff/Pyright/module-size clean; all §2 preconditions confirmed in writing; no Phase 6 production code exists.
+
+**Gate status: ✅ Passed 2026-12-11**
+
+Evidence:
+- `pytest`: 531 passed, 5 skipped (HEAD `b384e57`; matches Phase 5 closure record exactly)
+- `ruff check .`: All checks passed
+- `pyright`: 0 errors, 0 warnings, 0 informations
+- `check_module_size.py`: PASS — all files under 1,000 lines
+- `src/assessment/`, `src/dashboard/`: absent — no Phase 6 production code
+- `artifacts/promoted_model_bundle.joblib`: present, 818,437 bytes
+- `Tier1ModelService`: loads cleanly — `xgboost` / `isotonic` / Brier `0.020766` / AUC `0.9595`
+- `Tier3Trace` (13 fields), `build_report` signature, `EvidenceBundle` v2 (all fields including `accounting_profile`, `provenance`, `synthetic_assumptions`, 4 Tier 3 fields): intact, match Phase 4/5 closure records
+- `run_simulation_pipeline`: intact `(bundle, config) -> EvidenceBundle`
+- `CANONICAL_FEATURES`: 94; `ACCOUNTING_PROFILE_KEYS`: 11
+- Committed API key values: none found
+- Note: `EvidenceBundle` canonical import is from `src/tier2_simulation/service.py` (no separate `schemas.py` in that package); Stage 1 must import from there or from `src/agents/orchestration/`.
 
 ---
 
@@ -325,7 +341,7 @@ To be completed at Stage 8 with actual evidence; not marked complete until obser
 
 | Stage | Name | Primary Deliverable | ADRs Implemented | Gate | Status |
 | --- | --- | --- | --- | --- | --- |
-| 0 | Pre-Implementation Verification | Confirmed clean baseline; all preconditions checked | — | Baseline suite passes; no Phase 6 code exists | Not started |
+| 0 | Pre-Implementation Verification | Confirmed clean baseline; all preconditions checked | — | Baseline suite passes; no Phase 6 code exists | ✅ Passed 2026-12-11 |
 | 1 | Dual-Block Contracts & Tier 2 `v2` Assembly Path | `AssessmentRequest`, `Tier1Scorer`, `run_v2_simulation_pipeline` | `D6-01`, `D6-01a` | `v2` fields preserved; `v1` tests unchanged | Not started |
 | 2 | `AuditRecord` Envelope & Reconstruction Contract | `AuditRecord`, `VersionManifest`, `reconstruct_report` | `D6-02` | Byte-identical reconstruction; SHA-256 fails closed | Not started |
 | 3 | Append-Only SQLite `AuditStore` | `AuditStore`, `audit_runs` table, DB triggers, SHA-256 verification | `D6-03` | Tamper falsification raises; triggers abort mutations | Not started |

@@ -16,13 +16,30 @@ Stage 1 defines only the request contract. The audit envelope types
 
 from __future__ import annotations
 
+import hashlib
 import math
+from datetime import datetime, timedelta
 from enum import StrEnum
-from typing import Annotated, Any, Literal
+from pathlib import Path
+from typing import Annotated, Any, Final, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import (
+    AwareDatetime,
+    BaseModel,
+    ConfigDict,
+    Field,
+    StringConstraints,
+    field_validator,
+    model_validator,
+)
 
-from src.schemas.evidence_bundle import ACCOUNTING_PROFILE_KEYS, DEFINED_DERIVATIONS
+from src.agents.orchestration.trace import Tier3Trace
+from src.config.loader import SimulationConfig
+from src.schemas.evidence_bundle import (
+    ACCOUNTING_PROFILE_KEYS,
+    DEFINED_DERIVATIONS,
+    EvidenceBundle,
+)
 from src.schemas.features import CANONICAL_FEATURES, DROPPED_DUPLICATE_FEATURE
 
 #: Tier 3 fields whose provenance the caller must state explicitly. The v2
@@ -47,6 +64,18 @@ ALLOWED_PROVENANCE_KEYS: frozenset[str] = (
 )
 
 ProvenanceTag = Literal["observed", "derived", "synthetic"]
+
+#: A-04 disclosed conservative 5-fold CV Brier for the frozen Tier 1 artifact.
+CONSERVATIVE_CV_BRIER: Final[float] = 0.022884
+
+#: Required caveat: the lower held-out test Brier is selection-optimistic.
+CV_BRIER_CAVEAT: Final[str] = (
+    "Conservative out-of-fold 5-fold CV Brier; the test-set Brier 0.020766 is "
+    "selection-optimistic and not an independent final estimate (A-04)."
+)
+
+#: Prompt modules hashed by the Phase 5 candidate identity recipe. Order is fixed.
+PROMPT_MODULES: Final[tuple[str, ...]] = ("digest", "cro", "growth", "capital")
 
 
 class ExecutionMode(StrEnum):
@@ -214,11 +243,151 @@ class AssessmentRequest(BaseModel):
         return tags
 
 
+def compute_prompt_digest() -> str:
+    """Return the SHA-256 digest of the Tier 3 prompt modules.
+
+    Uses the same file-order recipe as the Phase 5 candidate runner so an
+    `AuditRecord` pins the prompt set that was actually evaluated.
+    """
+    prompt_dir = Path(__file__).resolve().parents[1] / "agents" / "prompts"
+    hasher = hashlib.sha256()
+    for name in PROMPT_MODULES:
+        hasher.update((prompt_dir / f"{name}.py").read_bytes())
+        hasher.update(b"\0")
+    return hasher.hexdigest()
+
+
+class Tier1VersionInfo(BaseModel):
+    """Pinned Tier 1 serving metadata, including the A-04 disclosure."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    model_family: Annotated[str, Field(min_length=1)]
+    calibration_method: Annotated[str, Field(min_length=1)]
+    model_version: Annotated[str, Field(min_length=1)]
+    brier_score: Annotated[float, Field(ge=0.0, le=1.0)]
+    roc_auc: Annotated[float, Field(ge=0.0, le=1.0)]
+    cv_brier_score: float = CONSERVATIVE_CV_BRIER
+    cv_brier_caveat: str = CV_BRIER_CAVEAT
+
+    @field_validator("cv_brier_score")
+    @classmethod
+    def pin_conservative_cv_brier(cls, value: float) -> float:
+        """Refuse any CV Brier other than the disclosed conservative estimate."""
+        if value != CONSERVATIVE_CV_BRIER:
+            raise ValueError(
+                f"`cv_brier_score` must be the disclosed A-04 value "
+                f"{CONSERVATIVE_CV_BRIER}, got {value!r}."
+            )
+        return value
+
+    @field_validator("cv_brier_caveat")
+    @classmethod
+    def require_optimism_caveat(cls, value: str) -> str:
+        """Keep the selection-optimistic caveat attached to the CV Brier."""
+        if "selection-optimistic" not in value.lower():
+            raise ValueError(
+                "`cv_brier_caveat` must state that the test Brier is "
+                "selection-optimistic."
+            )
+        return value
+
+
+class Tier3VersionInfo(BaseModel):
+    """Pinned Tier 3 prompt identity, thresholds, and provider/model routing."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    prompt_version: Annotated[str, Field(min_length=1)]
+    prompt_sha256: Annotated[str, StringConstraints(pattern=r"^[0-9a-f]{64}$")]
+    calibration: Annotated[str, Field(min_length=1)]
+    divergence_threshold: Annotated[float, Field(ge=0.0, le=1.0)]
+    tier1_confidence_threshold: Annotated[float, Field(ge=0.0, le=1.0)]
+    tier1_confidence_proxy: Annotated[str, Field(min_length=1)]
+    primary_provider: Annotated[str, Field(min_length=1)]
+    primary_model: Annotated[str, Field(min_length=1)]
+    fallback_provider: Annotated[str, Field(min_length=1)]
+    fallback_model: Annotated[str, Field(min_length=1)]
+
+
+class VersionManifest(BaseModel):
+    """Typed version pins carried by every audit record (P6-01-FR-19)."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    tier1: Tier1VersionInfo
+    simulation: SimulationConfig
+    tier3: Tier3VersionInfo
+
+
+class AuditRecord(BaseModel):
+    """Immutable, versioned audit envelope for one Tier 3 assessment outcome.
+
+    The unmodified trace plus the validated v2 bundle are sufficient to rebuild
+    the report deterministically. `report_sha256` is the lowercase SHA-256 of
+    `Tier3Report.markdown` and is `None` exactly when the outcome is incomplete.
+    """
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    audit_schema_version: Literal["1.0"] = "1.0"
+    run_id: Annotated[str, Field(min_length=1)]
+    created_at: Annotated[
+        AwareDatetime,
+        Field(description="Run creation timestamp; must be UTC."),
+    ]
+    execution_mode: ExecutionMode
+    bundle: EvidenceBundle
+    trace: Tier3Trace
+    versions: VersionManifest
+    report_sha256: (
+        Annotated[str, StringConstraints(pattern=r"^[0-9a-f]{64}$")] | None
+    ) = None
+
+    @field_validator("created_at")
+    @classmethod
+    def require_utc(cls, value: datetime) -> datetime:
+        """Accept only timezone-aware timestamps at UTC offset zero."""
+        if value.utcoffset() != timedelta(0):
+            raise ValueError(f"`created_at` must be UTC, got {value.isoformat()}.")
+        return value
+
+    @model_validator(mode="after")
+    def require_v2_bundle(self) -> AuditRecord:
+        """The envelope only carries the validated v2 evidence contract."""
+        if self.bundle.schema_version != "v2":
+            raise ValueError(
+                "`AuditRecord.bundle` must have `schema_version='v2'`, "
+                f"got {self.bundle.schema_version!r}."
+            )
+        return self
+
+    @model_validator(mode="after")
+    def report_digest_matches_status(self) -> AuditRecord:
+        """`report_sha256` is present for reports and absent for incomplete runs."""
+        if self.trace.status == "incomplete":
+            if self.report_sha256 is not None:
+                raise ValueError("An incomplete audit record must not carry `report_sha256`.")
+        elif self.report_sha256 is None:
+            raise ValueError(
+                f"A {self.trace.status} audit record requires `report_sha256`."
+            )
+        return self
+
+
 __all__ = [
     "ALLOWED_PROVENANCE_KEYS",
+    "CONSERVATIVE_CV_BRIER",
+    "CV_BRIER_CAVEAT",
     "DERIVED_PROVENANCE_KEYS",
     "INTERPRETATION_PROVENANCE_KEYS",
+    "PROMPT_MODULES",
     "AssessmentRequest",
+    "AuditRecord",
     "ExecutionMode",
     "ProvenanceTag",
+    "Tier1VersionInfo",
+    "Tier3VersionInfo",
+    "VersionManifest",
+    "compute_prompt_digest",
 ]

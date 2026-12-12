@@ -1,7 +1,7 @@
 # Phase 6 — Stage Evidence
 
 **Phase:** 6 — Dashboard & Audit Layer
-**Status:** Stage 1 passed 2026-12-12 — Stage 2 not started.
+**Status:** Stage 2 passed 2026-12-12 — Stage 3 not started.
 **Authority:** `execution_plan.md` controls the stage sequence and gates; this file records observed stage evidence and outcomes.
 
 ---
@@ -12,7 +12,7 @@
 | --- | --- | --- | --- |
 | 0 | Pre-Implementation Verification & Dependency Check | ✅ Passed — 2026-12-11 | This record |
 | 1 | Dual-Block Contracts & Tier 2 `v2` Assembly Path | ✅ Passed — 2026-12-12 | This record |
-| 2 | `AuditRecord` Envelope & Report Reconstruction Contract | Not started | — |
+| 2 | `AuditRecord` Envelope & Report Reconstruction Contract | ✅ Passed — 2026-12-12 | This record |
 | 3 | Append-Only SQLite `AuditStore` with Integrity Verification | Not started | — |
 | 4 | End-to-End Orchestrator, Sample Profiles & CLI | Not started | — |
 | 5 | FastAPI App Factory, Dependency Group & Health | Not started | — |
@@ -116,3 +116,52 @@
 ### Gate
 
 ✅ **Passed.** All new tests pass; `v1` Tier 2 tests unchanged with zero regressions; Ruff/Pyright/module-size clean; the v2 assembly path yields `accounting_profile is not None`. Stage 2 authorized on owner approval.
+
+---
+
+## Stage 2 — `AuditRecord` Envelope & Report Reconstruction Contract
+
+**Date:** 2026-12-12
+**Baseline:** Stage 1 at `d4d8124`; changes below are uncommitted.
+
+### Delivered
+
+| Artifact | Change |
+| --- | --- |
+| `src/assessment/models.py` | Added `VersionManifest`, `Tier1VersionInfo`, `Tier3VersionInfo`, `AuditRecord`, and `compute_prompt_digest()`. CV Brier pinned to `0.022884` with the selection-optimistic caveat. |
+| `src/assessment/reconstruct.py` | `reconstruct_report(record)`, `compute_report_sha256()`, `ReconstructionError`, `ReportIntegrityError`. |
+| `src/assessment/__init__.py` | Package description updated for Stage 2 scope. |
+| `tests/unit/test_audit_record.py` | 15 new tests (version pins, envelope constraints, byte-identical reconstruction, digest-mismatch and incomplete paths). |
+
+### Contract notes
+
+- `AuditRecord` is frozen and `extra="forbid"`, with `audit_schema_version="1.0"`, UTC-only `created_at`, a v2 bundle, the unmodified `Tier3Trace`, `VersionManifest`, and `report_sha256`.
+- `report_sha256` must be present for `success`/`escalate` and absent for `incomplete`; both directions are enforced by validators.
+- `compute_prompt_digest()` reuses the Phase 5 candidate runner's file-order recipe over `digest`, `cro`, `growth`, `capital`. The prompt modules themselves were not modified, so the digest still describes the evaluated prompt set.
+- Reconstruction rebuilds via `build_report` from the stored bundle and trace values only; it imports no Tier 1/2/3 runner and makes no provider call.
+
+### Verification results (observed)
+
+| Check | Result |
+| --- | --- |
+| `uv run pytest -q` | **567 passed, 5 skipped**, 113 warnings |
+| New tests | 15 passed; total new skips remain 0 |
+| `uv run ruff check .` | All checks passed |
+| `uv run pyright` | 0 errors, 0 warnings, 0 informations |
+| `uv run python scripts/check_module_size.py` | PASS — all files under 1,000 lines |
+| `Tier3Trace` schema | Unchanged — no fields added |
+
+### Falsification
+
+- Byte-identical reconstruction verified for synthetic `success` and `escalate` records.
+- A tampered `report_sha256` raises `ReportIntegrityError` (fails closed).
+- An `incomplete` record reconstructs to `None`; setting a digest on it is rejected at record construction.
+
+### Not yet verified (by design)
+
+- Reconstruction has not yet been exercised against a real `run_tier3` outcome; Stage 4's end-to-end orchestrator will prove that path.
+- Append-only storage, sample profiles, and the CLI remain Stages 3–4.
+
+### Gate
+
+✅ **Passed.** Byte-identical reconstruction; SHA-256 mismatch fails closed; `incomplete` returns `None`; `Tier3Trace` unchanged; Ruff/Pyright/module-size clean. Stage 3 authorized on owner approval.

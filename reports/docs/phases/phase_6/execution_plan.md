@@ -1,6 +1,6 @@
 # Phase 6 — Dashboard & Audit Layer · Execution Plan
 
-**Status:** Stage 0 ✅ Passed (2026-12-11) — Stage 1 authorized.
+**Status:** Stage 1 ✅ Passed (2026-12-12) — Stage 2 authorized on owner approval.
 **Planning baseline:** 2026-12-11 (SDD packages approved; all Phase 6 decisions resolved — Batches 1–3).
 **Phase Implementation Plan:** [`implementation_plan.md`](implementation_plan.md)
 
@@ -47,7 +47,7 @@ Confirm before Stage 0 begins:
 | Stage | Name | Gate (one line) | Falsification |
 | --- | --- | --- | --- |
 | 0 | Pre-Implementation Verification | Baseline suite passes; all required artifacts and approvals confirmed. | — | ✅ Passed 2026-12-11 |
-| 1 | Dual-Block Contracts & Tier 2 `v2` Assembly Path | `v2` bundle preserves all required fields; existing `v1` Tier 2 tests pass unchanged. | Inject `v1`-only Tier 2 path; confirm `accounting_profile` is `None` on the assembled bundle (should be caught by validator). |
+| 1 | Dual-Block Contracts & Tier 2 `v2` Assembly Path | `v2` bundle preserves all required fields; existing `v1` Tier 2 tests pass unchanged. | Inject `v1`-only Tier 2 path; confirm `accounting_profile` is `None` on the assembled bundle (should be caught by validator). | ✅ Passed 2026-12-12 |
 | 2 | `AuditRecord` Envelope & Report Reconstruction Contract | `reconstruct_report` rebuilds byte-identical `Tier3Report.markdown` from stored record alone; SHA-256 mismatch fails closed. | — |
 | 3 | Append-Only SQLite `AuditStore` with Integrity Verification | Tampered `record_sha256` fails on read; `UPDATE`/`DELETE` aborted by DB triggers. | Tamper stored `audit_record_json`; confirm read raises integrity error. |
 | 4 | End-to-End Orchestrator, Sample Profiles & CLI | End-to-end offline run persists a valid `AuditRecord`; CLI `assess`/`list`/`reconstruct` work without provider keys. | — |
@@ -122,6 +122,8 @@ Feature SDD locations:
 **Falsification:** Before writing the full `run_v2_simulation_pipeline`, call `run_simulation_pipeline` with an `accounting_profile`-carrying request and confirm it drops `accounting_profile` on the assembled bundle (reproduces the known defect); then verify `run_v2_simulation_pipeline` does not.
 
 **Gate:** All new tests pass; all pre-existing `src/tier2_simulation/` tests pass unchanged (zero regressions); Ruff/Pyright clean; `run_v2_simulation_pipeline` assembles a bundle where `accounting_profile is not None`.
+
+**Gate status: ✅ Passed 2026-12-12** — `552 passed, 5 skipped`; full evidence in [`stages_evidence.md`](stages_evidence.md).
 
 ---
 
@@ -326,7 +328,7 @@ To be completed at Stage 8 with actual evidence; not marked complete until obser
 | Stage | Name | Primary Deliverable | ADRs Implemented | Gate | Status |
 | --- | --- | --- | --- | --- | --- |
 | 0 | Pre-Implementation Verification | Confirmed clean baseline; all preconditions checked | — | Baseline suite passes; no Phase 6 code exists | ✅ Passed 2026-12-11 |
-| 1 | Dual-Block Contracts & Tier 2 `v2` Assembly Path | `AssessmentRequest`, `Tier1Scorer`, `run_v2_simulation_pipeline` | `D6-01`, `D6-01a` | `v2` fields preserved; `v1` tests unchanged | Not started |
+| 1 | Dual-Block Contracts & Tier 2 `v2` Assembly Path | `AssessmentRequest`, `Tier1Scorer`, `run_v2_simulation_pipeline` | `D6-01`, `D6-01a` | `v2` fields preserved; `v1` tests unchanged | ✅ Passed 2026-12-12 |
 | 2 | `AuditRecord` Envelope & Reconstruction Contract | `AuditRecord`, `VersionManifest`, `reconstruct_report` | `D6-02` | Byte-identical reconstruction; SHA-256 fails closed | Not started |
 | 3 | Append-Only SQLite `AuditStore` | `AuditStore`, `audit_runs` table, DB triggers, SHA-256 verification | `D6-03` | Tamper falsification raises; triggers abort mutations | Not started |
 | 4 | End-to-End Orchestrator, Sample Profiles & CLI | `run_assessment`, sample profiles, `assess`/`list`/`reconstruct` CLI | — | Offline end-to-end green; `P6-01` complete | Not started |

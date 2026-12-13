@@ -345,3 +345,72 @@
 
 ✅ **Passed 2026-12-13 (one environmental gap).** `create_app` builds with injected fakes; `/health` reports dependency readiness, run count, and governance without secrets; `jinja2` is confined to the `dashboard` group and absent from the frozen lean sync; `Dockerfile` and `test_container.py` are unchanged; full suite green with `0` new skips; Ruff/Pyright/module-size clean. Docker image rebuild remains unverified because the daemon was unavailable.
 
+---
+
+## Stage 6 - JSON API, HTML Views & Escalation Queue
+
+**Date:** 2026-12-13
+**Baseline:** Stage 5 at `b9e0622`; changes below are uncommitted pending authorization.
+
+### Owner decisions resolved before implementation
+
+| Conflict / boundary | Decision |
+| --- | --- |
+| Integrity/hash mismatch status (`spec.md` `422` vs. execution plan Stage 6 action `409`) | **`422` per the approved feature spec.** Stage 6 action 1 was corrected to `422`; no approved feature behavior changed. |
+| `POST /api/v1/assessments` default wiring | **Inject an assessment runner; default app returns typed `503`.** Live/replay mode wiring remains Stage 7 (`P6B-T04`/`T07`). |
+
+### Delivered
+
+| Artifact | Change |
+| --- | --- |
+| `src/dashboard/api.py` | Read-only JSON API: `POST /api/v1/assessments` (injected runner), `GET /api/v1/presets`, `/api/v1/runs` with `all`/`success`/`escalate`/`incomplete`/`needs_review` filters, `/api/v1/runs/{run_id}`, `/trace`, and `/reconstruct`. `incomplete` returns `report: null`; unknown runs `404`; integrity/reconstruction failures `422`; store/runner gaps `503`; duplicate run `409`. No response model has an approval field. |
+| `src/dashboard/records.py` | Non-secret read projections shared by API and views; `needs_review` merges `escalate` + `incomplete`, newest-first with stable `run_id` tie-break. |
+| `src/dashboard/views.py` | Home/submission view (preset load, 11 accounting edits, optional Tier 3 fields, full JSON path), read-only queue, report detail, trace/reconstruction page, and escaped error page. |
+| `src/dashboard/templates/*.html` | Shared Base layout with persistent governance footer (A-04 Brier `0.022884`, optimistic `0.020766`, `provisional-phase5`, `Gate 4 not passed`, INV-10); report, queue, trace, error pages. No `|safe` anywhere. |
+| `src/dashboard/static/app.js`, `styles.css` | Preset fill, provenance/synthetic tagging for Tier 3 edits, submission, and verify/reconstruct action. External script only (no inline script under CSP). |
+| `src/dashboard/app.py` | Registers API/views, adds security headers (`X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, CSP), typed exception handlers, and `orchestrator=` injection. |
+| `src/dashboard/dependencies.py`, `schemas.py` | `AssessmentRunner` protocol, checked-in presets, and response models for presets, runs, report, trace, reconstruction, and typed errors. |
+| `tests/unit/conftest.py` | Hermetic fixtures: `tmp_path` `AuditStore`, fake Tier 1 scorer, scripted gateway, real `run_assessment`, and app factory. |
+| `tests/unit/test_dashboard_api.py`, `test_dashboard_views.py`, `test_dashboard_security.py` | API status/filter/reconstruction coverage; all required report fields; incomplete handling; XSS, headers, read-only route surface, secret hygiene, and no-approval-wording checks. |
+
+### Contract notes
+
+- `POST /api/v1/assessments` accepts the validated `AssessmentRequest`; the injected runner owns Tier 1 -> Tier 2 -> Tier 3 execution. The default build fails closed with `execution_not_configured` and writes no record.
+- Pre-Tier 3 runner failures return typed `503` with no `AuditRecord`; the API does not infer or synthesize an outcome.
+- Run summaries expose only `run_id`, `created_at`, `company_id`, status, review flag, execution mode, `report_sha256`, and reason codes.
+- `needs_review` is a filter, not a stored status: it merges `escalate` and `incomplete` and never resolves either.
+- `Dockerfile` and `tests/integration/test_container.py` remain byte-unchanged.
+
+### Verification results (observed)
+
+| Check | Result |
+| --- | --- |
+| `uv run pytest tests/unit/test_dashboard_app.py tests/unit/test_dashboard_api.py tests/unit/test_dashboard_views.py tests/unit/test_dashboard_security.py -q` | **33 passed** |
+| Dashboard coverage (`--cov=src.dashboard`) | `api.py` **95%**, `app.py` **92%**, `dependencies.py` **91%**, total **95.91%** |
+| `uv run pytest -q` | **632 passed, 5 skipped**, 113 warnings (99.22 s) |
+| Skip breakdown | Same 5 environmental/pre-existing skips (3 Docker-daemon container tests, 1 opt-in live-provider smoke, 1 pre-existing doc-label); **0 new skips** |
+| `uv run ruff check .` | All checks passed |
+| `uv run pyright` | 0 errors, 0 warnings, 0 informations |
+| `uv run python scripts/check_module_size.py` | PASS - all files under 1,000 lines |
+| `git diff -- Dockerfile tests/integration/test_container.py` | Empty |
+
+### Falsification
+
+- `<script>alert(1)</script>` in `company_id`/`limitations` and `<img src=x onerror=alert(1)>` in `rationale` render as escaped text; neither payload appears raw and neither tag is emitted.
+- A stored record with a tampered `record_sha256` returns HTTP `422` `integrity_error` and never renders unverified prose.
+- `POST /api/v1/assessments` without a configured runner returns `503` `execution_not_configured` and leaves `count_runs() == 0`.
+- A request missing `accounting_profile` returns `422` and persists nothing.
+- OpenAPI inspection shows exactly one mutation route: `POST /api/v1/assessments`.
+- Queue filtering excludes `success`; `needs_review` returns `escalate` + `incomplete`; unknown filters return `400` in HTML and `422` in the API.
+- No rendered page or API payload contains `api_key`, `apikey`, `bearer `, `password`, or `secret`; no approval wording or `approved` field appears.
+
+### Not yet verified (by design)
+
+- Live `live_gateway` execution, scripted `offline_replay` fixture lookup, mode rejection behavior, and per-page replay badges arrive in Stage 7 (`P6B-T04`); Stage 6's default submission path intentionally returns `503`.
+- Docker image rebuild remains unverified because the local daemon was unavailable; `Dockerfile` is unchanged and lean-sync evidence is recorded at Stage 5.
+- `D6-05a` pacing evidence remains unresolved; `call_delay_s` default remains `0.0`.
+
+### Gate
+
+✅ **Passed 2026-12-13.** API and HTML tests pass offline; XSS falsification payloads render escaped; `incomplete` never synthesizes verdicts; escalation queue filters correctly; INV-10 and A-04/Gate 4 disclosures are visible; no approval field exists; only submission mutates; full suite green with `0` new skips; Ruff/Pyright/module-size clean.
+

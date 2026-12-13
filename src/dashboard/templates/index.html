@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+{% block title %}Assessments · ACRAS{% endblock %}
+{% block content %}
+<section>
+  <h1>New assessment</h1>
+  <p class="muted">
+    Select a checked-in sample preset to load its 94 Tier 1 features, then adjust
+    the 11 accounting amounts or the optional Tier 3 fields. The two blocks stay
+    independent: accounting values never generate Tier 1 features.
+  </p>
+
+  <form id="assessment-form">
+    <label>
+      Sample preset
+      <select id="preset-select">
+        {% for preset in presets %}
+        <option value="{{ preset.preset_id }}" data-profile="{{ preset.profile | tojson | forceescape }}">
+          {{ preset.preset_id }} — {{ preset.description }}
+        </option>
+        {% endfor %}
+      </select>
+    </label>
+
+    <label>
+      Company ID
+      <input id="company-id" name="company_id" required>
+    </label>
+
+    <label>
+      Execution mode
+      <select id="execution-mode" name="execution_mode">
+        <option value="offline_replay">offline_replay</option>
+        <option value="live_gateway">live_gateway</option>
+      </select>
+    </label>
+
+    <fieldset>
+      <legend>Accounting amounts (11)</legend>
+      {% for key in accounting_keys %}
+      <label class="grid-row">
+        <span>{{ key }}</span>
+        <input class="accounting-field" data-key="{{ key }}" type="number" step="any" required>
+      </label>
+      {% endfor %}
+    </fieldset>
+
+    <fieldset>
+      <legend>Optional Tier 3 fields</legend>
+      <label class="grid-row">
+        <span>covenant_flags (comma separated)</span>
+        <input id="covenant-flags" type="text">
+      </label>
+      <label class="grid-row">
+        <span>revenue_growth_rate</span>
+        <input id="revenue-growth-rate" type="number" step="any">
+      </label>
+      <label class="grid-row">
+        <span>pipeline_value_estimate</span>
+        <input id="pipeline-value-estimate" type="number" step="any">
+      </label>
+      <label class="grid-row">
+        <span>concentration_flag</span>
+        <select id="concentration-flag">
+          <option value="">(not supplied)</option>
+          <option value="true">true</option>
+          <option value="false">false</option>
+        </select>
+      </label>
+      <p class="muted">
+        Cleared fields are tagged <code>synthetic</code> with an explicit
+        assumption; supplied fields are tagged <code>observed</code>.
+      </p>
+    </fieldset>
+
+    <label>
+      Full dual-block JSON (optional; overrides the fields above)
+      <textarea id="json-payload" rows="10" placeholder='{"company_id": "...", "raw_features": {...}, "accounting_profile": {...}}'></textarea>
+    </label>
+
+    <button type="submit">Submit assessment</button>
+  </form>
+</section>
+
+<section>
+  <h2>Recent runs</h2>
+  {% if recent_runs %}
+  <table>
+    <thead>
+      <tr><th>Created (UTC)</th><th>Company</th><th>Status</th><th>Review</th><th>Mode</th><th></th></tr>
+    </thead>
+    <tbody>
+      {% for row in recent_runs %}
+      <tr>
+        <td>{{ row.summary.created_at }}</td>
+        <td>{{ row.summary.company_id }}</td>
+        <td><span class="status status-{{ row.summary.status }}">{{ row.summary.status }}</span></td>
+        <td>{{ "required" if row.summary.human_review_required else "not required" }}</td>
+        <td><span class="mode">{{ row.mode_badge }}</span></td>
+        <td><a href="/runs/{{ row.summary.run_id }}">Open</a></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="muted">No runs recorded yet.</p>
+  {% endif %}
+</section>
+{% endblock %}

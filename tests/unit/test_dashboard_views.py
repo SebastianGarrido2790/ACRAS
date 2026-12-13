@@ -1,0 +1,157 @@
+"""Stage 6 HTML view tests: submission, queue, report detail, trace, errors.
+
+Governed by:
+    P6-02-FR-06..12, FR-14, FR-15 (`002-risk-dashboard-api/spec.md`).
+    D6-03a: read-only escalation surfacing; no disposition control.
+    INV-10: every page states that the system is decision support only.
+
+Views are rendered with `TestClient` over a `tmp_path` store and scripted runs.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Callable
+
+from fastapi import FastAPI
+from fastapi.testclient import TestClient
+
+BuildApp = Callable[..., FastAPI]
+SeedRun = Callable[..., str]
+
+
+def test_home_renders_presets_form_and_governance(build_app: BuildApp) -> None:
+    with TestClient(build_app()) as client:
+        response = client.get("/")
+
+    assert response.status_code == 200
+    text = response.text
+    assert "New assessment" in text
+    assert "sme-manufacturing-stable" in text
+    assert "sme-retail-stressed" in text
+    assert "0.022884" in text
+    assert "provisional-phase5" in text
+    assert "does not approve loans" in text
+    assert response.headers["x-content-type-options"] == "nosniff"
+    assert response.headers["x-frame-options"] == "DENY"
+    assert "default-src 'self'" in response.headers["content-security-policy"]
+
+
+def test_queue_surfaces_escalate_and_incomplete(
+    build_app: BuildApp, seed_run: SeedRun
+) -> None:
+    seed_run("success")
+    escalate = seed_run("escalate")
+    incomplete = seed_run("incomplete")
+
+    with TestClient(build_app()) as client:
+        response = client.get("/queue")
+
+    assert response.status_code == 200
+    text = response.text
+    assert escalate in text
+    assert incomplete in text
+    assert "divergence_threshold" in text
+    assert "gateway_failure" in text
+    assert "OFFLINE REPLAY - NOT LIVE LLM INFERENCE" in text
+    assert "read-only" in text.lower()
+    assert "human review" in text.lower()
+
+
+def test_queue_filter_excludes_success(
+    build_app: BuildApp, seed_run: SeedRun
+) -> None:
+    success = seed_run("success")
+    escalate = seed_run("escalate")
+
+    with TestClient(build_app()) as client:
+        response = client.get("/queue?status=escalate")
+
+    assert response.status_code == 200
+    assert escalate in response.text
+    assert success not in response.text
+
+
+def test_queue_rejects_unknown_filter(build_app: BuildApp) -> None:
+    with TestClient(build_app()) as client:
+        response = client.get("/queue?status=bogus")
+
+    assert response.status_code == 400
+    assert "Unknown queue filter" in response.text
+
+
+def test_report_detail_renders_every_required_field(
+    build_app: BuildApp, seed_run: SeedRun
+) -> None:
+    run_id = seed_run("escalate")
+
+    with TestClient(build_app()) as client:
+        response = client.get(f"/runs/{run_id}")
+
+    assert response.status_code == 200
+    text = response.text
+    assert "Tier 1 PD" in text
+    assert "Tier 1 credit rating" in text
+    assert "Tier 2 PD band (P10 / P50 / P90)" in text
+    assert "Divergence" in text
+    assert "Tier 1 confidence" in text
+    assert "Financial ratios" in text
+    assert "Provenance" in text
+    assert "CRO" in text
+    assert "Growth" in text
+    assert "Capital" in text
+    assert "RATIONALE-CRO" in text
+    assert "LIMITATION-CRO" in text
+    assert "divergence_threshold" in text
+    assert "HUMAN REVIEW REQUIRED" in text
+    assert "0.022884" in text
+    assert "Gate 4 not passed" in text
+    assert "does not approve loans" in text
+    assert "OFFLINE REPLAY - NOT LIVE LLM INFERENCE" in text
+
+
+def test_incomplete_detail_shows_no_report(
+    build_app: BuildApp, seed_run: SeedRun
+) -> None:
+    run_id = seed_run("incomplete")
+
+    with TestClient(build_app()) as client:
+        response = client.get(f"/runs/{run_id}")
+
+    assert response.status_code == 200
+    text = response.text
+    assert "INCOMPLETE" in text
+    assert "No report generated" in text
+    assert "gateway_failure" in text
+    assert "RATIONALE-CRO" not in text
+    assert "Deterministic report" not in text
+
+
+def test_trace_view_renders_manifest_bounds_and_verify_action(
+    build_app: BuildApp, seed_run: SeedRun
+) -> None:
+    run_id = seed_run("success")
+
+    with TestClient(build_app()) as client:
+        response = client.get(f"/runs/{run_id}/trace")
+
+    assert response.status_code == 200
+    text = response.text
+    assert "Version manifest" in text
+    assert "Tier 3 prompt version" in text
+    assert "Tier 1 conservative CV Brier" in text
+    assert "Bounds" in text
+    assert "Gateway calls" in text
+    assert "Provider attempts" in text
+    assert "fake-provider" in text
+    assert "Verify &amp; Reconstruct" in text
+    assert f'data-run-id="{run_id}"' in text
+    assert "0.022884" in text
+
+
+def test_unknown_run_renders_404_page(build_app: BuildApp) -> None:
+    with TestClient(build_app()) as client:
+        response = client.get("/runs/missing-run")
+
+    assert response.status_code == 404
+    assert "Audit record not found" in response.text
+    assert "does not approve loans" in response.text

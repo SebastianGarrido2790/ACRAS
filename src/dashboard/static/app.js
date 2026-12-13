@@ -1,0 +1,229 @@
+"use strict";
+
+function element(id) {
+  return document.getElementById(id);
+}
+
+function showFlash(message) {
+  const flash = element("flash");
+  if (!flash) {
+    return;
+  }
+  flash.textContent = message;
+  flash.hidden = false;
+}
+
+function clearFlash() {
+  const flash = element("flash");
+  if (flash) {
+    flash.hidden = true;
+    flash.textContent = "";
+  }
+}
+
+function currentProfile() {
+  const select = element("preset-select");
+  if (!select || !select.value) {
+    return null;
+  }
+  const option = select.options[select.selectedIndex];
+  const raw = option.getAttribute("data-profile");
+  return raw ? JSON.parse(raw) : null;
+}
+
+function fillForm(profile) {
+  if (!profile) {
+    return;
+  }
+  const company = element("company-id");
+  if (company) {
+    company.value = profile.company_id || "";
+  }
+  document.querySelectorAll(".accounting-field").forEach((input) => {
+    const value = (profile.accounting_profile || {})[input.dataset.key];
+    input.value = value === undefined || value === null ? "" : String(value);
+  });
+  const flags = (profile.covenant_flags || []).join(", ");
+  if (element("covenant-flags")) {
+    element("covenant-flags").value = flags;
+  }
+  if (element("revenue-growth-rate")) {
+    element("revenue-growth-rate").value =
+      profile.revenue_growth_rate === null ||
+      profile.revenue_growth_rate === undefined
+        ? ""
+        : String(profile.revenue_growth_rate);
+  }
+  if (element("pipeline-value-estimate")) {
+    element("pipeline-value-estimate").value =
+      profile.pipeline_value_estimate === null ||
+      profile.pipeline_value_estimate === undefined
+        ? ""
+        : String(profile.pipeline_value_estimate);
+  }
+  if (element("concentration-flag")) {
+    element("concentration-flag").value =
+      profile.concentration_flag === null ||
+      profile.concentration_flag === undefined
+        ? ""
+        : String(profile.concentration_flag);
+  }
+  element("json-payload").value = "";
+}
+
+function optionalNumber(id) {
+  const input = element(id);
+  if (!input || input.value.trim() === "") {
+    return null;
+  }
+  const parsed = Number(input.value);
+  return Number.isFinite(parsed) ? parsed : null;
+}
+
+function buildFromFields(profile) {
+  const payload = JSON.parse(JSON.stringify(profile));
+  payload.company_id = element("company-id").value.trim();
+  payload.execution_mode = element("execution-mode").value;
+
+  const accounting = {};
+  document.querySelectorAll(".accounting-field").forEach((input) => {
+    accounting[input.dataset.key] = Number(input.value);
+  });
+  payload.accounting_profile = accounting;
+
+  const provenance = Object.assign({}, payload.provenance || {});
+  const assumptions = Object.assign({}, payload.synthetic_assumptions || {});
+
+  const flagsText = element("covenant-flags").value.trim();
+  payload.covenant_flags = flagsText
+    ? flagsText.split(",").map((flag) => flag.trim()).filter(Boolean)
+    : [];
+  const growth = optionalNumber("revenue-growth-rate");
+  const pipeline = optionalNumber("pipeline-value-estimate");
+  const concentrationValue = element("concentration-flag").value;
+
+  payload.revenue_growth_rate = growth;
+  payload.pipeline_value_estimate = pipeline;
+  payload.concentration_flag =
+    concentrationValue === "" ? null : concentrationValue === "true";
+
+  const supplied = {
+    covenant_flags: payload.covenant_flags.length > 0,
+    revenue_growth_rate: growth !== null,
+    pipeline_value_estimate: pipeline !== null,
+    concentration_flag: concentrationValue !== "",
+  };
+
+  Object.entries(supplied).forEach(([key, isSupplied]) => {
+    if (isSupplied) {
+      provenance[key] = "observed";
+      delete assumptions[key];
+    } else {
+      provenance[key] = "synthetic";
+      if (!assumptions[key]) {
+        assumptions[key] = "Not supplied; treated as unavailable for this run.";
+      }
+    }
+  });
+
+  payload.provenance = provenance;
+  payload.synthetic_assumptions = assumptions;
+  return payload;
+}
+
+function submitAssessment(event) {
+  event.preventDefault();
+  clearFlash();
+
+  let payload;
+  try {
+    const raw = element("json-payload").value.trim();
+    if (raw) {
+      payload = JSON.parse(raw);
+      payload.execution_mode = element("execution-mode").value;
+    } else {
+      const profile = currentProfile();
+      if (!profile) {
+        showFlash("Select a sample preset or paste a full JSON payload.");
+        return;
+      }
+      payload = buildFromFields(profile);
+    }
+  } catch (error) {
+    showFlash("Invalid JSON payload: " + error.message);
+    return;
+  }
+
+  fetch("/api/v1/assessments", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  })
+    .then(async (response) => {
+      const body = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        const detail =
+          body && body.detail
+            ? typeof body.detail === "string"
+              ? body.detail
+              : JSON.stringify(body.detail)
+            : "Assessment failed.";
+        throw new Error(detail);
+      }
+      return body;
+    })
+    .then((body) => {
+      window.location.assign("/runs/" + encodeURIComponent(body.run_id));
+    })
+    .catch((error) => {
+      showFlash(error.message);
+    });
+}
+
+function verifyReconstruction(event) {
+  const button = event.currentTarget;
+  const runId = button.getAttribute("data-run-id");
+  const result = element("verify-result");
+  if (!result) {
+    return;
+  }
+  result.textContent = "Verifying…";
+  fetch("/api/v1/runs/" + encodeURIComponent(runId) + "/reconstruct")
+    .then(async (response) => {
+      const body = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        throw new Error(
+          body && body.detail ? String(body.detail) : "Reconstruction failed."
+        );
+      }
+      return body;
+    })
+    .then((body) => {
+      if (body.report === null) {
+        result.textContent = "No report exists for this incomplete run.";
+        return;
+      }
+      result.textContent = body.verified
+        ? "Verified: reconstructed report matches the stored SHA-256."
+        : "Integrity failure: reconstruction did not verify.";
+    })
+    .catch((error) => {
+      result.textContent = "Integrity failure: " + error.message;
+    });
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  const select = element("preset-select");
+  if (select) {
+    select.addEventListener("change", () => fillForm(currentProfile()));
+    fillForm(currentProfile());
+  }
+  const form = element("assessment-form");
+  if (form) {
+    form.addEventListener("submit", submitAssessment);
+  }
+  const verify = element("verify-button");
+  if (verify) {
+    verify.addEventListener("click", verifyReconstruction);
+  }
+});

@@ -17,18 +17,29 @@ module-level instance and exists solely as the ASGI entrypoint.
 from __future__ import annotations
 
 import logging
-from collections.abc import AsyncIterator
+import sqlite3
+from collections.abc import AsyncIterator, Awaitable, Callable
 from contextlib import asynccontextmanager
 from pathlib import Path
 
-from fastapi import FastAPI, Response
+from fastapi import FastAPI, Request, Response
+from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
-from src.assessment.audit_store import AuditStore
+from src.assessment.audit_store import (
+    AuditIntegrityError,
+    AuditStore,
+    AuditStoreError,
+    DuplicateRunError,
+    RecordNotFoundError,
+)
+from src.assessment.reconstruct import ReconstructionError
 from src.assessment.tier1_client import Tier1Scorer
 from src.config.loader import AppConfig
+from src.dashboard import api, views
 from src.dashboard.dependencies import (
+    AssessmentRunner,
     DashboardDependencies,
     GatewayFactory,
     build_dependencies,
@@ -52,6 +63,7 @@ def create_app(
     scorer: Tier1Scorer | None = None,
     settings: AppConfig | None = None,
     gateway_factory: GatewayFactory | None = None,
+    orchestrator: AssessmentRunner | None = None,
 ) -> FastAPI:
     """Build the dashboard app with concrete defaults or injected collaborators."""
     dependencies = build_dependencies(
@@ -59,6 +71,7 @@ def create_app(
         scorer=scorer,
         settings=settings,
         gateway_factory=gateway_factory,
+        orchestrator=orchestrator,
     )
 
     @asynccontextmanager
@@ -84,6 +97,23 @@ def create_app(
 
     app.mount("/static", StaticFiles(directory=str(_STATIC_DIR)), name="static")
 
+    @app.middleware("http")
+    async def security_headers(
+        request: Request, call_next: Callable[[Request], Awaitable[Response]]
+    ) -> Response:
+        response = await call_next(request)
+        headers = response.headers
+        headers.setdefault("X-Content-Type-Options", "nosniff")
+        headers.setdefault("X-Frame-Options", "DENY")
+        headers.setdefault("Referrer-Policy", "no-referrer")
+        headers.setdefault(
+            "Content-Security-Policy",
+            "default-src 'self'; script-src 'self'; style-src 'self'; "
+            "img-src 'self' data:; connect-src 'self'; object-src 'none'; "
+            "base-uri 'none'; frame-ancestors 'none'; form-action 'self'",
+        )
+        return response
+
     @app.get("/health", response_model=HealthResponse, tags=["health"])
     def health(response: Response) -> HealthResponse:
         """Report dependency readiness and governance context; 503 if degraded."""
@@ -91,7 +121,74 @@ def create_app(
         response.status_code = 200 if payload.ready else 503
         return payload
 
+    @app.exception_handler(RecordNotFoundError)
+    async def not_found(request: Request, exc: RecordNotFoundError) -> Response:
+        return _error_response(request, 404, "not_found", "Audit record not found.")
+
+    @app.exception_handler(AuditIntegrityError)
+    async def integrity(request: Request, exc: AuditIntegrityError) -> Response:
+        return _error_response(
+            request,
+            422,
+            "integrity_error",
+            "Stored audit record failed integrity verification.",
+        )
+
+    @app.exception_handler(ReconstructionError)
+    async def reconstruction(request: Request, exc: ReconstructionError) -> Response:
+        return _error_response(
+            request,
+            422,
+            "reconstruction_error",
+            "Stored report could not be reconstructed and verified.",
+        )
+
+    @app.exception_handler(DuplicateRunError)
+    async def duplicate(request: Request, exc: DuplicateRunError) -> Response:
+        return _error_response(
+            request, 409, "duplicate_run", "A run with this identifier already exists."
+        )
+
+    @app.exception_handler(AuditStoreError)
+    async def store_error(request: Request, exc: AuditStoreError) -> Response:
+        return _error_response(
+            request, 503, "store_unavailable", "Audit store is unavailable."
+        )
+
+    @app.exception_handler(sqlite3.Error)
+    async def sqlite_error(request: Request, exc: sqlite3.Error) -> Response:
+        _LOGGER.warning("audit_store_failure category=%s", type(exc).__name__)
+        return _error_response(
+            request, 503, "store_unavailable", "Audit store is unavailable."
+        )
+
+    app.include_router(api.router)
+    app.include_router(views.router)
+
     return app
+
+
+def _error_response(
+    request: Request, status_code: int, category: str, detail: str
+) -> Response:
+    """Render a typed JSON error for API paths and an escaped page for views."""
+    _LOGGER.warning("dashboard_error category=%s status=%s", category, status_code)
+    if request.url.path.startswith("/api/"):
+        return JSONResponse(
+            status_code=status_code,
+            content={"detail": detail, "category": category},
+        )
+    templates: Jinja2Templates = request.app.state.templates
+    return templates.TemplateResponse(
+        request=request,
+        name="error.html",
+        context={
+            "request": request,
+            "status_code": status_code,
+            "message": detail,
+        },
+        status_code=status_code,
+    )
 
 
 def _health_payload(dependencies: DashboardDependencies) -> HealthResponse:

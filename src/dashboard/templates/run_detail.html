@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+{% block title %}{{ summary.company_id }} · ACRAS{% endblock %}
+{% block content %}
+<section>
+  <p><a href="/queue">← Back to queue</a></p>
+  <h1>{{ summary.company_id }}</h1>
+  <p>
+    <span class="status status-{{ summary.status }}">{{ summary.status }}</span>
+    <span class="mode">{{ mode_badge }}</span>
+    <span class="review">
+      {{ "HUMAN REVIEW REQUIRED" if summary.human_review_required else "No escalation triggered" }}
+    </span>
+  </p>
+  <p class="muted">
+    Run <code>{{ summary.run_id }}</code> · {{ summary.created_at }} ·
+    <a href="/runs/{{ summary.run_id }}/trace">Inspect trace &amp; verify reconstruction</a>
+  </p>
+
+  {% if summary.status == "incomplete" %}
+  <div class="alert alert-incomplete">
+    <strong>INCOMPLETE — HUMAN REVIEW REQUIRED.</strong>
+    <p>No report generated. No partial verdicts are synthesized.</p>
+    <ul class="reasons">
+      {% for reason in summary.reasons %}<li><code>{{ reason }}</code></li>{% endfor %}
+    </ul>
+  </div>
+  {% endif %}
+
+  {% if report %}
+  <h2>Evidence summary</h2>
+  <dl class="facts">
+    <dt>Tier 1 PD</dt>
+    <dd>{{ '%.6f'|format(report.pd) if report.pd is not none else 'n/a' }}</dd>
+    <dt>Tier 1 credit rating</dt>
+    <dd>{{ report.credit_rating or 'n/a' }}</dd>
+    <dt>Tier 2 PD band (P10 / P50 / P90)</dt>
+    <dd>
+      {{ '%.6f'|format(report.pd_band_p10) if report.pd_band_p10 is not none else 'n/a' }}
+      /
+      {{ '%.6f'|format(report.pd_band_p50) if report.pd_band_p50 is not none else 'n/a' }}
+      /
+      {{ '%.6f'|format(report.pd_band_p90) if report.pd_band_p90 is not none else 'n/a' }}
+    </dd>
+    <dt>Divergence</dt>
+    <dd>
+      {{ '%.6f'|format(report.divergence) }} (threshold
+      {{ '%.6f'|format(report.divergence_threshold) }})
+    </dd>
+    <dt>Tier 1 confidence ({{ report.tier1_confidence_proxy }})</dt>
+    <dd>{{ '%.6f'|format(report.tier1_confidence) }}</dd>
+  </dl>
+
+  <h2>Financial ratios</h2>
+  {% if record.bundle.financial_ratios %}
+  <table>
+    <thead><tr><th>Ratio</th><th>Value</th></tr></thead>
+    <tbody>
+      {% for name, value in record.bundle.financial_ratios | dictsort %}
+      <tr><td>{{ name }}</td><td>{{ '%.6f'|format(value) }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="muted">No financial ratios available.</p>
+  {% endif %}
+
+  <h2>Provenance</h2>
+  {% if record.bundle.provenance %}
+  <table>
+    <thead><tr><th>Field</th><th>Tag</th><th>Synthetic assumption</th></tr></thead>
+    <tbody>
+      {% for field, tag in record.bundle.provenance | dictsort %}
+      <tr>
+        <td>{{ field }}</td>
+        <td><code>{{ tag }}</code></td>
+        <td>
+          {% set assumption = (record.bundle.synthetic_assumptions or {}).get(field) %}
+          {{ assumption if assumption else '—' }}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="muted">No provenance tags recorded.</p>
+  {% endif %}
+
+  <h2>Escalation reasons</h2>
+  {% if report.reasons %}
+  <ul class="reasons">
+    {% for reason in report.reasons %}<li><code>{{ reason }}</code></li>{% endfor %}
+  </ul>
+  {% else %}
+  <p class="muted">No escalation reasons. This is a convergence state, not loan approval.</p>
+  {% endif %}
+
+  <h2>Persona interpretations</h2>
+  {% for block in report.personas %}
+  <article class="persona">
+    <h3>{{ block.label }} — {{ block.recommendation }}</h3>
+    <p class="muted">
+      lean {{ '%.6f'|format(block.lean) }} · confidence
+      {{ '%.6f'|format(block.confidence) }}
+    </p>
+    <blockquote>{{ block.rationale }}</blockquote>
+    <p>
+      <strong>Limitations:</strong>
+      {% if block.limitations %}{{ block.limitations | join('; ') }}{% else %}none stated{% endif %}
+    </p>
+  </article>
+  {% endfor %}
+
+  <h2>Deterministic report</h2>
+  <p class="muted">
+    Reconstructed from the stored record and verified against
+    <code>{{ summary.report_sha256 }}</code>.
+  </p>
+  <pre class="markdown">{{ report.markdown }}</pre>
+  {% elif summary.status != "incomplete" %}
+  <p class="muted">No report available.</p>
+  {% endif %}
+</section>
+{% endblock %}

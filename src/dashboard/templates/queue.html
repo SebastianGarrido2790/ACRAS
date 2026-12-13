@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Escalation queue · ACRAS{% endblock %}
+{% block content %}
+<section>
+  <h1>Escalation &amp; review queue</h1>
+  <p class="muted">
+    Read-only view. <code>escalate</code> and <code>incomplete</code> outcomes
+    always require human review; the queue records no disposition.
+  </p>
+
+  <nav class="filters">
+    {% for option in filters %}
+    <a href="/queue?status={{ option }}"
+       class="{{ 'active' if option == status_filter else '' }}">{{ option }}</a>
+    {% endfor %}
+  </nav>
+
+  {% if runs %}
+  <table>
+    <thead>
+      <tr>
+        <th>Created (UTC)</th><th>Company</th><th>Status</th><th>Review</th>
+        <th>Reasons</th><th>Mode</th><th></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for row in runs %}
+      <tr>
+        <td>{{ row.summary.created_at }}</td>
+        <td>{{ row.summary.company_id }}</td>
+        <td><span class="status status-{{ row.summary.status }}">{{ row.summary.status }}</span></td>
+        <td>{{ "required" if row.summary.human_review_required else "not required" }}</td>
+        <td>
+          {% if row.summary.reasons %}
+          <ul class="reasons">
+            {% for reason in row.summary.reasons %}<li><code>{{ reason }}</code></li>{% endfor %}
+          </ul>
+          {% else %}—{% endif %}
+        </td>
+        <td><span class="mode">{{ row.mode_badge }}</span></td>
+        <td><a href="/runs/{{ row.summary.run_id }}">Open</a></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="muted">No runs match this filter.</p>
+  {% endif %}
+</section>
+{% endblock %}

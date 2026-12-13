@@ -23,6 +23,8 @@ from typing import Any
 
 from src.agents.persona_worker import GatewayCompleter
 from src.assessment.audit_store import AuditStore
+from src.assessment.models import AssessmentRequest
+from src.assessment.profiles import SampleProfile, load_sample_profiles
 from src.assessment.tier1_client import (
     InProcessTier1Scorer,
     Tier1Meta,
@@ -33,6 +35,7 @@ from src.config.loader import AppConfig, load_params
 
 ScorerFactory = Callable[[], Tier1Scorer]
 GatewayFactory = Callable[[], GatewayCompleter]
+AssessmentRunner = Callable[[AssessmentRequest], str]
 
 
 class LazyTier1Scorer:
@@ -83,7 +86,9 @@ class DashboardDependencies:
     config: AppConfig
     audit_store: AuditStore
     scorer: Tier1Scorer
+    presets: dict[str, SampleProfile]
     gateway_factory: GatewayFactory | None = field(default=None)
+    runner: AssessmentRunner | None = field(default=None)
 
 
 def build_dependencies(
@@ -92,13 +97,17 @@ def build_dependencies(
     scorer: Tier1Scorer | None = None,
     settings: AppConfig | None = None,
     gateway_factory: GatewayFactory | None = None,
+    orchestrator: AssessmentRunner | None = None,
+    presets: dict[str, SampleProfile] | None = None,
 ) -> DashboardDependencies:
     """Build concrete defaults only where the caller did not inject a collaborator."""
     return DashboardDependencies(
         config=settings if settings is not None else load_params(),
         audit_store=audit_store if audit_store is not None else AuditStore(),
         scorer=scorer if scorer is not None else LazyTier1Scorer(),
+        presets=presets if presets is not None else load_sample_profiles(),
         gateway_factory=gateway_factory,
+        runner=orchestrator,
     )
 
 
@@ -117,6 +126,7 @@ def scorer_health(scorer: Tier1Scorer) -> tuple[bool, str | None]:
 
 
 __all__ = [
+    "AssessmentRunner",
     "DashboardDependencies",
     "GatewayFactory",
     "LazyTier1Scorer",

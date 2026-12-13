@@ -31,6 +31,154 @@ nav a {
   font-weight: 600;
 }
 
+.muted {
+  opacity: 0.75;
+}
+
+form label,
+form fieldset {
+  display: block;
+  margin: 0.8rem 0;
+}
+
+fieldset {
+  border: 1px solid color-mix(in srgb, currentColor 20%, transparent);
+  padding: 0.75rem 1rem;
+}
+
+.grid-row {
+  display: grid;
+  grid-template-columns: minmax(12rem, 1fr) minmax(12rem, 1fr);
+  gap: 0.75rem;
+  align-items: center;
+  margin: 0.35rem 0;
+}
+
+input,
+select,
+textarea,
+button {
+  font: inherit;
+  padding: 0.35rem 0.5rem;
+}
+
+textarea {
+  width: 100%;
+}
+
+button {
+  cursor: pointer;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 0.75rem 0 1.5rem;
+}
+
+th,
+td {
+  text-align: left;
+  vertical-align: top;
+  padding: 0.4rem 0.5rem;
+  border-bottom: 1px solid color-mix(in srgb, currentColor 15%, transparent);
+}
+
+.status,
+.mode,
+.review {
+  border-radius: 0.25rem;
+  padding: 0.05rem 0.4rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  border: 1px solid currentColor;
+}
+
+.status-success {
+  border-color: #2e7d32;
+}
+
+.status-escalate {
+  border-color: #b26a00;
+}
+
+.status-incomplete {
+  border-color: #b00020;
+}
+
+.filters a {
+  margin-right: 0.75rem;
+}
+
+.filters a.active {
+  font-weight: 700;
+  text-decoration: underline;
+}
+
+.reasons {
+  margin: 0;
+  padding-left: 1.1rem;
+}
+
+.alert {
+  border: 2px solid currentColor;
+  border-radius: 0.35rem;
+  padding: 0.75rem 1rem;
+  margin: 1rem 0;
+}
+
+.alert-incomplete {
+  border-color: #b26a00;
+}
+
+.alert-error {
+  border-color: #b00020;
+}
+
+.flash {
+  border: 2px solid #b00020;
+  border-radius: 0.35rem;
+  padding: 0.75rem 1rem;
+  margin: 1rem 0;
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: minmax(14rem, auto) 1fr;
+  gap: 0.35rem 1rem;
+}
+
+.facts dt {
+  font-weight: 600;
+}
+
+.facts dd {
+  margin: 0;
+}
+
+.persona {
+  border-left: 3px solid color-mix(in srgb, currentColor 30%, transparent);
+  padding-left: 1rem;
+  margin: 1.25rem 0;
+}
+
+.persona blockquote {
+  margin: 0.5rem 0;
+  white-space: pre-wrap;
+}
+
+.markdown {
+  white-space: pre-wrap;
+  overflow-x: auto;
+  padding: 0.75rem;
+  border: 1px solid color-mix(in srgb, currentColor 20%, transparent);
+}
+
+.verify-result {
+  margin-top: 0.75rem;
+  font-weight: 600;
+}
+
 .governance {
   margin-top: 2rem;
   padding-top: 1rem;

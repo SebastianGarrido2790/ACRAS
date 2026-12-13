@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+{% block title %}Trace · {{ summary.company_id }}{% endblock %}
+{% block content %}
+<section>
+  <p><a href="/runs/{{ summary.run_id }}">← Back to report</a></p>
+  <h1>Trace &amp; reconstruction</h1>
+  <p>
+    <span class="status status-{{ summary.status }}">{{ summary.status }}</span>
+    <span class="mode">{{ mode_badge }}</span>
+  </p>
+  <p class="muted">
+    Run <code>{{ summary.run_id }}</code> · correlation
+    <code>{{ record.trace.correlation_id }}</code>
+  </p>
+
+  <h2>Version manifest</h2>
+  <dl class="facts">
+    <dt>Tier 1 model family / version</dt>
+    <dd>{{ record.versions.tier1.model_family }} / {{ record.versions.tier1.model_version }}</dd>
+    <dt>Tier 1 calibration</dt>
+    <dd>
+      {{ record.versions.tier1.calibration_method }}
+      (Brier {{ '%.6f'|format(record.versions.tier1.brier_score) }},
+      ROC AUC {{ '%.6f'|format(record.versions.tier1.roc_auc) }})
+    </dd>
+    <dt>Tier 1 conservative CV Brier</dt>
+    <dd>
+      {{ '%.6f'|format(record.versions.tier1.cv_brier_score) }} —
+      {{ record.versions.tier1.cv_brier_caveat }}
+    </dd>
+    <dt>Tier 3 prompt version / digest</dt>
+    <dd>
+      {{ record.versions.tier3.prompt_version }}
+      <code>{{ record.versions.tier3.prompt_sha256 }}</code>
+    </dd>
+    <dt>Tier 3 calibration</dt>
+    <dd>{{ record.versions.tier3.calibration }}</dd>
+    <dt>Tier 3 routing</dt>
+    <dd>
+      {{ record.versions.tier3.primary_provider }}/{{ record.versions.tier3.primary_model }}
+      → fallback {{ record.versions.tier3.fallback_provider }}/{{ record.versions.tier3.fallback_model }}
+    </dd>
+    <dt>Simulation snapshot</dt>
+    <dd>{{ record.versions.simulation }}</dd>
+  </dl>
+
+  <h2>Bounds</h2>
+  {% set bounds = record.trace.bounds %}
+  <dl class="facts">
+    <dt>Gateway calls</dt>
+    <dd>{{ bounds.gateway_calls }} / {{ bounds.max_gateway_calls }}</dd>
+    <dt>Tokens</dt>
+    <dd>{{ bounds.total_tokens }}</dd>
+    <dt>Elapsed</dt>
+    <dd>{{ '%.2f'|format(bounds.elapsed_s) }}s / {{ '%.2f'|format(bounds.max_elapsed_s) }}s</dd>
+    <dt>Cost</dt>
+    <dd>
+      {% if bounds.cost_unknown %}
+      cost_unknown
+      {% else %}
+      ${{ '%.6f'|format(bounds.total_cost_usd) if bounds.total_cost_usd is not none else '0.000000' }}
+      {% endif %}
+      (cap ${{ '%.4f'|format(bounds.cost_cap_usd) }})
+    </dd>
+    <dt>Breached bounds</dt>
+    <dd>
+      {% if bounds.breached %}{{ bounds.breached | join(', ') }}{% else %}none{% endif %}
+    </dd>
+  </dl>
+
+  <h2>Provider attempts</h2>
+  {% if record.trace.provider_events %}
+  <table>
+    <thead>
+      <tr>
+        <th>Persona</th><th>Attempt</th><th>Provider</th><th>Model</th>
+        <th>Latency (ms)</th><th>Tokens</th><th>Fallback</th><th>Error</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for event in record.trace.provider_events %}
+      <tr>
+        <td>{{ event.persona }}</td>
+        <td>{{ event.attempt }}</td>
+        <td>{{ event.provider or '—' }}</td>
+        <td>{{ event.model or '—' }}</td>
+        <td>{{ '%.1f'|format(event.latency_ms) if event.latency_ms is not none else '—' }}</td>
+        <td>{{ event.usage.total_tokens if event.usage else '—' }}</td>
+        <td>{{ 'yes' if event.fallback_used else 'no' }}</td>
+        <td>{{ event.error_category or '—' }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="muted">No provider attempts recorded.</p>
+  {% endif %}
+
+  <h2>Persona outcomes</h2>
+  <table>
+    <thead><tr><th>Persona</th><th>Verdict</th><th>Failure</th><th>Repair used</th><th>Attempts</th></tr></thead>
+    <tbody>
+      {% for result in record.trace.persona_results %}
+      <tr>
+        <td>{{ result.persona }}</td>
+        <td>{{ result.verdict.recommendation if result.verdict else '—' }}</td>
+        <td>{{ result.failure_reason or '—' }}</td>
+        <td>{{ 'yes' if result.repair_used else 'no' }}</td>
+        <td>{{ result.attempts | length }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <h2>Escalation reasons</h2>
+  {% if record.trace.reasons %}
+  <ul class="reasons">
+    {% for reason in record.trace.reasons %}<li><code>{{ reason }}</code></li>{% endfor %}
+  </ul>
+  {% else %}
+  <p class="muted">No escalation reasons.</p>
+  {% endif %}
+
+  <h2>Verify &amp; reconstruct</h2>
+  <p class="muted">
+    Rebuilds the report from the stored record alone and compares the Markdown
+    SHA-256. Nothing is re-run.
+  </p>
+  <button id="verify-button" type="button" data-run-id="{{ summary.run_id }}">
+    Verify &amp; Reconstruct
+  </button>
+  <div id="verify-result" class="verify-result" role="status"></div>
+</section>
+{% endblock %}

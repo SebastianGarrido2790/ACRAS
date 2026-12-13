@@ -11,8 +11,14 @@ its test surface stay small.
 
 from __future__ import annotations
 
-from pydantic import BaseModel, ConfigDict
+from datetime import datetime
+from typing import Any
 
+from pydantic import BaseModel, ConfigDict, Field
+
+from src.agents.orchestration.escalation import Tier3Status
+from src.agents.orchestration.report import Tier3Report
+from src.assessment.models import AuditRecord, ExecutionMode
 from src.dashboard.governance import GovernanceDisclosure
 
 
@@ -37,4 +43,112 @@ class HealthResponse(BaseModel):
     governance: GovernanceDisclosure
 
 
-__all__ = ["ComponentHealth", "HealthResponse"]
+__all__ = [
+    "AssessmentResponse",
+    "ComponentHealth",
+    "ErrorResponse",
+    "HealthResponse",
+    "PresetListResponse",
+    "PresetSummary",
+    "ReconstructionResponse",
+    "RunDetailResponse",
+    "RunListResponse",
+    "RunSummary",
+    "TraceResponse",
+]
+
+
+class ErrorResponse(BaseModel):
+    """Stable API error shape; never includes paths, prompts, or secrets."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    detail: str
+    category: str
+
+
+class PresetSummary(BaseModel):
+    """One checked-in sample profile exposed to API clients and the UI."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    preset_id: str = Field(min_length=1)
+    description: str = Field(min_length=1)
+    profile: dict[str, Any]
+
+
+class PresetListResponse(BaseModel):
+    """`GET /api/v1/presets` payload."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    presets: tuple[PresetSummary, ...]
+
+
+class RunSummary(BaseModel):
+    """Non-secret, read-only projection of one stored audit record."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    run_id: str = Field(min_length=1)
+    created_at: datetime
+    company_id: str = Field(min_length=1)
+    status: Tier3Status
+    human_review_required: bool
+    execution_mode: ExecutionMode
+    report_sha256: str | None = None
+    reasons: tuple[str, ...] = ()
+
+
+class RunListResponse(BaseModel):
+    """`GET /api/v1/runs` payload with its governance context."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    runs: tuple[RunSummary, ...]
+    governance: GovernanceDisclosure
+
+
+class AssessmentResponse(BaseModel):
+    """`POST /api/v1/assessments` payload; no approval field exists."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    run_id: str = Field(min_length=1)
+    status: Tier3Status
+    human_review_required: bool
+    execution_mode: ExecutionMode
+    report_sha256: str | None = None
+    report: Tier3Report | None = None
+    governance: GovernanceDisclosure
+
+
+class RunDetailResponse(BaseModel):
+    """`GET /api/v1/runs/{run_id}` payload with the verified report."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    run: RunSummary
+    report: Tier3Report | None = None
+    governance: GovernanceDisclosure
+
+
+class TraceResponse(BaseModel):
+    """`GET /api/v1/runs/{run_id}/trace` payload: the immutable record."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    record: AuditRecord
+    governance: GovernanceDisclosure
+
+
+class ReconstructionResponse(BaseModel):
+    """Deterministic reconstruction result and SHA-256 verification status."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    run_id: str = Field(min_length=1)
+    verified: bool | None = None
+    report_sha256: str | None = None
+    report: Tier3Report | None = None
+    governance: GovernanceDisclosure

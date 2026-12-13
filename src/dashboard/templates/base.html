@@ -5,14 +5,19 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{% block title %}ACRAS Risk Dashboard{% endblock %}</title>
     <link rel="stylesheet" href="/static/styles.css">
+    <script src="/static/app.js" defer></script>
   </head>
   <body>
     <header>
       <p class="badge">Decision support only</p>
-      <nav><a href="/">Dashboard</a> <a href="/queue">Escalation queue</a></nav>
+      <nav>
+        <a href="/">Dashboard</a>
+        <a href="/queue">Escalation queue</a>
+      </nav>
     </header>
 
     <main>
+      <div id="flash" class="flash" role="alert" hidden></div>
       {% block content %}{% endblock %}
     </main>
 

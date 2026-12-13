@@ -1,0 +1,184 @@
+"""Read-only JSON API for assessments, runs, traces, and reconstruction.
+
+Governed by:
+    P6-02-FR-01..04 (`002-risk-dashboard-api/spec.md`): submit an
+        `AssessmentRequest`, list presets/runs, read a stored record, inspect its
+        trace, and reconstruct the report deterministically.
+    P6-02-FR-11 / INV-10: no response model carries an approval field.
+    D6-03a (Option 1): read-only surface; no post-run mutation route exists.
+    Stage 6 decision: integrity/hash mismatch returns `422` per the approved
+        feature spec; store failures return `503`; unknown runs return `404`.
+
+Execution-mode wiring (`live_gateway` / `offline_replay`) belongs to Stage 7.
+Stage 6 accepts an injected `runner`; without one, submission fails closed with a
+typed `503` instead of fabricating an outcome.
+"""
+
+from __future__ import annotations
+
+import logging
+from typing import Annotated, cast
+
+from fastapi import APIRouter, Query, Request
+from fastapi.responses import JSONResponse
+
+from src.assessment.audit_store import AuditStore
+from src.assessment.models import AssessmentRequest
+from src.assessment.reconstruct import reconstruct_report
+from src.assessment.tier1_client import Tier1ScoringError
+from src.dashboard.dependencies import DashboardDependencies
+from src.dashboard.governance import governance_disclosure
+from src.dashboard.records import RunFilter, list_records, record_summary
+from src.dashboard.schemas import (
+    AssessmentResponse,
+    PresetListResponse,
+    PresetSummary,
+    ReconstructionResponse,
+    RunDetailResponse,
+    RunListResponse,
+    RunSummary,
+    TraceResponse,
+)
+from src.tier2_simulation.engine import SimulationConfigError
+from src.tier2_simulation.service import InvalidTier1InputError
+
+_LOGGER = logging.getLogger(__name__)
+
+router = APIRouter(prefix="/api/v1", tags=["api"])
+
+__all__ = ["router"]
+
+
+def _dependencies(request: Request) -> DashboardDependencies:
+    return cast(DashboardDependencies, request.app.state.dependencies)
+
+
+def _store(dependencies: DashboardDependencies) -> AuditStore:
+    return dependencies.audit_store
+
+
+def _error(status_code: int, category: str, detail: str) -> JSONResponse:
+    return JSONResponse(
+        status_code=status_code,
+        content={"detail": detail, "category": category},
+    )
+
+
+@router.get("/presets", response_model=PresetListResponse)
+def list_presets(request: Request) -> PresetListResponse:
+    """Return the checked-in 94-feature sample profiles."""
+    dependencies = _dependencies(request)
+    return PresetListResponse(
+        presets=tuple(
+            PresetSummary(
+                preset_id=profile.preset_id,
+                description=profile.description,
+                profile=profile.profile,
+            )
+            for _, profile in sorted(dependencies.presets.items())
+        )
+    )
+
+
+@router.post("/assessments", response_model=AssessmentResponse, status_code=201)
+def submit_assessment(
+    payload: AssessmentRequest, request: Request
+) -> AssessmentResponse | JSONResponse:
+    """Run one assessment through the injected P6-01 runner and return its outcome."""
+    dependencies = _dependencies(request)
+    if dependencies.runner is None:
+        return _error(
+            503,
+            "execution_not_configured",
+            "Assessment execution is not configured in this build.",
+        )
+
+    try:
+        run_id = dependencies.runner(payload)
+    except (
+        Tier1ScoringError,
+        InvalidTier1InputError,
+        SimulationConfigError,
+        FileNotFoundError,
+    ) as exc:
+        _LOGGER.warning(
+            "assessment_pre_tier3_failure category=%s", type(exc).__name__
+        )
+        return _error(
+            503,
+            "pre_tier3_failure",
+            "Assessment failed before Tier 3; no audit record was written.",
+        )
+
+    record = _store(dependencies).get(run_id)
+    report = reconstruct_report(record)
+    return AssessmentResponse(
+        run_id=record.run_id,
+        status=record.trace.status,
+        human_review_required=record.trace.human_review_required,
+        execution_mode=record.execution_mode,
+        report_sha256=record.report_sha256,
+        report=report,
+        governance=governance_disclosure(dependencies.config),
+    )
+
+
+@router.get("/runs", response_model=RunListResponse)
+def list_runs(
+    request: Request,
+    status: RunFilter = "all",
+    limit: Annotated[int, Query(ge=1, le=1000)] = 100,
+    offset: Annotated[int, Query(ge=0)] = 0,
+) -> RunListResponse:
+    """List persisted runs newest-first, optionally filtered by outcome state."""
+    dependencies = _dependencies(request)
+    records = list_records(
+        _store(dependencies), status, limit=limit, offset=offset
+    )
+    return RunListResponse(
+        runs=tuple(
+            RunSummary.model_validate(record_summary(record)) for record in records
+        ),
+        governance=governance_disclosure(dependencies.config),
+    )
+
+
+@router.get("/runs/{run_id}", response_model=RunDetailResponse)
+def get_run(run_id: str, request: Request) -> RunDetailResponse:
+    """Return stored metadata and the verified report for one run."""
+    dependencies = _dependencies(request)
+    record = _store(dependencies).get(run_id)
+    report = reconstruct_report(record)
+    return RunDetailResponse(
+        run=RunSummary.model_validate(record_summary(record)),
+        report=report,
+        governance=governance_disclosure(dependencies.config),
+    )
+
+
+@router.get("/runs/{run_id}/trace", response_model=TraceResponse)
+def get_trace(run_id: str, request: Request) -> TraceResponse:
+    """Return the immutable `AuditRecord`, including the unmodified trace."""
+    dependencies = _dependencies(request)
+    record = _store(dependencies).get(run_id)
+    return TraceResponse(
+        record=record,
+        governance=governance_disclosure(dependencies.config),
+    )
+
+
+@router.get("/runs/{run_id}/reconstruct", response_model=ReconstructionResponse)
+def reconstruct(
+    run_id: str, request: Request
+) -> ReconstructionResponse:
+    """Rebuild the report from the stored record and verify its SHA-256."""
+    dependencies = _dependencies(request)
+    record = _store(dependencies).get(run_id)
+    report = reconstruct_report(record)
+    return ReconstructionResponse(
+        run_id=record.run_id,
+        verified=None if report is None else True,
+        report_sha256=record.report_sha256,
+        report=report,
+        governance=governance_disclosure(dependencies.config),
+    )

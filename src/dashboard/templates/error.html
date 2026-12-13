@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Error {{ status_code }} · ACRAS{% endblock %}
+{% block content %}
+<section>
+  <h1>Error {{ status_code }}</h1>
+  <div class="alert alert-error">{{ message }}</div>
+  <p><a href="/">Return to the dashboard</a></p>
+</section>
+{% endblock %}

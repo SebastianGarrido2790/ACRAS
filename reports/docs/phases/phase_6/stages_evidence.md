@@ -217,3 +217,67 @@
 ✅ **Passed.** All `AuditStore` tests pass against `tmp_path`; tamper cases fail closed; `UPDATE`/`DELETE` triggers abort; Ruff/Pyright/module-size clean; no SQLite file is created in the working tree. Stage 4 authorized on owner approval.
 
 **Note on the full-suite run:** the first full-suite execution hit one transient failure in `tests/integration/test_container.py::test_live_container_service_scoring` because the container exceeded the test's 10-second health window during a cold start. The container was confirmed healthy at ~20 seconds, the isolated test then passed in 10.00 seconds, and the subsequent full-suite run was green (`590 passed, 2 skipped`). The failure is environmental and unrelated to Stage 3 code.
+
+---
+
+## Stage 4 - End-to-End Orchestrator, Sample Profiles & CLI
+
+**Date:** 2026-12-13
+**Baseline:** Stage 3 at `f76f4cc`; changes below are uncommitted pending authorization.
+
+### Delivered
+
+| Artifact | Change |
+| --- | --- |
+| `src/assessment/orchestrator.py` | New `run_assessment(request, scorer, store, gateway, config)` - Tier 1 -> Tier 2 v2 -> `run_tier3`, builds `VersionManifest` and `AuditRecord`, appends via `AuditStore`, returns the `run_id`. Optional fixed `run_id`, `correlation_id`, and UTC `created_at` for deterministic tests/replays. |
+| `src/assessment/profiles.py` | `SampleProfile`, `load_sample_profiles()`, and `build_request()`; every preset is validated against `AssessmentRequest` at load time. |
+| `src/assessment/sample_profiles.json` | Two checked-in, self-contained synthetic profiles: `sme-manufacturing-stable` (no covenant observations) and `sme-retail-stressed` (covenant breach, negative growth, concentration). Each carries 94 canonical features, 11 accounting keys, all four Tier 3 fields, provenance, and synthetic-assumption text. |
+| `src/assessment/cli.py` | `assess <preset_id|json_path>`, `list [--status]`, `reconstruct <run_id>`; `--db`/`--params` overrides; injectable scorer/gateway/params for hermetic tests. No dashboard import, no provider key requirement. |
+| `src/assessment/tier1_client.py` | `Tier1Meta` is now a typed mapping carrying the bundle's `brier_score`/`roc_auc`; HTTP adapter reads them once from `/health` and fails closed if unavailable. |
+| `src/tier2_simulation/service.py` | Additive `run_v2_simulation_pipeline_with_meta()` returning `(bundle, tier1_meta)`; `run_v2_simulation_pipeline()` behavior is unchanged. |
+| `tests/unit/test_assessment_orchestrator.py` | 12 new tests: success/escalate/incomplete persistence, byte-identical reconstruction, manifest pins, duplicate-run rejection, non-UTC rejection, sample-profile contract and outcome coverage, CLI assess/list/reconstruct, JSON profile input, and unknown-preset failure. |
+| `tests/unit/test_assessment_pipeline.py` | Test double annotated with the extended `Tier1Meta`; no behavioral test change. |
+
+### Contract notes
+
+- `run_assessment` invokes the existing `run_tier3`; it does not re-implement divergence, escalation, confidence, or report rendering.
+- Pre-Tier 3 failures propagate before any record is written; an `AuditRecord` exists only for a Tier 3 outcome (spec Q-1 interpretation).
+- `report_sha256` is `compute_report_sha256(outcome.report.markdown)` for `success`/`escalate` and `None` for `incomplete`.
+- `execution_mode` is taken from the validated request, never inferred by the orchestrator or CLI.
+- The store must be initialized by the caller; `run_assessment` performs exactly one append. The CLI initializes the store before use.
+- Sample profiles contain no real borrower records: feature vectors are synthetic, benchmark-aligned values derived from dataset medians and deliberate stress factors; all Tier 3-field assumptions are stated in `synthetic_assumptions`.
+- `assess` defaults to `live_gateway` and routes through `GatewayService` (INV-6). With no provider keys, live calls fail closed to an `incomplete` record rather than fabricating a report. The Stage 7 offline-replay fixture module is not part of this stage.
+
+### Verification results (observed)
+
+| Check | Result |
+| --- | --- |
+| `uv run pytest tests/unit/test_assessment_orchestrator.py -q` | **12 passed** |
+| `uv run pytest -q` | **599 passed, 5 skipped**, 113 warnings (111.94 s) |
+| Skip breakdown | 3 `test_container.py` Docker-daemon skips (daemon not running), 1 opt-in live-provider smoke test, 1 pre-existing doc-label test; **0 new skips from Stage 4** |
+| Coverage (new paths) | `orchestrator.py` 97%, `profiles.py` 93%, `cli.py` 93%, `tier1_client.py` 88% (with Stage 1 tests), `tier2_simulation/service.py` 85% |
+| `uv run ruff check .` | All checks passed |
+| `uv run pyright` | 0 errors, 0 warnings, 0 informations |
+| `uv run python scripts/check_module_size.py` | PASS - all files under 1,000 lines |
+| `v1` Tier 2 behavior | Existing `test_simulation.py` and Stage 1 tests pass unchanged |
+| Working-tree SQLite artifact | None - all tests use `tmp_path` |
+
+### Falsification
+
+- Reusing a `run_id` raises `DuplicateRunError` and leaves the original record readable.
+- A non-UTC `created_at` is rejected before Tier 1 scoring; no record and no scorer call.
+- A gateway `CONFIG_OR_AUTH_ERROR` across all personas yields `incomplete`, `human_review_required=True`, `report_sha256=None`, and reconstruction returns `None`.
+- Divergent scripted verdicts yield `escalate` with `DIVERGENCE_THRESHOLD` and a report digest that reconstruction verifies.
+- The success record's reconstructed Markdown hashes to the stored `report_sha256`; no outcome object exposes an approval field.
+- The CLI returns exit code `1` for an unknown preset and `0` for assess/list/reconstruct paths.
+
+### Not yet verified (by design)
+
+- Live single-case execution requires provider keys and the promoted Tier 1 bundle; it was not exercised in Stage 4 (and D6-05a pacing remains unresolved).
+- The CLI test harness injects a scripted completer; the repo-bundled offline-replay fixtures, mode badge, and `live_gateway`-without-keys UI behavior arrive in Stage 7 (`P6B-T04`).
+- HTTP Tier 1 `/health` metadata failure paths are not directly unit-tested; the adapter fails closed with `Tier1ScoringError`.
+- Stage 5's FastAPI app and dashboard wiring are not started; Stage 5 requires separate owner authorization.
+
+### Gate
+
+? **Passed.** Offline `run_assessment` persists a valid `AuditRecord` to `tmp_path`; reconstruction is byte-identical; CLI `assess`/`list`/`reconstruct` exit `0` without provider keys; sample profiles cover `success` and `escalate`; full suite green with `0` new skips; Ruff/Pyright/module-size clean. `P6-01` is complete at this gate.

@@ -1,6 +1,6 @@
 # Phase 6 — Dashboard & Audit Layer · Execution Plan
 
-**Status:** Stage 4 ✅ Passed (2026-12-13) — `P6-01` complete; Stage 5 awaits owner authorization.
+**Status:** Stage 5 ✅ Passed (2026-12-13) — `P6-02` in progress; Stage 6 awaits owner authorization.
 **Planning baseline:** 2026-12-11 (SDD packages approved; all Phase 6 decisions resolved — Batches 1–3).
 **Phase Implementation Plan:** [`implementation_plan.md`](implementation_plan.md)
 
@@ -36,7 +36,7 @@ Confirm before Stage 0 begins:
 | Feature ID | Feature | SDD Location | Stage(s) | Dependencies | Status |
 | --- | --- | --- | --- | --- | --- |
 | `P6-01` | End-to-End Assessment Orchestrator & Immutable Audit Persistence | `001-e2e-audit-persistence/` | 1–4 | Phase 1–4 contracts (`Tier1ModelService`, `Tier2SimulationService`, `run_tier3`, `EvidenceBundle v2`) | In progress |
-| `P6-02` | Assessment HTTP API, Risk Manager Dashboard & Escalation Surfacing | `002-risk-dashboard-api/` | 5–7 | `P6-01` orchestrator, `AuditStore`, `reconstruct_report` interfaces complete (Stage 4 gate) | Not started |
+| `P6-02` | Assessment HTTP API, Risk Manager Dashboard & Escalation Surfacing | `002-risk-dashboard-api/` | 5-7 | `P6-01` orchestrator, `AuditStore`, `reconstruct_report` interfaces complete (Stage 4 gate) | In progress |
 
 `P6-01` must fully pass Stage 4's gate before any `P6-02` work begins. Both features span more than one stage; each stage below maps to a coherent, independently verifiable deliverable within the feature.
 
@@ -51,7 +51,7 @@ Confirm before Stage 0 begins:
 | 2 | `AuditRecord` Envelope & Report Reconstruction Contract | `reconstruct_report` rebuilds byte-identical `Tier3Report.markdown` from stored record alone; SHA-256 mismatch fails closed. | — | ✅ Passed 2026-12-12 |
 | 3 | Append-Only SQLite `AuditStore` with Integrity Verification | Tampered `record_sha256` fails on read; `UPDATE`/`DELETE` aborted by DB triggers. | Tamper stored `audit_record_json`; confirm read raises integrity error. | ✅ Passed 2026-12-12 |
 | 4 | End-to-End Orchestrator, Sample Profiles & CLI | End-to-end offline run persists a valid `AuditRecord`; CLI `assess`/`list`/`reconstruct` work without provider keys. | - | ✅ Passed 2026-12-13 |
-| 5 | FastAPI App Factory, Dependency Group & Health | `create_app` builds with injected fakes; `Dockerfile` and `test_container.py` unchanged. | — |
+| 5 | FastAPI App Factory, Dependency Group & Health | `create_app` builds with injected fakes; `Dockerfile` and `test_container.py` unchanged. | - | ✅ Passed 2026-12-13 |
 | 6 | JSON API, HTML Views & Escalation Queue | `TestClient` suite green; escalation queue surfaces `escalate`/`incomplete`; INV-10 notice visible; no approval field emitted. | Inject XSS payload into `company_id`/`rationale`; confirm HTML rendering escapes it. |
 | 7 | Execution Modes, Pacing Qualification & Governance Disclosures | Offline replay badge present; `live_gateway` fails to `incomplete` when keys absent; A-04/Gate 4 notices visible. | — |
 | 8 | Phase Validation & ADR Consolidation | All stages passed; full suite green; PIR rows completed; phase exit criteria evidenced. | — |
@@ -215,6 +215,8 @@ Feature SDD locations:
 
 **Gate:** `create_app` builds with injected fakes; `GET /health` test passes; `Dockerfile` build succeeds and `test_container.py` asserts `jinja2` absent; Ruff/Pyright clean.
 
+**Gate status: ✅ Passed 2026-12-13 (one environmental gap)** - `606 passed, 5 skipped` (same 5 pre-existing/environmental skips; 0 new); 7 Stage 5 tests pass; lean `--no-default-groups` resolution installed 36 packages and `import jinja2` raised `ModuleNotFoundError`; `Dockerfile` and `tests/integration/test_container.py` remain byte-unchanged. The Docker image was **not** rebuilt because the daemon was unavailable; container-level `jinja2` absence is evidenced by the frozen lean sync rather than a live image run. Full evidence in [`stages_evidence.md`](stages_evidence.md).
+
 ---
 
 ### Stage 6 — JSON API, HTML Views & Escalation Queue
@@ -338,7 +340,7 @@ To be completed at Stage 8 with actual evidence; not marked complete until obser
 | 2 | `AuditRecord` Envelope & Reconstruction Contract | `AuditRecord`, `VersionManifest`, `reconstruct_report` | `D6-02` | Byte-identical reconstruction; SHA-256 fails closed | ✅ Passed 2026-12-12 |
 | 3 | Append-Only SQLite `AuditStore` | `AuditStore`, `audit_runs` table, DB triggers, SHA-256 verification | `D6-03` | Tamper falsification raises; triggers abort mutations | ✅ Passed 2026-12-12 |
 | 4 | End-to-End Orchestrator, Sample Profiles & CLI | `run_assessment`, sample profiles, `assess`/`list`/`reconstruct` CLI | - | Offline end-to-end green; `P6-01` complete | ✅ Passed 2026-12-13 |
-| 5 | FastAPI App Factory, Dependency Group & Health | `create_app`, `dashboard` dep group, `GET /health`, governance context | `D6-04` | App builds with fakes; container test unchanged | Not started |
+| 5 | FastAPI App Factory, Dependency Group & Health | `create_app`, `dashboard` dep group, `GET /health`, governance context | `D6-04` | App builds with fakes; container test unchanged | ✅ Passed 2026-12-13 |
 | 6 | JSON API, HTML Views & Escalation Queue | API endpoints, HTML views, security headers, XSS controls | `D6-03a` | XSS falsification escaped; INV-10 visible; no approval field | Not started |
 | 7 | Execution Modes, Pacing & Governance Disclosures | Offline replay, `live_gateway`, mode badges, A-04/Gate 4 notices, `D6-05a` evidence | `D6-05`, `D6-05a` | Offline badge present; `live` without keys → `incomplete`; disclosures visible | Not started |
 | 8 | Phase Validation & ADR Consolidation | PIR complete, ADRs consolidated, Phase 7 entry conditions, owner sign-off | ADRs meeting 3-gate threshold | Phase exit criteria evidenced; full suite green; sign-off recorded | Not started |

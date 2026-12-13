@@ -281,3 +281,67 @@
 ### Gate
 
 ? **Passed.** Offline `run_assessment` persists a valid `AuditRecord` to `tmp_path`; reconstruction is byte-identical; CLI `assess`/`list`/`reconstruct` exit `0` without provider keys; sample profiles cover `success` and `escalate`; full suite green with `0` new skips; Ruff/Pyright/module-size clean. `P6-01` is complete at this gate.
+
+---
+
+## Stage 5 - FastAPI App Factory, Dependency Group & Health
+
+**Date:** 2026-12-13
+**Baseline:** Stage 4 at `02e381a`; changes below are uncommitted pending authorization.
+
+### Delivered
+
+| Artifact | Change |
+| --- | --- |
+| `src/dashboard/__init__.py` | New presentation-layer package; explicitly owns no scoring, simulation, divergence, prompt, threshold, or approval logic (`P6-02-FR-18`). |
+| `src/dashboard/app.py` | `create_app(*, audit_store, scorer, settings, gateway_factory)` factory; lifespan initializes the store (init failure is logged as a category and surfaced by `/health`, not hidden); Jinja2 templates with global governance context; `/static` mount; `GET /health` returns `200` when ready and `503` when degraded. Module-level `app` is the sole ASGI entrypoint (`src.dashboard.app:app`). |
+| `src/dashboard/dependencies.py` | `DashboardDependencies`, `build_dependencies`, `LazyTier1Scorer`, and `scorer_health`. Defaults are concrete; the Tier 1 scorer is built lazily so importing the app does not require the promoted bundle, and a load failure is cached as a non-secret category. |
+| `src/dashboard/governance.py` | Single source for the A-04 CV Brier `0.022884`, selection-optimistic test `0.020766`, Tier 3 calibration, `Gate 4 not passed`, INV-10 notice, and execution-mode badges. Reuses the pinned constants from `src.assessment.models`. |
+| `src/dashboard/schemas.py` | `HealthResponse` and `ComponentHealth` (`extra="forbid"`, frozen). No `approved` field exists. |
+| `src/dashboard/templates/base.html`, `src/dashboard/static/styles.css` | Minimal escaped layout and governance footer; no inline script, no `|safe` on dynamic values. |
+| `src/assessment/audit_store.py` | Additive read-only `count_runs()` used by `/health`; no mutation API added and append-only triggers untouched. |
+| `pyproject.toml`, `uv.lock` | New `dashboard = ["jinja2>=3.1,<4"]` group; `dashboard` added to `[tool.uv] default-groups` so local `uv run` works. `Dockerfile` still installs with `--no-default-groups`. |
+| `tests/unit/test_dashboard_app.py` | 7 tests: build with fakes, health payload/governance/no secrets, degraded store `503`, scorer load failure `503`, lazy default, dependency-group boundary, template governance context. |
+
+### Contract notes
+
+- `/health` reports `ready`, `audit_store.ready/detail`, `scorer.ready/detail`, `run_count`, and the full governance disclosure. Failure `detail` is an exception class name only; paths, payloads, provider keys, and prompts are never returned.
+- `run_count` comes from the new `AuditStore.count_runs()`; the store is initialized by the app lifespan, so a default app starts without a pre-existing database.
+- Store readiness fails closed: an unavailable database or schema yields `503` with `run_count=null` rather than a fabricated count.
+- Injected test doubles without a `health()` method are treated as ready; this keeps Stage 5 hermetic and leaves actual scoring to later stages.
+- `Dockerfile` and `tests/integration/test_container.py` are byte-unchanged (`git diff` empty).
+
+### Verification results (observed)
+
+| Check | Result |
+| --- | --- |
+| `uv run pytest tests/unit/test_dashboard_app.py -q` | **7 passed** |
+| `uv run pytest tests/unit/test_dashboard_app.py --cov=src.dashboard --cov=src.assessment.audit_store` | `app.py` **96%**, `dependencies.py` **90%**, total **75.63%** |
+| `uv run pytest -q` | **606 passed, 5 skipped**, 113 warnings (104.40 s) |
+| Skip breakdown | Same 5 environmental/pre-existing skips as Stage 4 (3 Docker-daemon container tests, 1 opt-in live-provider smoke, 1 pre-existing doc-label); **0 new skips** |
+| Lean dependency check | `uv sync --no-default-groups --frozen --no-install-project` installed **36 packages** into a temp venv; `import jinja2` raised `ModuleNotFoundError` |
+| `uv run ruff check .` | All checks passed |
+| `uv run pyright` | 0 errors, 0 warnings, 0 informations |
+| `uv run python scripts/check_module_size.py` | PASS - all files under 1,000 lines |
+| `git diff -- Dockerfile tests/integration/test_container.py` | Empty |
+| Working-tree SQLite artifact | None - tests use `tmp_path` |
+
+### Falsification
+
+- A store whose readiness probe raises produces HTTP `503` with `audit_store.ready=false`, `detail="RuntimeError"`, `run_count=null`, while the scorer remains ready.
+- A scorer factory that raises `FileNotFoundError` produces HTTP `503` with `scorer.ready=false`, `detail="FileNotFoundError"`; the app still boots and the store remains ready.
+- `/health` contains none of `api_key`, `apikey`, `secret`, `password`, or `bearer`.
+- `jinja2` is absent from `[project].dependencies` and from the frozen lean sync, so the lean Tier 1 image path cannot import it.
+- Governance output pins `0.022884` / `0.020766`, states that the test Brier is selection-optimistic, reports `provisional-phase5` and `Gate 4 not passed`, and carries the INV-10 no-auto-approval notice.
+
+### Not yet verified (by design)
+
+- The Docker image was **not** rebuilt: the local Docker daemon was unavailable (`docker info` failed). `test_container.py` therefore ran as an environmental skip, as in Stage 4. Container-level `jinja2` absence is evidenced by the frozen `--no-default-groups` sync and the unchanged `Dockerfile`, not by a live image inspection.
+- API routes, HTML views, replay fixtures, security headers, and pacing (`P6B-T02..T07`) are not implemented; Stage 6/7 remain gated.
+- Live scorer loading against the promoted bundle is not exercised by `/health` tests (only lazy-failure behavior); it will be exercised by end-to-end views in Stage 6/7.
+- `D6-05a` pacing evidence remains unresolved; the default remains `0.0`.
+
+### Gate
+
+✅ **Passed 2026-12-13 (one environmental gap).** `create_app` builds with injected fakes; `/health` reports dependency readiness, run count, and governance without secrets; `jinja2` is confined to the `dashboard` group and absent from the frozen lean sync; `Dockerfile` and `test_container.py` are unchanged; full suite green with `0` new skips; Ruff/Pyright/module-size clean. Docker image rebuild remains unverified because the daemon was unavailable.
+

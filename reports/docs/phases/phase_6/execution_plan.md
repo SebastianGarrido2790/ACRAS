@@ -239,6 +239,8 @@ Feature SDD locations:
 
 **Gate:** `TestClient` API and HTML tests pass offline; XSS falsification payloads render escaped (confirmed by asserting `&lt;script&gt;` in response body); no approval field in any response; INV-10 notice present in report view; `list_runs` escalation filter returns correct subset; Ruff/Pyright/module-size clean.
 
+**Gate status: ✅ Passed 2026-12-13** — `632 passed, 5 skipped` (0 new skips); dashboard coverage 95.9%; API/view/security tests pass offline; XSS falsification payloads render escaped; incomplete never synthesizes verdicts; escalation queue filters correctly; INV-10, A-04, and Gate 4 disclosures visible; no approval field; only submission mutates. Full evidence in [`stages_evidence.md`](stages_evidence.md).
+
 ---
 
 ### Stage 7 — Execution Modes, Pacing Qualification & Governance Disclosures
@@ -250,6 +252,7 @@ Feature SDD locations:
 **Actions:**
 1. Add `src/dashboard/replay.py` — scripted verdict fixtures (`src/dashboard/data/replay_verdicts.json`) keyed by preset `profile_id`; `OfflineReplayGateway` replays recorded persona verdicts through the real `run_tier3` convergence, report, and audit persistence path; rejects profiles not in the fixture index.
 2. Wire `execution_mode` to `run_assessment` and `AuditRecord`: `live_gateway` routes through `GatewayService` (INV-6); `offline_replay` uses `OfflineReplayGateway` and stamps `execution_mode="offline_replay"` on the record.
+
 3. Display an `OFFLINE REPLAY — NOT LIVE LLM INFERENCE` banner on every rendered page and in every API response when `execution_mode="offline_replay"`.
 4. Governance notices in every rendered report and API response: Tier 1 CV Brier `0.022884` (A-04), Tier 3 `provisional-phase5` / `Gate 4 not passed`, INV-10 decision-support notice.
 5. Execute `D6-05a` bounded live check if `GEMINI_API_KEY` and `GROQ_API_KEY` are available: at most 2 single-case live assessments (`≤ 6` calls each, `≤ $0.05` aggregate); record latency, fallback, completion, and cost in `implementation_plan.md` §6 (`D6-05a`) and set `call_delay_s` default on evidence (or confirm `0.0` if keys unavailable).

@@ -45,6 +45,10 @@ tier3 = [
     # Tier 3 orchestration only (D4-04).
     "langgraph==1.2.19",
 ]
+dashboard = [
+    # Presentation layer only (P6-02-FR-17 / D6-04); never in the lean serving image.
+    "jinja2>=3.1,<4",
+]
 training = [
     # Training & data pipeline dependencies (excluded from serving container per ADR-022)
     "great-expectations>=1.21,<2",
@@ -55,7 +59,7 @@ training = [
 ]
 
 [tool.uv]
-default-groups = ["dev", "training", "tier3"]
+default-groups = ["dev", "training", "tier3", "dashboard"]
 
 # ---------------------------------------------------------------------------
 # Coverage

@@ -27,6 +27,9 @@ dependencies = [
 ]
 
 [package.dev-dependencies]
+dashboard = [
+    { name = "jinja2" },
+]
 dev = [
     { name = "httpx2" },
     { name = "pyright" },
@@ -63,6 +66,7 @@ requires-dist = [
 ]
 
 [package.metadata.requires-dev]
+dashboard = [{ name = "jinja2", specifier = ">=3.1,<4" }]
 dev = [
     { name = "httpx2", specifier = ">=2.13.1" },
     { name = "pyright", specifier = ">=1.1,<2" },

@@ -19,7 +19,7 @@ from __future__ import annotations
 import math
 
 from src.assessment.models import AssessmentRequest
-from src.assessment.tier1_client import Tier1Scorer
+from src.assessment.tier1_client import Tier1Meta, Tier1Scorer
 from src.config.loader import SimulationConfig
 from src.schemas.evidence_bundle import VALID_CREDIT_RATINGS, EvidenceBundle
 from src.tier2_simulation.engine import run_monte_carlo_simulation
@@ -30,6 +30,7 @@ __all__ = [
     "Tier2SimulationService",
     "run_simulation_pipeline",
     "run_v2_simulation_pipeline",
+    "run_v2_simulation_pipeline_with_meta",
     "compute_financial_ratios",
 ]
 
@@ -149,7 +150,25 @@ def run_v2_simulation_pipeline(
         InvalidTier1InputError: If the scorer returns unusable Tier 1 output.
         SimulationConfigError: If the engine configuration/correlation is invalid.
     """
-    pd_value, credit_rating, _tier1_meta = scorer.score(
+    bundle, _tier1_meta = run_v2_simulation_pipeline_with_meta(request, scorer, config)
+    return bundle
+
+
+def run_v2_simulation_pipeline_with_meta(
+    request: AssessmentRequest,
+    scorer: Tier1Scorer,
+    config: SimulationConfig,
+) -> tuple[EvidenceBundle, Tier1Meta]:
+    """Assemble the v2 bundle and return the Tier 1 serving metadata alongside it.
+
+    The Stage 4 orchestrator needs the scorer's version metadata for the
+    `AuditRecord.versions` manifest. `run_v2_simulation_pipeline` stays the
+    bundle-only entry point so existing callers are unaffected.
+
+    Returns:
+        `(bundle, tier1_meta)` where `bundle` matches `run_v2_simulation_pipeline`.
+    """
+    pd_value, credit_rating, tier1_meta = scorer.score(
         request.company_id, request.raw_features
     )
     _validate_scored_tier1(pd_value, credit_rating)
@@ -157,7 +176,7 @@ def run_v2_simulation_pipeline(
     pd_band = run_monte_carlo_simulation(pd_value, config)
     financial_ratios = compute_financial_ratios(dict(request.accounting_profile))
 
-    return EvidenceBundle(
+    bundle = EvidenceBundle(
         company_id=request.company_id,
         raw_features=dict(request.raw_features),
         schema_version="v2",
@@ -180,6 +199,7 @@ def run_v2_simulation_pipeline(
         ),
         persona_verdicts=None,
     )
+    return bundle, tier1_meta
 
 
 class Tier2SimulationService:

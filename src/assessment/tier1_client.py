@@ -17,24 +17,40 @@ from __future__ import annotations
 import os
 from collections.abc import Mapping
 from pathlib import Path
-from typing import Any, Protocol, runtime_checkable
+from typing import Any, Protocol, TypedDict, runtime_checkable
 
 import httpx
 
 from src.tier1_ml.schemas import InferenceRequest, InferenceResponse
 from src.tier1_ml.service import DEFAULT_BUNDLE_PATH, Tier1ModelService
 
-#: Non-secret serving metadata returned alongside the Tier 1 score. Stage 2's
-#: `VersionManifest` consumes it; Stage 1 only carries it through the boundary.
-Tier1Meta = dict[str, str]
+
+class Tier1Meta(TypedDict):
+    """Non-secret serving metadata returned alongside the Tier 1 score.
+
+    `VersionManifest` pins these values. `brier_score`/`roc_auc` are the
+    promoted bundle's held-out metrics, read from the in-process service or the
+    Tier 1 `/health` endpoint; they are never inferred from the prediction.
+    """
+
+    model_family: str
+    calibration_method: str
+    model_version: str
+    brier_score: float
+    roc_auc: float
 
 
 class _HttpPostClient(Protocol):
-    """Minimal synchronous POST surface (httpx.Client or a TestClient)."""
+    """Minimal synchronous HTTP surface (httpx.Client or a TestClient)."""
 
     def post(self, url: str, *, json: object) -> Any:
         """POST a JSON body and return the response."""
         ...
+
+    def get(self, url: str) -> Any:
+        """GET a URL and return the response."""
+        ...
+
 
 __all__ = [
     "HttpTier1Scorer",
@@ -78,7 +94,11 @@ class InProcessTier1Scorer:
         """Score via the in-process service using the shared request contract."""
         request = InferenceRequest(company_id=company_id, raw_features=dict(raw_features))
         response = self._service.predict(request)
-        return response.pd, response.credit_rating, _meta(response)
+        return response.pd, response.credit_rating, _meta(
+            response,
+            brier_score=self._service.brier_score,
+            roc_auc=self._service.roc_auc,
+        )
 
 
 class HttpTier1Scorer:
@@ -113,6 +133,7 @@ class HttpTier1Scorer:
             if client is not None
             else httpx.Client(base_url=self._base_url, timeout=timeout_s)
         )
+        self._metrics: tuple[float, float] | None = None
 
     def score(
         self, company_id: str, raw_features: Mapping[str, float | int]
@@ -137,13 +158,37 @@ class HttpTier1Scorer:
                 "Tier 1 HTTP response company_id "
                 f"{payload.company_id!r} does not match request {company_id!r}."
             )
-        return payload.pd, payload.credit_rating, _meta(payload)
+        brier_score, roc_auc = self._bundle_metrics()
+        return (
+            payload.pd,
+            payload.credit_rating,
+            _meta(payload, brier_score=brier_score, roc_auc=roc_auc),
+        )
+
+    def _bundle_metrics(self) -> tuple[float, float]:
+        """Read the promoted bundle's held-out metrics from `/health` once."""
+        if self._metrics is not None:
+            return self._metrics
+        try:
+            response = self._client.get("/health")
+            response.raise_for_status()
+            payload = response.json()
+            self._metrics = (float(payload["brier_score"]), float(payload["roc_auc"]))
+        except (httpx.HTTPError, KeyError, TypeError, ValueError) as exc:
+            raise Tier1ScoringError(
+                f"Tier 1 health metadata unavailable at {self._base_url}/health: {exc}"
+            ) from exc
+        return self._metrics
 
 
-def _meta(response: InferenceResponse) -> Tier1Meta:
+def _meta(
+    response: InferenceResponse, *, brier_score: float, roc_auc: float
+) -> Tier1Meta:
     """Extract the non-secret serving metadata used by the version manifest."""
     return {
         "model_family": response.model_family,
         "calibration_method": response.calibration_method,
         "model_version": response.model_version,
+        "brier_score": brier_score,
+        "roc_auc": roc_auc,
     }

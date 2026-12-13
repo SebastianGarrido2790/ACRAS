@@ -1,7 +1,7 @@
 # Phase 6 — Stage Evidence
 
 **Phase:** 6 — Dashboard & Audit Layer
-**Status:** Stage 2 passed 2026-12-12 — Stage 3 not started.
+**Status:** Stage 3 passed 2026-12-12 — Stage 4 authorized on owner approval.
 **Authority:** `execution_plan.md` controls the stage sequence and gates; this file records observed stage evidence and outcomes.
 
 ---
@@ -13,7 +13,7 @@
 | 0 | Pre-Implementation Verification & Dependency Check | ✅ Passed — 2026-12-11 | This record |
 | 1 | Dual-Block Contracts & Tier 2 `v2` Assembly Path | ✅ Passed — 2026-12-12 | This record |
 | 2 | `AuditRecord` Envelope & Report Reconstruction Contract | ✅ Passed — 2026-12-12 | This record |
-| 3 | Append-Only SQLite `AuditStore` with Integrity Verification | Not started | — |
+| 3 | Append-Only SQLite `AuditStore` with Integrity Verification | ✅ Passed — 2026-12-12 | This record |
 | 4 | End-to-End Orchestrator, Sample Profiles & CLI | Not started | — |
 | 5 | FastAPI App Factory, Dependency Group & Health | Not started | — |
 | 6 | JSON API, HTML Views & Escalation Queue | Not started | — |
@@ -165,3 +165,55 @@
 ### Gate
 
 ✅ **Passed.** Byte-identical reconstruction; SHA-256 mismatch fails closed; `incomplete` returns `None`; `Tier3Trace` unchanged; Ruff/Pyright/module-size clean. Stage 3 authorized on owner approval.
+
+---
+
+## Stage 3 — Append-Only SQLite `AuditStore` with Integrity Verification
+
+**Date:** 2026-12-12
+**Baseline:** Stage 2 at `a1c162d`; code and tests committed in the Stage 3 commit groups.
+
+### Delivered
+
+| Artifact | Change |
+| --- | --- |
+| `src/assessment/audit_store.py` | New `AuditStore` with `initialize()`, `save()`, `get()`, `list_runs()`, and `verify_integrity()`. WAL-mode `audit_runs` table, indexed lookup, `BEFORE UPDATE`/`BEFORE DELETE` abort triggers, canonical-JSON SHA-256, and verified reads. Default path `artifacts/audit/acras_audit.db`, overridable via `ACRAS_AUDIT_DB`. |
+| `tests/unit/test_audit_store.py` | 20 new tests: schema/WAL/triggers, no mutation API, round-trip, incomplete-record persistence, duplicate rejection, missing record, canonical payload, tamper falsification (JSON, digest, malformed, non-canonical, indexed column), filtered/ordered listing, argument validation, and path configuration. |
+
+### Contract notes
+
+- The store exposes no `update()` or `delete()` method; the database triggers abort any direct mutation.
+- `canonical_record_json()` serializes with sorted keys and no whitespace. `EvidenceBundle.p90_pd` is a computed field derived from `pd_band` and is excluded from the canonical form (it is recomputed on read); this keeps the stored envelope valid against `extra="forbid"` without persisting a redundant, independently tamperable value.
+- Reads recompute the digest over the stored JSON, validate the `AuditRecord` envelope, re-canonicalize it, and re-check every indexed column before returning.
+- A duplicate `run_id` raises `DuplicateRunError` and leaves the original record intact.
+- `list_runs()` supports status filtering, pagination, and newest-first ordering by `created_at`.
+
+### Verification results (observed)
+
+| Check | Result |
+| --- | --- |
+| `uv run pytest tests/unit/test_audit_store.py -q` | **20 passed** |
+| `uv run pytest tests/unit/test_audit_store.py --cov=src.assessment.audit_store` | **100%** (95 statements, 0 missed) |
+| `uv run pytest -q` | **590 passed, 2 skipped**, 113 warnings |
+| `uv run ruff check .` | All checks passed |
+| `uv run pyright` | 0 errors, 0 warnings, 0 informations |
+| `uv run python scripts/check_module_size.py` | PASS — all files under 1,000 lines |
+| Working-tree SQLite artifact | None — `artifacts/audit/` absent after the suite |
+
+### Falsification
+
+- `UPDATE` and `DELETE` statements abort with `sqlite3.IntegrityError` and the stored record remains readable.
+- Tampered JSON, a tampered digest, malformed JSON with a recomputed digest, non-canonical JSON with a recomputed digest, and an indexed-column mismatch each raise `AuditIntegrityError` on read.
+- A duplicate `run_id` is rejected without overwriting the first record.
+- Tests use `tmp_path`; no database is created in the repository tree.
+
+### Not yet verified (by design)
+
+- Multi-process concurrent writers and lock-contention behavior are not exercised; the default SQLite timeout applies.
+- The CLI and end-to-end orchestrator will consume the store in Stage 4.
+
+### Gate
+
+✅ **Passed.** All `AuditStore` tests pass against `tmp_path`; tamper cases fail closed; `UPDATE`/`DELETE` triggers abort; Ruff/Pyright/module-size clean; no SQLite file is created in the working tree. Stage 4 authorized on owner approval.
+
+**Note on the full-suite run:** the first full-suite execution hit one transient failure in `tests/integration/test_container.py::test_live_container_service_scoring` because the container exceeded the test's 10-second health window during a cold start. The container was confirmed healthy at ~20 seconds, the isolated test then passed in 10.00 seconds, and the subsequent full-suite run was green (`590 passed, 2 skipped`). The failure is environmental and unrelated to Stage 3 code.

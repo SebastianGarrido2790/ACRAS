@@ -244,6 +244,12 @@ class AuditStore:
             rows = connection.execute(query, parameters).fetchall()
         return [self._verify_row(row) for row in rows]
 
+    def count_runs(self) -> int:
+        """Return the number of persisted records (read-only readiness probe)."""
+        with self._connection() as connection:
+            row = connection.execute("SELECT COUNT(*) AS count FROM audit_runs").fetchone()
+        return int(row["count"])
+
     def verify_integrity(self, run_id: str) -> bool:
         """Verify one stored record; return True or raise on failure."""
         self.get(run_id)

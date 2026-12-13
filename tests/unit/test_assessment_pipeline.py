@@ -23,6 +23,7 @@ from src.assessment.models import AssessmentRequest, ExecutionMode
 from src.assessment.tier1_client import (
     HttpTier1Scorer,
     InProcessTier1Scorer,
+    Tier1Meta,
 )
 from src.config.loader import load_params
 from src.schemas.evidence_bundle import EvidenceBundle
@@ -108,15 +109,18 @@ class _FakeScorer:
 
     def score(
         self, company_id: str, raw_features: Mapping[str, float | int]
-    ) -> tuple[float, str, dict[str, str]]:
+    ) -> tuple[float, str, Tier1Meta]:
         self.calls += 1
         assert company_id
         assert len(raw_features) == len(CANONICAL_FEATURES)
-        return self.pd_value, self.rating, {
+        meta: Tier1Meta = {
             "model_family": "fake",
             "calibration_method": "fake",
             "model_version": "v1",
+            "brier_score": 0.020766,
+            "roc_auc": 0.959496,
         }
+        return self.pd_value, self.rating, meta
 
 
 # ---------------------------------------------------------------------------

@@ -55,6 +55,7 @@ def test_queue_surfaces_escalate_and_incomplete(
     assert "OFFLINE REPLAY - NOT LIVE LLM INFERENCE" in text
     assert "read-only" in text.lower()
     assert "human review" in text.lower()
+    assert "alert-replay" in text
 
 
 def test_queue_filter_excludes_success(
@@ -107,6 +108,7 @@ def test_report_detail_renders_every_required_field(
     assert "Gate 4 not passed" in text
     assert "does not approve loans" in text
     assert "OFFLINE REPLAY - NOT LIVE LLM INFERENCE" in text
+    assert 'class="alert alert-replay"' in text
 
 
 def test_incomplete_detail_shows_no_report(
@@ -146,6 +148,30 @@ def test_trace_view_renders_manifest_bounds_and_verify_action(
     assert "Verify &amp; Reconstruct" in text
     assert f'data-run-id="{run_id}"' in text
     assert "0.022884" in text
+    assert "OFFLINE REPLAY - NOT LIVE LLM INFERENCE" in text
+    assert 'class="alert alert-replay"' in text
+
+
+def test_home_page_flags_replay_runs(
+    build_app: BuildApp, seed_run: SeedRun
+) -> None:
+    seed_run("success")
+
+    with TestClient(build_app()) as client:
+        response = client.get("/")
+
+    assert response.status_code == 200
+    assert "OFFLINE REPLAY - NOT LIVE LLM INFERENCE" in response.text
+    assert 'class="alert alert-replay"' in response.text
+
+
+def test_error_page_has_no_replay_disclaimer(build_app: BuildApp) -> None:
+    with TestClient(build_app()) as client:
+        response = client.get("/runs/missing-run")
+
+    assert response.status_code == 404
+    assert "OFFLINE REPLAY" not in response.text
+    assert "0.022884" in response.text
 
 
 def test_unknown_run_renders_404_page(build_app: BuildApp) -> None:

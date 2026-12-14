@@ -16,6 +16,7 @@ from datetime import UTC, datetime, timedelta
 import pytest
 from fastapi import FastAPI
 
+from src.agents.persona_worker import GatewayCompleter
 from src.assessment.audit_store import AuditStore
 from src.assessment.models import AssessmentRequest, ExecutionMode
 from src.assessment.orchestrator import run_assessment
@@ -239,11 +240,13 @@ def build_app(
 
     def build(
         runner: Callable[[AssessmentRequest], str] | None = assessment_runner,
+        gateway_factory: Callable[[], GatewayCompleter] | None = None,
     ) -> FastAPI:
         return create_app(
             audit_store=dashboard_store,
             scorer=FakeScorer(),
             settings=PARAMS,
+            gateway_factory=gateway_factory,
             orchestrator=runner,
         )
 

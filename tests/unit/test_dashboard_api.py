@@ -1,9 +1,11 @@
-"""Stage 6 API tests: presets, submission, run listing, trace, reconstruction.
+"""Stage 6-7 API tests: presets, submission, run listing, trace, reconstruction.
 
 Governed by:
-    P6-02-FR-01..04, FR-08, FR-11, FR-12 (`002-risk-dashboard-api/spec.md`).
-    Stage 6 decision: integrity mismatch returns `422`; store/runner gaps fail
+    P6-02-FR-01..04, FR-08, FR-11..14 (`002-risk-dashboard-api/spec.md`).
+    Stage 6 decision: integrity mismatch returns `422`; store failures fail
         closed with typed `503`; no approval field is emitted.
+    Stage 7: run-bearing responses carry the execution-mode badge, including
+        `OFFLINE REPLAY - NOT LIVE LLM INFERENCE`.
 
 All requests run offline through `TestClient` with a `tmp_path` SQLite store and
 a scripted completer; no provider, network, bundle, or DVC dependency.
@@ -68,6 +70,7 @@ def test_submit_assessment_returns_verified_success(build_app: BuildApp) -> None
     assert body["status"] == "success"
     assert body["human_review_required"] is False
     assert body["execution_mode"] == "offline_replay"
+    assert body["mode_badge"] == "OFFLINE REPLAY - NOT LIVE LLM INFERENCE"
     assert body["report"] is not None
     assert len(body["report"]["personas"]) == 3
     assert body["report_sha256"] is not None
@@ -90,15 +93,18 @@ def test_submit_incomplete_returns_null_report(
     assert body["report_sha256"] is None
 
 
-def test_submit_without_runner_fails_closed(
+def test_submit_without_injected_runner_uses_mode_dispatcher(
     build_app: BuildApp, dashboard_store: AuditStore
 ) -> None:
     with TestClient(build_app(None)) as client:
         response = client.post("/api/v1/assessments", json=_payload())
 
-    assert response.status_code == 503
-    assert response.json()["category"] == "execution_not_configured"
-    assert dashboard_store.count_runs() == 0
+    assert response.status_code == 201
+    body = response.json()
+    assert body["execution_mode"] == "offline_replay"
+    assert body["mode_badge"] == "OFFLINE REPLAY - NOT LIVE LLM INFERENCE"
+    assert body["governance"]["tier1_cv_brier"] == 0.022884
+    assert dashboard_store.count_runs() == 1
 
 
 def test_invalid_request_returns_422_without_record(
@@ -131,6 +137,9 @@ def test_list_runs_filters_and_orders_newest_first(
     assert [run["run_id"] for run in needs_review] == [incomplete, escalate]
     assert needs_review[0]["reasons"]
     assert "approved" not in needs_review[0]
+    assert {run["mode_badge"] for run in all_runs} == {
+        "OFFLINE REPLAY - NOT LIVE LLM INFERENCE"
+    }
 
 
 def test_run_detail_returns_verified_report(
@@ -145,8 +154,10 @@ def test_run_detail_returns_verified_report(
     body = response.json()
     assert body["run"]["status"] == "escalate"
     assert body["run"]["reasons"] == ["divergence_threshold"]
+    assert body["run"]["mode_badge"] == "OFFLINE REPLAY - NOT LIVE LLM INFERENCE"
     assert body["report"]["status"] == "escalate"
     assert len(body["report"]["personas"]) == 3
+    assert body["governance"]["gate4_label"] == "Gate 4 not passed"
     _assert_no_approval_field(body)
 
 
@@ -173,6 +184,8 @@ def test_trace_returns_full_audit_record(
     assert record["trace"]["status"] == "success"
     assert "bounds" in record["trace"]
     assert record["versions"]["tier3"]["prompt_version"]
+    assert response.json()["mode_badge"] == "OFFLINE REPLAY - NOT LIVE LLM INFERENCE"
+    assert response.json()["governance"]["tier1_cv_brier"] == 0.022884
     assert "api_key" not in response.text.lower()
     assert "secret" not in response.text.lower()
 
@@ -189,10 +202,13 @@ def test_reconstruct_verifies_and_handles_incomplete(
 
     assert verified.status_code == 200
     assert verified.json()["verified"] is True
+    assert verified.json()["execution_mode"] == "offline_replay"
+    assert verified.json()["mode_badge"] == "OFFLINE REPLAY - NOT LIVE LLM INFERENCE"
     assert verified.json()["report"] is not None
 
     assert absent.status_code == 200
     assert absent.json()["verified"] is None
+    assert absent.json()["mode_badge"] == "OFFLINE REPLAY - NOT LIVE LLM INFERENCE"
     assert absent.json()["report"] is None
 
 

@@ -131,7 +131,7 @@ It answers: *what major capabilities do we expect to build, in what dependency o
 
 ---
 
-## Phase 6 — Dashboard & Audit Layer
+## Phase 6 — Dashboard & Audit Layer ✅ **Complete** (closed 2026-14-09)
 
 **Goal:** Usable Risk Manager interface with every report fully auditable after the fact.
 

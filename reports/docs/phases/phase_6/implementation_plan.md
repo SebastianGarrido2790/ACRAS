@@ -106,7 +106,7 @@ Two cohesive, non-overlapping candidate features cover all Phase 6 scope without
 | ↳ **D6-03a** | Escalation Surfacing Scope (Read-Only vs. Separate Human Disposition Log) | Whether UI only surfaces `escalate`/`incomplete` states or also logs a separate human review note | **Yes** (nested under D6-03) | **✅ Approved  (Option 1)** |
 | **D6-04** | Assessment API & Dashboard Framework + Packaging Boundary | Resolves `system_design.md` §4 (`FastAPI + HTML` vs. `FastAPI + Streamlit`) and container split | **Yes** | **✅ Approved  (Option A)** |
 | **D6-05** | Execution Modes (`Live` vs. `Offline Replay`) & Governance Disclosures | Explicit mode separation + mandatory A-04 CV Brier and Gate 4 not-passed banners | **Yes** | **✅ Approved  (Option A)** |
-| ↳ **D6-05a** | Live Single-Case Execution Pacing | **Unresolved** pending a bounded 2-case live check (`≤ 6` gateway calls, `≤ $0.05`) on free-tier keys | **Yes** (nested under D6-05) | **✅ Approved (Option 3 — bounded check authorized; pacing default Unresolved)** |
+| ↳ **D6-05a** | Live Single-Case Execution Pacing | Bounded 2-case live check (`≤ 6` gateway calls, `≤ $0.05`) on free-tier keys; `call_delay_s` default | **Yes** (nested under D6-05) | **✅ Resolved 2026-12-14 — Option 1 (default `0.0`) retained; check not run (keys unavailable), limitation recorded** |
 | **D6-06** | Hermetic Verification Boundary, Security Controls & De-Scope Trigger | Offline CI checks, XSS/tamper/no-auto-approve assertions, and Roadmap UI de-scope rule | **No** — only one viable option exists under the applicable constraints | **✅ Acknowledged (Record-only)** |
 
 ### Recommended Approval Batches
@@ -359,6 +359,18 @@ Offline mode never masquerades as live inference; `live_gateway` routes strictly
 - **Approval:** **Human approval required** (authorizing bounded live provider check and final pacing default).
 - **Decision Status:** **✅ Approved (Option 3)** — Batch 2: the bounded 2-case / `≤ $0.05` live check is authorized; the final pacing default (Option 1 vs. Option 2) remains **Unresolved pending that evidence**.
 - **Consequences:** No unauthorized live provider calls occur before Batch 2 approval; `run_tier3`'s `60s` / `6`-call / `$0.05` bounds remain unchanged.
+
+#### D6-05a — Observed Evidence (Stage 7, 2026-12-14)
+
+| Check | Result |
+| --- | --- |
+| Authorized 2-case live check | **Not run — `GEMINI_API_KEY`, `GOOGLE_API_KEY`, and `GROQ_API_KEY` are unset in the execution environment.** No live provider call or spend occurred; `≤ $0.05` cap unused. |
+| `Tier3Config.call_delay_s` | Bounded `0.0–5.0`, **default `0.0` retained** per the approved "keys unavailable" instruction. `params.yaml` sets `0.0`. |
+| Pacing mechanism | `PacedGatewayCompleter` sleeps only *between* subsequent live completions; `graph.py` `60s` / `6`-call / `$0.05` caps untouched. `offline_replay` is never paced. |
+| Observed pacing behavior | Wrapper test asserts delays `[1.5, 1.5]` across 3 calls; out-of-range delay (`> 5.0`) is rejected at both config and wrapper boundaries. |
+| Limitation | Live interactive latency, fallback rate, and completion under free-tier load remain **unmeasured**. The conservative concurrent default stands; no evidence supports changing it. |
+
+**Resolution:** `D6-05a` is **Resolved on 2026-12-14 as Option 1 (no pacing) with the limitation recorded** — the bounded check could not run without provider keys. Re-running the check requires owner-provided keys and would be the only basis for a non-zero default.
 
 ---
 

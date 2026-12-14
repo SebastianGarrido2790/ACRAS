@@ -414,3 +414,70 @@
 
 ✅ **Passed 2026-12-13.** API and HTML tests pass offline; XSS falsification payloads render escaped; `incomplete` never synthesizes verdicts; escalation queue filters correctly; INV-10 and A-04/Gate 4 disclosures are visible; no approval field exists; only submission mutates; full suite green with `0` new skips; Ruff/Pyright/module-size clean.
 
+
+## Stage 7 - Execution Modes, Pacing Qualification & Governance Disclosures
+
+**Date:** 2026-12-14
+**Baseline:** Stage 6 at `261ce0b`; changes below are uncommitted pending authorization.
+
+### Owner authorization and scope
+
+| Item | Decision |
+| --- | --- |
+| Stage 7 implementation | **Authorized by owner (2026-12-14)** for `P6B-T04`, `P6B-T07`, and completion of `P6B-T06` replay/disclosure tests. |
+| `D6-05a` pacing default | **Owner instruction: keep `call_delay_s=0.0`, record the limitation.** No provider keys are present, so the authorized 2-case live check could not run. |
+
+### Delivered
+
+| Artifact | Change |
+| --- | --- |
+| `src/dashboard/replay.py` | `OfflineReplayGateway` implementing the completer contract; `ReplayLibrary` for exact-preset matching; `load_replay_verdicts` fixture loader/validator; typed `ReplayProfileError` and `ReplayFixtureError`. Persona identified from the system prompt; provider `offline_replay`, model `scripted-preset`, zero usage, `cost_usd=0.0`. |
+| `src/dashboard/data/replay_verdicts.json` | Checked-in CRO/Growth/Capital scripted verdicts for both sample presets (`sme-manufacturing-stable` converges `success`; `sme-retail-stressed` diverges to `escalate`). |
+| `src/dashboard/dependencies.py` | `AssessmentExecutor` dispatches by `execution_mode`: replay validates the exact preset then replays; live routes through `LazyGateway` (`GatewayService`, INV-6). `GatewayNotConfiguredError` for missing pins; `PacedGatewayCompleter` with `0.0-5.0` bound. |
+| `src/dashboard/api.py` | Submission dispatches through the executor; replay mismatch returns `422 replay_profile_rejected` before Tier 1; missing gateway config returns `503 execution_not_configured`. Run-bearing responses include `mode_badge`. |
+| `src/dashboard/schemas.py` | Computed `mode_badge` on assessment, run summary, trace, and reconstruction payloads; reconstruction now exposes `execution_mode`. |
+| `src/dashboard/views.py`, `templates/base.html`, `static/styles.css` | Page-level `OFFLINE REPLAY - NOT LIVE LLM INFERENCE` banner (`alert-replay`) on every view that shows replay content; per-row badges retained on home and queue. |
+| `src/config/loader.py`, `params.yaml` | `Tier3Config.call_delay_s` bounded `0.0-5.0`, default `0.0`, commented with the `D6-05a` status. `graph.py` caps untouched. |
+| `tests/unit/test_dashboard_replay.py` | 19 tests: preset coverage, fixture validation failures, replay through the real convergence/report/persistence path, preset-only rejection, mode isolation (replay never builds the live gateway), live-without-keys `incomplete`, live gateway dispatch, pacing bounds, and `LazyGateway` behavior. |
+| `tests/unit/test_dashboard_api.py`, `test_dashboard_views.py`, `conftest.py` | Badge/`execution_mode` assertions on every run-bearing response; replay banner assertions; stale Stage 6 `503` test replaced with mode-dispatcher coverage; `build_app` accepts an injected `gateway_factory`. |
+
+### Contract notes
+
+- `offline_replay` accepts only an unmodified checked-in preset: the submitted request must equal `build_request(preset, offline_replay)` field-for-field, including `company_id`. Divergent edits return `422` and write no record (Q-2).
+- Replay runs real Tier 1, Tier 2 `v2`, divergence, escalation, report building, and persistence; only the persona completions are scripted.
+- `live_gateway` constructs `GatewayService` lazily on first call and reuses it for breaker continuity. Missing provider keys raise `CONFIG_OR_AUTH_ERROR` inside `complete`, so the run persists as `incomplete` with `report_sha256=None` and no network request is attempted.
+- Pacing wraps only live traffic and sleeps between subsequent completions; `offline_replay` is never paced.
+- `mode_badge` is derived from the recorded `execution_mode`, never from caller input.
+
+### Verification results (observed)
+
+| Check | Result |
+| --- | --- |
+| `uv run pytest tests/unit/test_dashboard_api.py tests/unit/test_dashboard_views.py tests/unit/test_dashboard_app.py tests/unit/test_dashboard_security.py tests/unit/test_dashboard_replay.py -q` | **54 passed** |
+| Dashboard coverage (`--cov=src/dashboard`) | `replay.py` **100%**, `dependencies.py` **95%**, `api.py` **91%**, `app.py` **92%**, total **96.49%** |
+| `uv run pytest -q` | **653 passed, 5 skipped**, 113 warnings (98.25 s) |
+| Skip breakdown | Same 5 environmental/pre-existing skips (3 Docker-daemon container tests, 1 opt-in live-provider smoke, 1 pre-existing doc-label); **0 new skips** |
+| `uv run ruff check .` | All checks passed |
+| `uv run pyright` | 0 errors, 0 warnings, 0 informations |
+| `uv run python scripts/check_module_size.py` | PASS - all files under 1,000 lines |
+| `git diff -- Dockerfile tests/integration/test_container.py` | Empty |
+
+### Falsification
+
+- Editing one accounting amount in an otherwise valid preset returns `422 replay_profile_rejected` and leaves `count_runs() == 0`.
+- Changing only `company_id` is rejected the same way: replay never relabels a preset.
+- `offline_replay` with a `gateway_factory` that raises `AssertionError` still returns `201`, proving replay never constructs the live gateway.
+- `live_gateway` with `GEMINI_API_KEY`, `GOOGLE_API_KEY`, and `GROQ_API_KEY` unset returns `201 incomplete`, `report: null`, and provider events whose `error_category` is `config_or_auth_error`.
+- `live_gateway` with an injected always-failing gateway yields `incomplete` and records provider `test`, proving live mode ignores replay fixtures.
+- Malformed harness fixtures (non-object payload, missing verdict fields, persona/key mismatch) raise `ReplayFixtureError`; a preset without verdicts raises `ReplayProfileError`.
+- `call_delay_s=5.1` is rejected by both `Tier3Config` validation and `PacedGatewayCompleter`.
+
+### Not yet verified (by design)
+
+- The authorized `D6-05a` 2-case live qualification was **not run** because no provider keys are available in this environment. Live latency, fallback rate, and completion under free-tier load remain unmeasured; `call_delay_s` stays `0.0`.
+- A real `live_gateway` success path (actual Gemini/Groq response) is not exercised in CI; only the key-less fail-closed path and an injected live gateway are.
+- Docker image rebuild/`test_container.py` remains blocked by the unavailable local daemon; `Dockerfile` is unchanged.
+
+### Gate
+
+✅ **Passed 2026-12-14.** Offline replay badge is present in every replay-bearing view and every run-bearing API response; `live_gateway` without keys returns `201 incomplete` with `config_or_auth_error` provider evidence; A-04 (`0.022884`), `Gate 4 not passed`, and INV-10 notices are asserted across views and API payloads; `D6-05a` evidence is recorded in `implementation_plan.md` §6 with the default retained at `0.0`; full suite green with `0` new skips; Ruff/Pyright/module-size clean.

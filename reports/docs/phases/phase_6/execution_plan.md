@@ -1,6 +1,6 @@
 # Phase 6 — Dashboard & Audit Layer · Execution Plan
 
-**Status:** Stage 6 ✅ Passed (2026-12-13) — `P6-02` in progress; Stage 7 awaits owner authorization.
+**Status:** Stage 7 ✅ Passed (2026-12-14) - `P6-01`/`P6-02` implementation complete; Stage 8 (validation, ADR consolidation, sign-off) awaits owner authorization.
 **Planning baseline:** 2026-12-11 (SDD packages approved; all Phase 6 decisions resolved — Batches 1–3).
 **Phase Implementation Plan:** [`implementation_plan.md`](implementation_plan.md)
 
@@ -264,6 +264,8 @@ Feature SDD locations:
 
 **Gate:** Offline replay badge present in all rendered views and API responses when `execution_mode="offline_replay"`; `live_gateway` without keys returns `incomplete` with `CONFIG_OR_AUTH_ERROR` reason; A-04/Gate 4/INV-10 notices appear in `TestClient` response assertions; `D6-05a` evidence row populated in `implementation_plan.md`; full `pytest` green; Ruff/Pyright/module-size clean.
 
+**Gate status:** ✅ **Passed 2026-12-14.** Evidence in [`stages_evidence.md`](stages_evidence.md) §Stage 7. `D6-05a` recorded as Option 1 (`call_delay_s=0.0` retained) because provider keys were unavailable; the unmeasured live-pacing limitation is explicit.
+
 ---
 
 ### Stage 8 — Phase Validation, ADR Consolidation & Sign-Off
@@ -325,12 +327,12 @@ To be completed at Stage 8 with actual evidence; not marked complete until obser
 | AC-4 | `AuditStore` rejects `UPDATE`/`DELETE`; tampered `record_sha256` raises `IntegrityError` on read; `incomplete` persists with `report_sha256=None`. | Falsification test output from Stage 3; `P6A-T03` trigger test assertions. | Pending |
 | AC-5 | CLI `assess`/`list`/`reconstruct` run end-to-end offline with sample profiles and no provider keys; sample profiles cover at least `success` and `escalate` cases. | Stage 4 gate record; CLI exit codes and output captured. | ✅ Evidenced at Stage 4 (tests inject a scripted completer; CLI operates without provider keys) |
 | AC-6 | `Dockerfile` and `tests/integration/test_container.py` pass unchanged; `jinja2` absent from lean Tier 1 image. | `test_container.py` output at Stage 5 and Stage 8. | Pending |
-| AC-7 | JSON API returns correct status codes; escalation queue surfaces `escalate`/`incomplete`; INV-10 notice present; no approval field in any response. | `P6B-T02` and `P6B-T06` test assertions. | ✅ Evidenced at Stage 6 (API/view/security tests; live/replay wiring remains Stage 7) |
+| AC-7 | JSON API returns correct status codes; escalation queue surfaces `escalate`/`incomplete`; INV-10 notice present; no approval field in any response. | `P6B-T02` and `P6B-T06` test assertions. | ✅ Evidenced at Stage 6; Stage 7 added mode dispatch and badges |
 | AC-8 | XSS payloads in `company_id`, `covenant_flags`, `rationale`, `limitations` render HTML-escaped; no raw prompt/completion persisted anywhere. | Stage 6 falsification test output; `P6B-T05` assertions. | ✅ Evidenced at Stage 6 for `company_id`, `rationale`, `limitations`; `covenant_flags` is not rendered, templates use auto-escaping and contain no `|safe` |
-| AC-9 | Offline replay badge present when `execution_mode="offline_replay"`; `live_gateway` without keys returns `incomplete`; replay rejects unrecognized profiles. | `P6B-T04` test assertions; Stage 7 gate record. | Pending |
-| AC-10 | A-04 CV Brier `0.022884`, Gate 4 `not passed`, and INV-10 notices visible in rendered report and API response. | `P6B-T06` and `P6B-T07` test response body assertions. | Partial — evidenced at Stage 6 for report view and API responses; Stage 7 completes every-view coverage |
+| AC-9 | Offline replay badge present when `execution_mode="offline_replay"`; `live_gateway` without keys returns `incomplete`; replay rejects unrecognized profiles. | `P6B-T04` test assertions; Stage 7 gate record. | ✅ Evidenced at Stage 7 (`tests/unit/test_dashboard_replay.py`) |
+| AC-10 | A-04 CV Brier `0.022884`, Gate 4 `not passed`, and INV-10 notices visible in rendered report and API response. | `P6B-T06` and `P6B-T07` test response body assertions. | ✅ Evidenced at Stage 6 (report/API) and completed at Stage 7 for every run-bearing view and response |
 | AC-11 | Full `pytest` green (`≥ 70%` coverage on new modules), Ruff/Pyright/module-size clean, `0` new skips. | Stage 8 validation output. | Pending |
-| AC-12 | `D6-05a` pacing evidence recorded in `implementation_plan.md` §6; `call_delay_s` default set or confirmed on evidence. | `D6-05a` evidence row in `implementation_plan.md`. | Pending |
+| AC-12 | `D6-05a` pacing evidence recorded in `implementation_plan.md` §6; `call_delay_s` default set or confirmed on evidence. | `D6-05a` evidence row in `implementation_plan.md`. | ✅ Resolved at Stage 7 — `0.0` retained; live check not run (keys unavailable), limitation recorded |
 
 ---
 
@@ -345,7 +347,7 @@ To be completed at Stage 8 with actual evidence; not marked complete until obser
 | 4 | End-to-End Orchestrator, Sample Profiles & CLI | `run_assessment`, sample profiles, `assess`/`list`/`reconstruct` CLI | - | Offline end-to-end green; `P6-01` complete | ✅ Passed 2026-12-13 |
 | 5 | FastAPI App Factory, Dependency Group & Health | `create_app`, `dashboard` dep group, `GET /health`, governance context | `D6-04` | App builds with fakes; container test unchanged | ✅ Passed 2026-12-13 |
 | 6 | JSON API, HTML Views & Escalation Queue | API endpoints, HTML views, security headers, XSS controls | `D6-03a` | XSS falsification escaped; INV-10 visible; no approval field | ✅ Passed 2026-12-13 |
-| 7 | Execution Modes, Pacing & Governance Disclosures | Offline replay, `live_gateway`, mode badges, A-04/Gate 4 notices, `D6-05a` evidence | `D6-05`, `D6-05a` | Offline badge present; `live` without keys → `incomplete`; disclosures visible | Not started |
+| 7 | Execution Modes, Pacing & Governance Disclosures | Offline replay, `live_gateway`, mode badges, A-04/Gate 4 notices, `D6-05a` evidence | `D6-05`, `D6-05a` | Offline badge present; `live` without keys → `incomplete`; disclosures visible | ✅ Passed 2026-12-14 |
 | 8 | Phase Validation & ADR Consolidation | PIR complete, ADRs consolidated, Phase 7 entry conditions, owner sign-off | ADRs meeting 3-gate threshold | Phase exit criteria evidenced; full suite green; sign-off recorded | Not started |
 
 ---

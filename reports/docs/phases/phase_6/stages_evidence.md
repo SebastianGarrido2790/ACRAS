@@ -481,3 +481,72 @@
 ### Gate
 
 ✅ **Passed 2026-12-14.** Offline replay badge is present in every replay-bearing view and every run-bearing API response; `live_gateway` without keys returns `201 incomplete` with `config_or_auth_error` provider evidence; A-04 (`0.022884`), `Gate 4 not passed`, and INV-10 notices are asserted across views and API payloads; `D6-05a` evidence is recorded in `implementation_plan.md` §6 with the default retained at `0.0`; full suite green with `0` new skips; Ruff/Pyright/module-size clean.
+
+---
+
+## Stage 8 - Phase Validation, ADR Consolidation & Sign-Off
+
+**Date:** 2026-12-14
+**Baseline:** Stage 7 at `3f8da5a`. Stage 8 is validation/documentation work; no production code changed.
+
+### Owner authorization and scope
+
+| Item | Decision |
+| --- | --- |
+| Stage 8 execution | **Authorized by owner (2026-12-14)** for full validation, PIR completion, ADR three-gate assessment, `system_design.md` updates, Phase 7 entry conditions, and sign-off request. |
+| `D6-05a` residual | Carried forward as an accepted Low-severity limitation (no provider keys); no default change. |
+| Phase 6 sign-off | **Owner signed off Phase 6 on 2026-12-14** after reviewing the Stage 8 validation, PIR, and ADR assessment. |
+
+### Validation results (observed)
+
+| Check | Result |
+| --- | --- |
+| `uv run pytest --cov=src --cov-report=term` | **656 passed, 2 skipped, 90.24%** coverage (153.50 s, 113 warnings) |
+| Skip breakdown | Opt-in live-provider smoke + pre-existing doc-label test; **0 new skips** |
+| `uv run pytest tests/integration/test_container.py -q -rs` | **3 passed** (12 s); Docker daemon was available at Stage 8, so the three tests that skipped in earlier stages ran for real |
+| Lean image dependency probes | `docker run --rm acras-tier1:stage7 python -c "import jinja2"` and `... "import dashboard"` both raise `ModuleNotFoundError` |
+| `uv run ruff check .` | All checks passed |
+| `uv run pyright` | 0 errors, 0 warnings, 0 informations |
+| `python scripts/check_module_size.py` | PASS — all files under 1,000 lines |
+| `git diff -- Dockerfile tests/integration/test_container.py` | Empty |
+| Focused phase-exit re-verification | `test_assessment_orchestrator.py`, `test_audit_store.py`, `test_audit_record.py`, `test_dashboard_api.py`, `test_dashboard_security.py`, `test_dashboard_replay.py` → **84 passed** |
+| First full-suite attempt | 1 failure: `test_simulation_perf.py::test_tier2_in_memory_service_latency_gate`, caused by resource contention while the Docker image was being exercised. It passed in isolation (`3 passed`) and in the clean full rerun; recorded rather than hidden. |
+
+### Deliverables
+
+| Artifact | Change |
+| --- | --- |
+| `implementation_plan.md` §8 | Every PIR row completed with observed test/validation evidence; no row marked `Verified` without integration/reconstruction evidence. `D6-05a` row records the accepted Low-severity pacing limitation. |
+| `implementation_plan.md` §9 | Closure checklist updated; lifecycle state advanced `Not Started` → **`Verified`**, with sign-off still pending. |
+| `system_design.md` §2 | Phase 6 row updated to actual deliverables and residuals. |
+| `system_design.md` §3 | **ADR-035** (immutable `AuditRecord` + deterministic re-reconstruction, D6-02) and **ADR-036** (append-only SQLite `AuditStore`, D6-03) added. |
+| `system_design.md` §4 | Dashboard-framework note resolved (D6-04, not ADR-worthy); divergence threshold note reconciled to Phase 5's provisional `0.50`; Phase 7 residual pointer added. |
+| `execution_plan.md` | Stage 8 results, ADR assessment, Phase 7 entry conditions, gate status, AC-1/2/3/4/6/11 evidence, and stage-table row updated. |
+
+### ADR three-gate assessment
+
+| Decision | Hard to reverse | Surprising | Real trade-off | Outcome |
+| --- | --- | --- | --- | --- |
+| `D6-02` `AuditRecord` | Yes | Yes | Yes (`Tier3Trace` mutation vs. store-markdown-only) | Qualifies → **ADR-035** |
+| `D6-03` SQLite store | Yes | Yes | Yes (PostgreSQL vs. JSONL) | Qualifies → **ADR-036** |
+| `D6-04` FastAPI + Jinja2 | No — presentation-only, cheaply reversible | Partly | Yes | Does **not** qualify; recorded in the decision log |
+
+### Phase exit criteria (from `implementation_plan.md` §1)
+
+| Criterion | Evidence |
+| --- | --- |
+| End-to-end structured profile → report + escalation state | Orchestrator + CLI tests; `test_sample_profiles_cover_success_and_escalate` |
+| Byte-identical reconstruction from stored `AuditRecord` without re-running tiers | `test_success_persists_and_reconstructs_byte_identical`; digest tamper fails closed |
+| `escalate`/`incomplete` never silently resolve or auto-approve | Escalation/queue tests; `test_no_approval_wording_on_report_view`; no approval field in any payload |
+| Full suite green (`≥ 70%`), static checks clean, Tier 1 container passes | 656 passed / 2 skipped / 90.24%; Ruff, Pyright, module-size clean; container 3 passed |
+
+### Not verified / residuals (honest)
+
+- `D6-05a` live provider pacing remains unmeasured (no keys); `call_delay_s` stays `0.0`.
+- A real `live_gateway` success path is not exercised in CI; only fail-closed and injected-gateway paths.
+- Dashboard/application containerization was not built in Phase 6 (deferred to Phase 7 if requested).
+- Gate 4 remains `not passed` (Phase 5 residual, disclosed in the UI).
+
+### Gate
+
+✅ **Passed 2026-12-14 — owner signed off Phase 6.** All Stage 0–7 gates passed; Stage 8 validation, PIR, ADR consolidation, and Phase 7 entry conditions are complete and evidenced. Phase 6 lifecycle is `Signed Off`.

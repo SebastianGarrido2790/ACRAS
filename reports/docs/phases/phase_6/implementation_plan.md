@@ -430,12 +430,12 @@ Complete with observed evidence after Phase 6 implementation and independent ver
 
 | Item | Expectation | Actual | Finding | Severity | Remediation | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| End-to-end Tier 1→2→3 wiring (`D6-01`, `D6-01a`) | Dual-block profile runs Tier 1 → Tier 2 `v2` → Tier 3 without dropping `v2` fields or breaking `v1` tests; no fake `94↔11` mapping. | _Pending implementation_ | — | — | — | Pending |
-| Trace persistence & report reconstruction (`D6-02`, `D6-03`) | Immutable `AuditRecord` stored in SQLite; completed `Tier3Report` + byte-identical `markdown` reconstruct solely from stored trace record without re-running tiers; tamper/missing-field fails closed. | _Pending implementation_ | — | — | — | Pending |
-| API, Dashboard & Escalation surfacing (`D6-03a`, `D6-04`) | Structured profile input via API and UI; ratios, bands, verdicts, `limitations`, `escalate`/`incomplete` queue & reasons rendered; `TestClient` suite green. | _Pending implementation_ | — | — | — | Pending |
-| Execution modes & Governance disclosures (`D6-05`, `D6-05a`) | `live_gateway` and `offline_replay` clearly isolated and badged; A-04 CV Brier (`0.022884`), Gate 4 `not passed`, and INV-10 notices visible; `D6-05a` pacing evidence recorded. | _Pending implementation_ | — | — | — | Pending |
-| Security, Invariants & Container Boundary (`D6-06`) | INV-1/2/6/9/10 preserved; HTML escaping, parameterized SQL, zero secrets/raw prompts persisted; lean Tier 1 `Dockerfile` and `test_container.py` untouched. | _Pending implementation_ | — | — | — | Pending |
-| Quality Gates & Docs Reconciliation | `ruff check .`, `pyright`, `check_module_size.py`, full `pytest` (`≥70%` coverage) pass in CI; `system_design.md` §2/§4 and Phase 6 records updated. | _Pending implementation_ | — | — | — | Pending |
+| End-to-end Tier 1→2→3 wiring (`D6-01`, `D6-01a`) | Dual-block profile runs Tier 1 → Tier 2 `v2` → Tier 3 without dropping `v2` fields or breaking `v1` tests; no fake `94↔11` mapping. | Stage 8 focused rerun (84 passed) plus full suite (656 passed). `test_v2_pipeline_preserves_all_fields`, `test_v2_pipeline_preserves_none_tier3_fields`, `test_v1_pipeline_still_drops_v2_fields`, `test_in_process_and_http_scorers_match`, and `test_success_persists_and_reconstructs_byte_identical` pass; `v1` Tier 2 tests unchanged. | No defect found; A-01 mapping rejection enforced by the `AssessmentRequest` validator. | None | — | Verified |
+| Trace persistence & report reconstruction (`D6-02`, `D6-03`) | Immutable `AuditRecord` stored in SQLite; completed `Tier3Report` + byte-identical `markdown` reconstruct solely from stored trace record without re-running tiers; tamper/missing-field fails closed. | `test_success_persists_and_reconstructs_byte_identical`, `test_version_manifest_pins_metrics_prompts_and_providers`, `test_divergent_verdicts_escalate_with_report`, `test_gateway_failure_is_incomplete_without_report`; store tests for `UPDATE`/`DELETE` trigger aborts, tampered JSON/digest, non-canonical JSON, malformed JSON, and indexed-column mismatch. | No defect found; reconstruction proves structure, not a stored prose copy. | None | — | Verified |
+| API, Dashboard & Escalation surfacing (`D6-03a`, `D6-04`) | Structured profile input via API and UI; ratios, bands, verdicts, `limitations`, `escalate`/`incomplete` queue & reasons rendered; `TestClient` suite green. | Dashboard suites 54 passed at Stage 7 (96.49% on `src/dashboard`); Stage 8 focused set 84 passed including API/security/replay. Escalation queue and status filters covered by `test_dashboard_views.py`/`test_dashboard_api.py`. | No defect found. `covenant_flags` is not rendered; templates auto-escape and contain no `|safe` (AC-8). | None | — | Verified |
+| Execution modes & Governance disclosures (`D6-05`, `D6-05a`) | `live_gateway` and `offline_replay` clearly isolated and badged; A-04 CV Brier (`0.022884`), Gate 4 `not passed`, and INV-10 notices visible; `D6-05a` pacing evidence recorded. | `tests/unit/test_dashboard_replay.py` (19 tests) covers preset-only replay, mode isolation, `live` without keys → `201 incomplete` with `config_or_auth_error`, and pacing bounds; views/API assert the replay badge and all three disclosures. `D6-05a` recorded in §6 as Option 1 (`call_delay_s=0.0`). | Live pacing/latency under free-tier load remains unmeasured because no provider keys were available. | Low (accepted) | Owner accepted 2026-12-14; re-run only if keys are provided. No default change without that evidence. | Verified with accepted residual |
+| Security, Invariants & Container Boundary (`D6-06`) | INV-1/2/6/9/10 preserved; HTML escaping, parameterized SQL, zero secrets/raw prompts persisted; lean Tier 1 `Dockerfile` and `test_container.py` untouched. | `test_container.py`: 3 passed with the local daemon running (previously skipped); `docker run … python -c "import jinja2"` and `"import dashboard"` both raise `ModuleNotFoundError` in `acras-tier1:stage7`; `git diff -- Dockerfile tests/integration/test_container.py` empty. `test_company_id_and_rationale_are_escaped`, `test_templates_never_mark_untrusted_text_safe`, `test_html_and_api_do_not_emit_secret_markers`, `test_record_has_no_raw_prompt_or_completion_fields` pass; store queries are parameterized. | No defect found; lean image boundary confirmed by direct import probes, not only by the existing MLflow check. | None | — | Verified |
+| Quality Gates & Docs Reconciliation | `ruff check .`, `pyright`, `check_module_size.py`, full `pytest` (`≥70%` coverage) pass in CI; `system_design.md` §2/§4 and Phase 6 records updated. | `uv run pytest --cov=src`: **656 passed, 2 skipped, 90.24%** (153.50 s); `uv run ruff check .`: all checks passed; `uv run pyright`: 0 errors; `check_module_size.py`: PASS. `system_design.md` §2 Phase 6 row updated, ADR-035/ADR-036 added, §4 notes reconciled; this PIR and `stages_evidence.md` §Stage 8 updated. | No defect found. Skips are the opt-in live smoke and one pre-existing doc-label test. | None | — | Verified |
 
 ---
 
@@ -443,15 +443,15 @@ Complete with observed evidence after Phase 6 implementation and independent ver
 
 Phase 6 cannot close until all of the following are verified:
 
-- [ ] All approval-required decisions (`D6-01`…`D6-05a`) have a recorded final status.
-- [ ] All Phase 6 implementation stages have passed their gates (`execution_plan.md` & `stages_evidence.md`).
-- [ ] Phase 6 exit criterion proved with observable evidence: completed reports reconstruct identically from stored trace records alone without re-running Tier 1, Tier 2, or Tier 3.
-- [ ] Full suite, Ruff, Pyright, module-size check, and Tier 1 lean container tests pass with honest reporting of any skips or residuals.
-- [ ] Any material deviations or PIR findings are remediated or explicitly accepted by the owner.
-- [ ] Any ADR meeting the three-gate threshold is consolidated into `reports/docs/architecture/system_design.md` §3, §2 status updated, and resolved §4 notes cleared.
-- [ ] Phase 7 entry conditions are documented and owner sign-off is recorded.
+- [x] All approval-required decisions (`D6-01`…`D6-05a`) have a recorded final status.
+- [x] All Phase 6 implementation stages have passed their gates (`execution_plan.md` & `stages_evidence.md`).
+- [x] Phase 6 exit criterion proved with observable evidence: completed reports reconstruct identically from stored trace records alone without re-running Tier 1, Tier 2, or Tier 3.
+- [x] Full suite, Ruff, Pyright, module-size check, and Tier 1 lean container tests pass with honest reporting of any skips or residuals (656 passed, 2 skipped, 90.24% coverage; container 3 passed; residual `D6-05a` limitation accepted).
+- [x] Any material deviations or PIR findings are remediated or explicitly accepted by the owner.
+- [x] Any ADR meeting the three-gate threshold is consolidated into `reports/docs/architecture/system_design.md` §3, §2 status updated, and resolved §4 notes cleared (ADR-035, ADR-036; `D6-04` assessed and did not qualify).
+- [x] Phase 7 entry conditions are documented (done — `execution_plan.md` Stage 8) and owner sign-off is recorded (owner signed off Phase 6 on 2026-12-14).
 
-**Phase Lifecycle State:** `Not Started (Planning Draft)` — must explicitly track `Decided` → `Implemented` → `Verified` → `Signed Off` without conflating states.
+**Phase Lifecycle State:** `Decided` → `Implemented` → `Verified` → `Signed Off`. Current state: **`Signed Off` (2026-12-14) — all stages, PIR, ADRs, validation, and owner sign-off complete.**
 
 ---
 

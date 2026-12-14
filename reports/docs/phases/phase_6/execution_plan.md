@@ -1,6 +1,6 @@
 # Phase 6 — Dashboard & Audit Layer · Execution Plan
 
-**Status:** Stage 7 ✅ Passed (2026-12-14) - `P6-01`/`P6-02` implementation complete; Stage 8 (validation, ADR consolidation, sign-off) awaits owner authorization.
+**Status:** Stage 8 ✅ Passed (2026-12-14) - `P6-01`/`P6-02` complete; all gates passed, PIR complete, ADR-035/ADR-036 consolidated. Phase 6 lifecycle `Signed Off` (owner approval 2026-12-14).
 **Planning baseline:** 2026-12-11 (SDD packages approved; all Phase 6 decisions resolved — Batches 1–3).
 **Phase Implementation Plan:** [`implementation_plan.md`](implementation_plan.md)
 
@@ -288,6 +288,38 @@ Feature SDD locations:
 
 **Gate:** All Phase 6 exit criteria evidenced (`implementation_plan.md` §1): (1) end-to-end structured profile → report + escalation state; (2) completed report reconstructs byte-identically from stored `AuditRecord` without re-running any tier; (3) `escalate`/`incomplete` never silently resolve or auto-approve; (4) full suite green (`≥ 70%` coverage), static checks clean, Tier 1 container test passes. PIR complete. Owner sign-off recorded.
 
+**Stage 8 validation results (observed 2026-12-14):**
+
+| Check | Result |
+| --- | --- |
+| `uv run pytest --cov=src` | **656 passed, 2 skipped, 90.24%** coverage (153.50 s); skips = opt-in live smoke + pre-existing doc-label |
+| `uv run pytest tests/integration/test_container.py` | **3 passed** (Docker daemon available) |
+| Lean image probes | `import jinja2` and `import dashboard` → `ModuleNotFoundError` inside `acras-tier1:stage7` |
+| `uv run ruff check .` | All checks passed |
+| `uv run pyright` | 0 errors, 0 warnings |
+| `python scripts/check_module_size.py` | PASS |
+| `git diff -- Dockerfile tests/integration/test_container.py` | Empty |
+
+**ADR three-gate assessment:**
+
+| Decision | Hard to reverse | Surprising without context | Real trade-off | Outcome |
+| --- | --- | --- | --- | --- |
+| `D6-02` `AuditRecord` envelope | Yes — persisted audit contract needs migration | Yes — reconstructs by re-running `build_report` and verifying SHA-256 instead of storing prose | Yes — mutate `Tier3Trace` or store markdown only were considered | **Qualifies → ADR-035** |
+| `D6-03` SQLite store | Yes — migrating stored audit history is costly | Yes — stdlib `sqlite3` with abort triggers instead of an ORM/DB service | Yes — PostgreSQL and JSONL were materially viable | **Qualifies → ADR-036** |
+| `D6-04` FastAPI + Jinja2 | No — presentation-only layer, cheaply swappable | Partly | Yes — Streamlit was viable | **Does not qualify**; recorded in the decision log and §4 note resolved |
+
+**PIR:** all rows in `implementation_plan.md` §8 completed with observed evidence; `D6-05a` live-pacing limitation accepted by the owner (Low severity).
+
+**Phase 7 entry conditions:**
+
+1. All Phase 6 gates passed and Phase 6 closed with owner sign-off (this Stage).
+2. Phase 6 residuals carried forward explicitly: `D6-05a` live-pacing qualification (requires provider keys), dashboard/application containerization if desired, and Gate 4 still `not passed`.
+3. Architecture target unchanged (`blueprint.md`); implementation state and ADR ledger (`system_design.md` §2/§3) current.
+4. Test/static baseline at close: 656 passed, 2 skipped, 90.24% coverage; Ruff/Pyright/module-size clean.
+5. Phase 7 starts only after separate owner authorization; end-to-end acceptance validation must re-verify against the Charter Definition of Done rather than relying on this phase's evidence.
+
+**Gate status:** ✅ **Passed 2026-12-14 — owner signed off Phase 6.** All Phase 6 exit criteria are evidenced; full suite green; container boundary verified; PIR complete; ADR-035/ADR-036 consolidated. Lifecycle state is `Signed Off`.
+
 ---
 
 ## 7. Global Execution Controls & Change Handling
@@ -321,17 +353,17 @@ To be completed at Stage 8 with actual evidence; not marked complete until obser
 
 | # | Acceptance Criterion | Evidence Required | Status |
 | --- | --- | --- | --- |
-| AC-1 | Structured dual-block profile (`94` features + `11` accounting keys) accepted by API and dashboard; partial/non-finite inputs rejected before scoring. | Passing `P6A-T01` and `P6B-T02` test assertions; validation error on bad input confirmed in `TestClient`. | Pending |
-| AC-2 | `run_v2_simulation_pipeline` produces `EvidenceBundle v2` with non-null `accounting_profile`, `provenance`, `synthetic_assumptions`, and all Tier 3 fields; existing `v1` Tier 2 tests pass unchanged. | Full `pytest` output showing pre-existing Tier 2 tests green and new v2 field assertions passing. | Pending |
-| AC-3 | Completed `Tier3Report` + byte-identical `markdown` reconstruct from stored `AuditRecord` alone without re-running Tier 1, Tier 2, or Tier 3; `report_sha256` mismatch raises. | `P6A-T02` reconstruction test output; tamper falsification trace from Stage 3. | Pending |
-| AC-4 | `AuditStore` rejects `UPDATE`/`DELETE`; tampered `record_sha256` raises `IntegrityError` on read; `incomplete` persists with `report_sha256=None`. | Falsification test output from Stage 3; `P6A-T03` trigger test assertions. | Pending |
+| AC-1 | Structured dual-block profile (`94` features + `11` accounting keys) accepted by API and dashboard; partial/non-finite inputs rejected before scoring. | Passing `P6A-T01` and `P6B-T02` test assertions; validation error on bad input confirmed in `TestClient`. | ✅ Verified at Stage 8 — `test_assessment_pipeline.py` accepts 94+11 and rejects partial/non-finite/single-block; API validation exercised in `TestClient` |
+| AC-2 | `run_v2_simulation_pipeline` produces `EvidenceBundle v2` with non-null `accounting_profile`, `provenance`, `synthetic_assumptions`, and all Tier 3 fields; existing `v1` Tier 2 tests pass unchanged. | Full `pytest` output showing pre-existing Tier 2 tests green and new v2 field assertions passing. | ✅ Verified at Stage 8 — `test_v2_pipeline_preserves_all_fields`/`..._none_tier3_fields` plus unchanged `v1` tests in the full suite |
+| AC-3 | Completed `Tier3Report` + byte-identical `markdown` reconstruct from stored `AuditRecord` alone without re-running Tier 1, Tier 2, or Tier 3; `report_sha256` mismatch raises. | `P6A-T02` reconstruction test output; tamper falsification trace from Stage 3. | ✅ Verified at Stage 8 — `test_success_persists_and_reconstructs_byte_identical`; digest tamper fails closed |
+| AC-4 | `AuditStore` rejects `UPDATE`/`DELETE`; tampered `record_sha256` raises `IntegrityError` on read; `incomplete` persists with `report_sha256=None`. | Falsification test output from Stage 3; `P6A-T03` trigger test assertions. | ✅ Verified at Stage 8 — trigger-abort, tampered JSON/digest/malformed/column-mismatch, and incomplete round-trip store tests all pass |
 | AC-5 | CLI `assess`/`list`/`reconstruct` run end-to-end offline with sample profiles and no provider keys; sample profiles cover at least `success` and `escalate` cases. | Stage 4 gate record; CLI exit codes and output captured. | ✅ Evidenced at Stage 4 (tests inject a scripted completer; CLI operates without provider keys) |
-| AC-6 | `Dockerfile` and `tests/integration/test_container.py` pass unchanged; `jinja2` absent from lean Tier 1 image. | `test_container.py` output at Stage 5 and Stage 8. | Pending |
+| AC-6 | `Dockerfile` and `tests/integration/test_container.py` pass unchanged; `jinja2` absent from lean Tier 1 image. | `test_container.py` output at Stage 5 and Stage 8. | ✅ Verified at Stage 8 — `test_container.py` **3 passed**; `import jinja2` and `import dashboard` both raise `ModuleNotFoundError` inside `acras-tier1:stage7`; `git diff` on both files empty |
 | AC-7 | JSON API returns correct status codes; escalation queue surfaces `escalate`/`incomplete`; INV-10 notice present; no approval field in any response. | `P6B-T02` and `P6B-T06` test assertions. | ✅ Evidenced at Stage 6; Stage 7 added mode dispatch and badges |
 | AC-8 | XSS payloads in `company_id`, `covenant_flags`, `rationale`, `limitations` render HTML-escaped; no raw prompt/completion persisted anywhere. | Stage 6 falsification test output; `P6B-T05` assertions. | ✅ Evidenced at Stage 6 for `company_id`, `rationale`, `limitations`; `covenant_flags` is not rendered, templates use auto-escaping and contain no `|safe` |
 | AC-9 | Offline replay badge present when `execution_mode="offline_replay"`; `live_gateway` without keys returns `incomplete`; replay rejects unrecognized profiles. | `P6B-T04` test assertions; Stage 7 gate record. | ✅ Evidenced at Stage 7 (`tests/unit/test_dashboard_replay.py`) |
 | AC-10 | A-04 CV Brier `0.022884`, Gate 4 `not passed`, and INV-10 notices visible in rendered report and API response. | `P6B-T06` and `P6B-T07` test response body assertions. | ✅ Evidenced at Stage 6 (report/API) and completed at Stage 7 for every run-bearing view and response |
-| AC-11 | Full `pytest` green (`≥ 70%` coverage on new modules), Ruff/Pyright/module-size clean, `0` new skips. | Stage 8 validation output. | Pending |
+| AC-11 | Full `pytest` green (`≥ 70%` coverage on new modules), Ruff/Pyright/module-size clean, `0` new skips. | Stage 8 validation output. | ✅ Verified at Stage 8 — 656 passed, 2 skipped, **90.24%** coverage; Ruff all checks passed; Pyright 0 errors; module-size PASS; no new skips |
 | AC-12 | `D6-05a` pacing evidence recorded in `implementation_plan.md` §6; `call_delay_s` default set or confirmed on evidence. | `D6-05a` evidence row in `implementation_plan.md`. | ✅ Resolved at Stage 7 — `0.0` retained; live check not run (keys unavailable), limitation recorded |
 
 ---
@@ -348,7 +380,7 @@ To be completed at Stage 8 with actual evidence; not marked complete until obser
 | 5 | FastAPI App Factory, Dependency Group & Health | `create_app`, `dashboard` dep group, `GET /health`, governance context | `D6-04` | App builds with fakes; container test unchanged | ✅ Passed 2026-12-13 |
 | 6 | JSON API, HTML Views & Escalation Queue | API endpoints, HTML views, security headers, XSS controls | `D6-03a` | XSS falsification escaped; INV-10 visible; no approval field | ✅ Passed 2026-12-13 |
 | 7 | Execution Modes, Pacing & Governance Disclosures | Offline replay, `live_gateway`, mode badges, A-04/Gate 4 notices, `D6-05a` evidence | `D6-05`, `D6-05a` | Offline badge present; `live` without keys → `incomplete`; disclosures visible | ✅ Passed 2026-12-14 |
-| 8 | Phase Validation & ADR Consolidation | PIR complete, ADRs consolidated, Phase 7 entry conditions, owner sign-off | ADRs meeting 3-gate threshold | Phase exit criteria evidenced; full suite green; sign-off recorded | Not started |
+| 8 | Phase Validation & ADR Consolidation | PIR complete, ADRs consolidated, Phase 7 entry conditions, owner sign-off | ADR-035, ADR-036 | Phase exit criteria evidenced; full suite green; sign-off recorded | ✅ Passed 2026-12-14 (signed off) |
 
 ---
 

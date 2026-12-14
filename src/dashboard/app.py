@@ -46,6 +46,7 @@ from src.dashboard.dependencies import (
     scorer_health,
 )
 from src.dashboard.governance import governance_disclosure
+from src.dashboard.replay import ReplayLibrary
 from src.dashboard.schemas import ComponentHealth, HealthResponse
 
 _LOGGER = logging.getLogger(__name__)
@@ -64,6 +65,7 @@ def create_app(
     settings: AppConfig | None = None,
     gateway_factory: GatewayFactory | None = None,
     orchestrator: AssessmentRunner | None = None,
+    replay_library: ReplayLibrary | None = None,
 ) -> FastAPI:
     """Build the dashboard app with concrete defaults or injected collaborators."""
     dependencies = build_dependencies(
@@ -72,6 +74,7 @@ def create_app(
         settings=settings,
         gateway_factory=gateway_factory,
         orchestrator=orchestrator,
+        replay_library=replay_library,
     )
 
     @asynccontextmanager

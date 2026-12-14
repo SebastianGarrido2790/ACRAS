@@ -17,6 +17,11 @@
     </header>
 
     <main>
+      {% if replay_notice %}
+      <div class="alert alert-replay" role="status">
+        <strong>{{ replay_notice }}</strong>
+      </div>
+      {% endif %}
       <div id="flash" class="flash" role="alert" hidden></div>
       {% block content %}{% endblock %}
     </main>

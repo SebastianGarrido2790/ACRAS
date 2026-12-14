@@ -19,7 +19,11 @@ from typing import Final
 
 from pydantic import BaseModel, ConfigDict
 
-from src.assessment.models import CONSERVATIVE_CV_BRIER, CV_BRIER_CAVEAT
+from src.assessment.models import (
+    CONSERVATIVE_CV_BRIER,
+    CV_BRIER_CAVEAT,
+    ExecutionMode,
+)
 from src.config.loader import AppConfig
 
 #: Selection-optimistic held-out test Brier disclosed with its caveat (A-04).
@@ -50,7 +54,15 @@ __all__ = [
     "OPTIMISTIC_TEST_BRIER",
     "GovernanceDisclosure",
     "governance_disclosure",
+    "mode_badge",
 ]
+
+
+def mode_badge(mode: ExecutionMode) -> str:
+    """Return the disclosure badge for one execution mode (`P6-02-FR-14`)."""
+    if mode is ExecutionMode.OFFLINE_REPLAY:
+        return OFFLINE_REPLAY_BADGE
+    return LIVE_GATEWAY_BADGE
 
 
 class GovernanceDisclosure(BaseModel):

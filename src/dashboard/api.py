@@ -5,13 +5,14 @@ Governed by:
         `AssessmentRequest`, list presets/runs, read a stored record, inspect its
         trace, and reconstruct the report deterministically.
     P6-02-FR-11 / INV-10: no response model carries an approval field.
+    P6-02-FR-13/14: submission dispatches on the explicit execution mode and
+        every run-bearing response carries the mode badge.
     D6-03a (Option 1): read-only surface; no post-run mutation route exists.
     Stage 6 decision: integrity/hash mismatch returns `422` per the approved
         feature spec; store failures return `503`; unknown runs return `404`.
-
-Execution-mode wiring (`live_gateway` / `offline_replay`) belongs to Stage 7.
-Stage 6 accepts an injected `runner`; without one, submission fails closed with a
-typed `503` instead of fabricating an outcome.
+    Stage 7: `offline_replay` requests that do not exactly reproduce a
+        checked-in preset are rejected with `422` before any Tier 1 work; a
+        missing gateway configuration fails closed with `503`.
 """
 
 from __future__ import annotations
@@ -26,9 +27,13 @@ from src.assessment.audit_store import AuditStore
 from src.assessment.models import AssessmentRequest
 from src.assessment.reconstruct import reconstruct_report
 from src.assessment.tier1_client import Tier1ScoringError
-from src.dashboard.dependencies import DashboardDependencies
+from src.dashboard.dependencies import (
+    DashboardDependencies,
+    GatewayNotConfiguredError,
+)
 from src.dashboard.governance import governance_disclosure
 from src.dashboard.records import RunFilter, list_records, record_summary
+from src.dashboard.replay import ReplayProfileError
 from src.dashboard.schemas import (
     AssessmentResponse,
     PresetListResponse,
@@ -84,7 +89,7 @@ def list_presets(request: Request) -> PresetListResponse:
 def submit_assessment(
     payload: AssessmentRequest, request: Request
 ) -> AssessmentResponse | JSONResponse:
-    """Run one assessment through the injected P6-01 runner and return its outcome."""
+    """Run one assessment in the requested mode and return its recorded outcome."""
     dependencies = _dependencies(request)
     if dependencies.runner is None:
         return _error(
@@ -95,6 +100,18 @@ def submit_assessment(
 
     try:
         run_id = dependencies.runner(payload)
+    except ReplayProfileError:
+        return _error(
+            422,
+            "replay_profile_rejected",
+            "Offline replay accepts only unmodified checked-in sample presets.",
+        )
+    except GatewayNotConfiguredError:
+        return _error(
+            503,
+            "execution_not_configured",
+            "Live execution requires gateway provider configuration.",
+        )
     except (
         Tier1ScoringError,
         InvalidTier1InputError,
@@ -177,6 +194,7 @@ def reconstruct(
     report = reconstruct_report(record)
     return ReconstructionResponse(
         run_id=record.run_id,
+        execution_mode=record.execution_mode,
         verified=None if report is None else True,
         report_sha256=record.report_sha256,
         report=report,

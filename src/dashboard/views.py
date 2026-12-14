@@ -3,6 +3,8 @@
 Governed by:
     P6-02-FR-06..12: submission view, report detail with every required field,
         escalation queue, trace inspector, and explicit incomplete handling.
+    P6-02-FR-14: every view that shows `offline_replay` content carries the
+        offline badge, and run pages render a page-level replay banner.
     P6-02-FR-15 / INV-10: governance disclosures and the decision-support notice
         are rendered on every page through `templates/base.html`.
     D6-03a (Option 1): read-only views; no disposition or mutation control.
@@ -13,6 +15,7 @@ Templates rely on Jinja2 auto-escaping. No view passes untrusted text through
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from typing import cast
 
 from fastapi import APIRouter, Request
@@ -20,9 +23,10 @@ from fastapi.responses import HTMLResponse
 from fastapi.templating import Jinja2Templates
 
 from src.assessment.audit_store import AuditStore
+from src.assessment.models import AuditRecord, ExecutionMode
 from src.assessment.reconstruct import reconstruct_report
 from src.dashboard.dependencies import DashboardDependencies
-from src.dashboard.governance import LIVE_GATEWAY_BADGE, OFFLINE_REPLAY_BADGE
+from src.dashboard.governance import OFFLINE_REPLAY_BADGE, mode_badge
 from src.dashboard.records import RUN_FILTERS, RunFilter, list_records, record_summary
 from src.schemas.evidence_bundle import ACCOUNTING_PROFILE_KEYS
 
@@ -43,15 +47,18 @@ def _store(dependencies: DashboardDependencies) -> AuditStore:
     return dependencies.audit_store
 
 
-def _mode_badge(mode: str) -> str:
-    return (
-        OFFLINE_REPLAY_BADGE
-        if mode == "offline_replay"
-        else LIVE_GATEWAY_BADGE
-    )
+def _replay_notice(records: Sequence[AuditRecord]) -> str | None:
+    """Return the page-level replay banner when any shown run is replayed."""
+    if any(
+        record.execution_mode is ExecutionMode.OFFLINE_REPLAY for record in records
+    ):
+        return OFFLINE_REPLAY_BADGE
+    return None
 
 
-def _error_page(request: Request, status_code: int, message: str) -> HTMLResponse:
+def _error_page(
+    request: Request, status_code: int, message: str
+) -> HTMLResponse:
     return _templates(request).TemplateResponse(
         request=request,
         name="error.html",
@@ -78,10 +85,11 @@ def home(request: Request) -> HTMLResponse:
                 profile for _, profile in sorted(dependencies.presets.items())
             ],
             "accounting_keys": sorted(ACCOUNTING_PROFILE_KEYS),
+            "replay_notice": _replay_notice(recent),
             "recent_runs": [
                 {
                     "summary": record_summary(record),
-                    "mode_badge": _mode_badge(record.execution_mode.value),
+                    "mode_badge": mode_badge(record.execution_mode),
                 }
                 for record in recent
             ],
@@ -107,10 +115,11 @@ def queue(
             "request": request,
             "status_filter": status,
             "filters": RUN_FILTERS,
+            "replay_notice": _replay_notice(records),
             "runs": [
                 {
                     "summary": record_summary(record),
-                    "mode_badge": _mode_badge(record.execution_mode.value),
+                    "mode_badge": mode_badge(record.execution_mode),
                 }
                 for record in records
             ],
@@ -132,7 +141,8 @@ def run_detail(run_id: str, request: Request) -> HTMLResponse:
             "record": record,
             "summary": record_summary(record),
             "report": report,
-            "mode_badge": _mode_badge(record.execution_mode.value),
+            "mode_badge": mode_badge(record.execution_mode),
+            "replay_notice": _replay_notice([record]),
         },
     )
 
@@ -149,6 +159,7 @@ def run_trace(run_id: str, request: Request) -> HTMLResponse:
             "request": request,
             "record": record,
             "summary": record_summary(record),
-            "mode_badge": _mode_badge(record.execution_mode.value),
+            "mode_badge": mode_badge(record.execution_mode),
+            "replay_notice": _replay_notice([record]),
         },
     )

@@ -131,6 +131,13 @@ td {
   border-color: #b26a00;
 }
 
+.alert-replay {
+  border-color: #6a1b9a;
+  background: #f6ecff;
+  text-align: center;
+  letter-spacing: 0.02em;
+}
+
 .alert-error {
   border-color: #b00020;
 }

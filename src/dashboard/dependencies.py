@@ -1,29 +1,35 @@
-"""App-state wiring for the Phase 6 dashboard (P6-02 / P6B-T01).
+"""App-state wiring and execution-mode dispatch for the Phase 6 dashboard.
 
 Governed by:
     P6-02-FR-05: `/health` reports audit-store and Tier 1 scorer readiness.
+    P6-02-FR-13: `live_gateway` and `offline_replay` are explicit, isolated
+        execution modes; replay validates against checked-in presets only.
+    P6-02-FR-16: interactive Tier 3 pacing is a bounded runtime option; the
+        graph's `60s` / `6`-call / `$0.05` caps stay untouched.
     D6-04 (approved): the dashboard is a separate presentation layer injected
         with `P6-01` components; `src/tier1_ml/` and the lean serving container
         stay untouched.
-    INV-6: live Tier 3 traffic must route through the shared `GatewayService`;
-        the factory is injected here but constructed only by the caller.
+    INV-6: live Tier 3 traffic routes through the shared `GatewayService`.
 
 Defaults are concrete so `create_app()` starts the real application, while tests
-inject a `tmp_path` `AuditStore` and deterministic doubles. The Tier 1 scorer is
-built lazily: importing the app must not require the promoted bundle, and a
-missing artifact degrades `/health` instead of crashing the process.
+inject a `tmp_path` `AuditStore` and deterministic doubles. The Tier 1 scorer and
+the live gateway are built lazily: importing the app must not require the
+promoted bundle or provider credentials, and a missing artifact degrades
+`/health` instead of crashing the process.
 """
 
 from __future__ import annotations
 
 import threading
+import time
 from collections.abc import Callable, Mapping
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from typing import Any
 
 from src.agents.persona_worker import GatewayCompleter
 from src.assessment.audit_store import AuditStore
-from src.assessment.models import AssessmentRequest
+from src.assessment.models import AssessmentRequest, ExecutionMode
+from src.assessment.orchestrator import run_assessment
 from src.assessment.profiles import SampleProfile, load_sample_profiles
 from src.assessment.tier1_client import (
     InProcessTier1Scorer,
@@ -32,10 +38,37 @@ from src.assessment.tier1_client import (
     Tier1ScoringError,
 )
 from src.config.loader import AppConfig, load_params
+from src.dashboard.replay import ReplayLibrary
+from src.gateway.config import GatewayConfig
+from src.gateway.contracts import GatewayRequest, GatewayResult
+from src.gateway.service import GatewayService
 
 ScorerFactory = Callable[[], Tier1Scorer]
 GatewayFactory = Callable[[], GatewayCompleter]
 AssessmentRunner = Callable[[AssessmentRequest], str]
+GatewayBuilder = Callable[[GatewayConfig], GatewayCompleter]
+
+#: Upper bound for interactive Tier 3 pacing (`P6-02-FR-16`).
+MAX_CALL_DELAY_S: float = 5.0
+
+__all__ = [
+    "MAX_CALL_DELAY_S",
+    "AssessmentExecutor",
+    "AssessmentRunner",
+    "DashboardDependencies",
+    "GatewayFactory",
+    "GatewayNotConfiguredError",
+    "LazyGateway",
+    "LazyTier1Scorer",
+    "PacedGatewayCompleter",
+    "ScorerFactory",
+    "build_dependencies",
+    "scorer_health",
+]
+
+
+class GatewayNotConfiguredError(RuntimeError):
+    """Raised when a live assessment runs without gateway provider pins."""
 
 
 class LazyTier1Scorer:
@@ -79,6 +112,100 @@ class LazyTier1Scorer:
         return self._load() is not None, self._error
 
 
+class LazyGateway:
+    """Build the shared `GatewayService` on first live call and reuse it.
+
+    Reuse keeps the process-local circuit-breaker state meaningful across
+    requests. Construction never resolves credentials, so an unconfigured or
+    key-less environment fails only when a live call is attempted.
+    """
+
+    def __init__(
+        self,
+        config: AppConfig,
+        builder: GatewayBuilder = GatewayService,
+    ) -> None:
+        self._config = config
+        self._builder = builder
+        self._gateway: GatewayCompleter | None = None
+        self._lock = threading.Lock()
+
+    def __call__(self) -> GatewayCompleter:
+        """Return the cached gateway, building it once on demand."""
+        if self._gateway is not None:
+            return self._gateway
+        with self._lock:
+            if self._gateway is None:
+                gateway_config = self._config.gateway
+                if gateway_config is None:
+                    raise GatewayNotConfiguredError(
+                        "Live assessments require gateway provider pins."
+                    )
+                self._gateway = self._builder(gateway_config)
+        return self._gateway
+
+
+class PacedGatewayCompleter:
+    """Serialize Tier 3 calls with a bounded delay between subsequent calls.
+
+    Pacing is applied outside `graph.py`; the graph's own time, call, and cost
+    caps continue to bound each report.
+    """
+
+    def __init__(
+        self,
+        gateway: GatewayCompleter,
+        call_delay_s: float = 0.0,
+        *,
+        sleep: Callable[[float], None] = time.sleep,
+    ) -> None:
+        if not 0.0 <= call_delay_s <= MAX_CALL_DELAY_S:
+            raise ValueError(
+                f"`call_delay_s` must be within 0.0-{MAX_CALL_DELAY_S}, "
+                f"got {call_delay_s!r}."
+            )
+        self._gateway = gateway
+        self._delay = call_delay_s
+        self._sleep = sleep
+        self._calls = 0
+
+    def complete(self, request: GatewayRequest) -> GatewayResult:
+        """Pace and delegate one completion."""
+        if self._delay > 0.0 and self._calls > 0:
+            self._sleep(self._delay)
+        self._calls += 1
+        return self._gateway.complete(request)
+
+
+@dataclass(frozen=True)
+class AssessmentExecutor:
+    """Dispatch one request to the configured execution mode.
+
+    `offline_replay` requires an exact checked-in preset match and replays its
+    scripted verdicts; `live_gateway` routes through the shared gateway. Both
+    paths run real Tier 1, Tier 2, convergence, report, and persistence.
+    """
+
+    scorer: Tier1Scorer
+    store: AuditStore
+    config: AppConfig
+    gateway_factory: GatewayFactory
+    replay: ReplayLibrary
+
+    def __call__(self, request: AssessmentRequest) -> str:
+        """Execute and persist one assessment, returning its run id."""
+        gateway = self._gateway_for(request)
+        return run_assessment(request, self.scorer, self.store, gateway, self.config)
+
+    def _gateway_for(self, request: AssessmentRequest) -> GatewayCompleter:
+        if request.execution_mode is ExecutionMode.OFFLINE_REPLAY:
+            return self.replay.completer(self.replay.preset_id_for(request))
+        gateway = self.gateway_factory()
+        if self.config.tier3.call_delay_s > 0.0:
+            return PacedGatewayCompleter(gateway, self.config.tier3.call_delay_s)
+        return gateway
+
+
 @dataclass(frozen=True)
 class DashboardDependencies:
     """Injected collaborators shared by the dashboard routes and views."""
@@ -87,8 +214,9 @@ class DashboardDependencies:
     audit_store: AuditStore
     scorer: Tier1Scorer
     presets: dict[str, SampleProfile]
-    gateway_factory: GatewayFactory | None = field(default=None)
-    runner: AssessmentRunner | None = field(default=None)
+    replay: ReplayLibrary
+    gateway_factory: GatewayFactory
+    runner: AssessmentRunner | None = None
 
 
 def build_dependencies(
@@ -99,15 +227,38 @@ def build_dependencies(
     gateway_factory: GatewayFactory | None = None,
     orchestrator: AssessmentRunner | None = None,
     presets: dict[str, SampleProfile] | None = None,
+    replay_library: ReplayLibrary | None = None,
 ) -> DashboardDependencies:
     """Build concrete defaults only where the caller did not inject a collaborator."""
+    config = settings if settings is not None else load_params()
+    store = audit_store if audit_store is not None else AuditStore()
+    tier1_scorer = scorer if scorer is not None else LazyTier1Scorer()
+    sample_profiles = presets if presets is not None else load_sample_profiles()
+    replay = (
+        replay_library
+        if replay_library is not None
+        else ReplayLibrary.from_defaults(sample_profiles)
+    )
+    live_gateway = (
+        gateway_factory if gateway_factory is not None else LazyGateway(config)
+    )
+    runner = orchestrator
+    if runner is None:
+        runner = AssessmentExecutor(
+            scorer=tier1_scorer,
+            store=store,
+            config=config,
+            gateway_factory=live_gateway,
+            replay=replay,
+        )
     return DashboardDependencies(
-        config=settings if settings is not None else load_params(),
-        audit_store=audit_store if audit_store is not None else AuditStore(),
-        scorer=scorer if scorer is not None else LazyTier1Scorer(),
-        presets=presets if presets is not None else load_sample_profiles(),
-        gateway_factory=gateway_factory,
-        runner=orchestrator,
+        config=config,
+        audit_store=store,
+        scorer=tier1_scorer,
+        presets=sample_profiles,
+        replay=replay,
+        gateway_factory=live_gateway,
+        runner=runner,
     )
 
 
@@ -123,14 +274,3 @@ def scorer_health(scorer: Tier1Scorer) -> tuple[bool, str | None]:
         ):
             return result[0], result[1] if isinstance(result[1], str) else None
     return True, None
-
-
-__all__ = [
-    "AssessmentRunner",
-    "DashboardDependencies",
-    "GatewayFactory",
-    "LazyTier1Scorer",
-    "ScorerFactory",
-    "build_dependencies",
-    "scorer_health",
-]

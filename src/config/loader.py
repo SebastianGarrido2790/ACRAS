@@ -94,6 +94,9 @@ class Tier3Config(BaseModel):
         not inline magic numbers.
         D4-02/D4-03: the selected proxy and thresholds are provisional until
         Phase 5 calibration; `calibration` records that status explicitly.
+        P6-02-FR-16: interactive Tier 3 pacing is a bounded runtime option
+        (`call_delay_s`, `0.0`-`5.0`, default `0.0`). It never changes the graph's
+        `60s` / `6`-call / `$0.05` caps.
 
     Bounds are intentionally narrow so a typo cannot silently disable a
     fail-safe (for example, an out-of-range threshold or non-positive
@@ -111,6 +114,7 @@ class Tier3Config(BaseModel):
     report_timeout_s: float = Field(gt=0.0, le=300.0)
     cost_cap_usd_per_report: float = Field(gt=0.0, le=100.0)
     calibration: str = Field(min_length=1)
+    call_delay_s: float = Field(default=0.0, ge=0.0, le=5.0)
 
 
 class AppConfig(BaseModel):

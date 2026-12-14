@@ -113,6 +113,9 @@ tier3:
   report_timeout_s: 60.0
   cost_cap_usd_per_report: 0.05
   calibration: "provisional-phase5"
+  # P6-02-FR-16 / D6-05a: bounded interactive pacing (0.0-5.0). Retained at
+  # 0.0 pending the authorized 2-case live qualification; graph caps unchanged.
+  call_delay_s: 0.0
 
 # LLM Gateway Configuration (ADR-006 / ADR-009 / ADR-034 / D3-01 to D3-04)
 gateway:

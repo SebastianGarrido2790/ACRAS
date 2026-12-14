@@ -14,12 +14,12 @@ from __future__ import annotations
 from datetime import datetime
 from typing import Any
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, computed_field
 
 from src.agents.orchestration.escalation import Tier3Status
 from src.agents.orchestration.report import Tier3Report
 from src.assessment.models import AuditRecord, ExecutionMode
-from src.dashboard.governance import GovernanceDisclosure
+from src.dashboard.governance import GovernanceDisclosure, mode_badge
 
 
 class ComponentHealth(BaseModel):
@@ -99,6 +99,12 @@ class RunSummary(BaseModel):
     report_sha256: str | None = None
     reasons: tuple[str, ...] = ()
 
+    @computed_field  # type: ignore[prop-decorator]
+    @property
+    def mode_badge(self) -> str:
+        """Disclosed execution mode (`P6-02-FR-14`)."""
+        return mode_badge(self.execution_mode)
+
 
 class RunListResponse(BaseModel):
     """`GET /api/v1/runs` payload with its governance context."""
@@ -122,6 +128,12 @@ class AssessmentResponse(BaseModel):
     report: Tier3Report | None = None
     governance: GovernanceDisclosure
 
+    @computed_field  # type: ignore[prop-decorator]
+    @property
+    def mode_badge(self) -> str:
+        """Disclosed execution mode (`P6-02-FR-14`)."""
+        return mode_badge(self.execution_mode)
+
 
 class RunDetailResponse(BaseModel):
     """`GET /api/v1/runs/{run_id}` payload with the verified report."""
@@ -141,6 +153,12 @@ class TraceResponse(BaseModel):
     record: AuditRecord
     governance: GovernanceDisclosure
 
+    @computed_field  # type: ignore[prop-decorator]
+    @property
+    def mode_badge(self) -> str:
+        """Disclosed execution mode (`P6-02-FR-14`)."""
+        return mode_badge(self.record.execution_mode)
+
 
 class ReconstructionResponse(BaseModel):
     """Deterministic reconstruction result and SHA-256 verification status."""
@@ -148,7 +166,14 @@ class ReconstructionResponse(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
 
     run_id: str = Field(min_length=1)
+    execution_mode: ExecutionMode
     verified: bool | None = None
     report_sha256: str | None = None
     report: Tier3Report | None = None
     governance: GovernanceDisclosure
+
+    @computed_field  # type: ignore[prop-decorator]
+    @property
+    def mode_badge(self) -> str:
+        """Disclosed execution mode (`P6-02-FR-14`)."""
+        return mode_badge(self.execution_mode)

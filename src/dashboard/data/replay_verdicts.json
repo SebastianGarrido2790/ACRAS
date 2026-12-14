@@ -1,0 +1,75 @@
+{
+  "schema_version": "1.0",
+  "presets": {
+    "sme-manufacturing-stable": {
+      "cro": {
+        "persona": "cro",
+        "recommendation": "conditional",
+        "lean": 0.05,
+        "confidence": 0.8,
+        "rationale": "Stable leverage and positive margins keep covenant risk contained at the benchmark median; monitoring remains required.",
+        "limitations": [
+          "Scripted replay verdict; no live model inference was performed.",
+          "Forward covenant headroom is not independently verified."
+        ]
+      },
+      "growth": {
+        "persona": "growth",
+        "recommendation": "conditional",
+        "lean": 0.1,
+        "confidence": 0.75,
+        "rationale": "Modest revenue growth and a healthy pipeline support a conditional stance; no customer concentration is reported.",
+        "limitations": [
+          "Scripted replay verdict; no live model inference was performed.",
+          "Pipeline value is a management estimate, not a contracted backlog."
+        ]
+      },
+      "capital": {
+        "persona": "capital",
+        "recommendation": "conditional",
+        "lean": 0.0,
+        "confidence": 0.7,
+        "rationale": "Coverage and liquidity are adequate at the median but leave limited headroom under a moderate stress scenario.",
+        "limitations": [
+          "Scripted replay verdict; no live model inference was performed.",
+          "Tier 2 bands are simulation estimates, not guarantees."
+        ]
+      }
+    },
+    "sme-retail-stressed": {
+      "cro": {
+        "persona": "cro",
+        "recommendation": "approve",
+        "lean": 1.0,
+        "confidence": 0.8,
+        "rationale": "Reported covenant observations are isolated and existing buffers still cover near-term obligations under the central case.",
+        "limitations": [
+          "Scripted replay verdict; no live model inference was performed.",
+          "Covenant breach remediation is unverified."
+        ]
+      },
+      "growth": {
+        "persona": "growth",
+        "recommendation": "conditional",
+        "lean": 0.0,
+        "confidence": 0.8,
+        "rationale": "Negative revenue growth offsets the pipeline opportunity, so expansion support stays conditional pending execution evidence.",
+        "limitations": [
+          "Scripted replay verdict; no live model inference was performed.",
+          "Market recovery timing is unknown."
+        ]
+      },
+      "capital": {
+        "persona": "capital",
+        "recommendation": "reject",
+        "lean": -1.0,
+        "confidence": 0.8,
+        "rationale": "Thin liquidity and elevated leverage leave no buffer against a downside case once the covenant breach is priced in.",
+        "limitations": [
+          "Scripted replay verdict; no live model inference was performed.",
+          "Recovery assumptions are not contractually secured."
+        ]
+      }
+    }
+  }
+}

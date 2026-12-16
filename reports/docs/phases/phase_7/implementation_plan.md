@@ -1,6 +1,6 @@
 # Phase 7 — Integration & Documentation Close-Out · Implementation Plan & Decisions
 
-**Status:** Draft for owner review — decisions pending approval. No Phase 7 implementation or documentation changes are authorized by this document until the relevant decisions are approved.
+**Status:** Batch 1 partially approved — **D7-01 (Option A), D7-01a (N/A), and D7-02 (Option 1) approved**; D7-03 pending (no recommendation was made; owner decision required). Batch 2 pending. No Phase 7 implementation or documentation changes are authorized until D7-03 and Batch 2 are resolved.
 **Planning baseline:** 2026-12-14 (Phase 6 signed off with owner approval).
 
 ---
@@ -140,10 +140,10 @@ Phase 7 delivers two non-overlapping work packages. Neither involves new feature
 
 | ID | Title | Approval Required | Status |
 | --- | --- | --- | --- |
-| **D7-01** | Acceptance Scenario Execution Mode | Yes | ⬜ Pending |
-| ↳ **D7-01a** | Live Acceptance Run Authorization | Yes (nested under D7-01; only if Option B selected) | ⬜ Pending — dependent on D7-01 |
-| **D7-02** | `main` Branch Protection Policy | Yes | ⬜ Pending |
-| **D7-03** | Dashboard Containerization Scope | Yes | ⬜ Pending |
+| **D7-01** | Acceptance Scenario Execution Mode | Yes | ✅ **Approved — Option A (offline replay only)** |
+| ↳ **D7-01a** | Live Acceptance Run Authorization | Yes (nested under D7-01; only if Option B selected) | ✅ **N/A — Option B not selected** |
+| **D7-02** | `main` Branch Protection Policy | Yes | ✅ **Approved — Option 1 (required status checks)** |
+| **D7-03** | Dashboard Containerization Scope | Yes | ⬜ Pending — no recommendation was made; owner decision required |
 | **D7-04** | Operational Runbook Scope and Location | No — only one viable option given the existing documentation structure | ⬜ Pending acknowledgment |
 
 ### Recommended Approval Batches
@@ -184,7 +184,7 @@ Phase 7 delivers two non-overlapping work packages. Neither involves new feature
 
 **Approval.** Yes — the choice between offline-only and including a live check is a consequential decision affecting cost, risk, and the evidence record.
 
-**Decision status.** ⬜ Pending owner decision.
+**Decision status.** ✅ **Approved 2026-12-14 — Option A (offline replay only).**
 
 ---
 
@@ -196,7 +196,7 @@ Phase 7 delivers two non-overlapping work packages. Neither involves new feature
 - **Question.** Which preset(s), which provider(s), and what stop conditions apply to the live acceptance check?
 - **Constraint inherited.** `call_delay_s=0.0` is the current default; pacing qualification is unresolved. Any live run is a demonstration of gateway behavior, not a Gate 4 qualification attempt.
 - **Requires separate owner authorization at the time of execution**, including confirmation that `GEMINI_API_KEY` and/or `GROQ_API_KEY` are available. No keys may be committed to any tracked file.
-- **Decision status.** ⬜ Pending — dependent on D7-01.
+- **Decision status.** ✅ **N/A — D7-01 Option A selected; this nested decision does not apply.**
 
 ---
 
@@ -219,7 +219,7 @@ Phase 7 delivers two non-overlapping work packages. Neither involves new feature
 
 **Approval.** Yes — the owner must configure this in GitHub settings. This document records the decision; execution is an external action.
 
-**Decision status.** ⬜ Pending owner decision.
+**Decision status.** ✅ **Approved 2026-12-14 — Option 1 (required status checks for `quality`, `test`, and `docker` jobs before merging to `main`).**
 
 ---
 

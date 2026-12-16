@@ -1,7 +1,7 @@
 # System Design & Architectural Decision Record
 
 **Project:** ACRAS (Agentic Credit Risk & Analysis System)
-**Author:** Sebastián Garrido Arévalo · **Date:** 2026-08-28 (Phase 0 closed: 2026-09-21, Phase 1 closed: 2026-10-02, Phase 2 closed: 2026-10-08, Phase 3 closed: 2026-10-19, Phase 4 closed: 2026-12-02, Phase 5 closed: 2026-12-09) · **Status:** Phases 0–5 complete; Phase 6 not started
+**Author:** Sebastián Garrido Arévalo · **Date:** 2026-08-28 (Phase 0 closed: 2026-09-21, Phase 1 closed: 2026-10-02, Phase 2 closed: 2026-10-08, Phase 3 closed: 2026-10-19, Phase 4 closed: 2026-12-02, Phase 5 closed: 2026-12-09, Phase 6 closed: 2026-12-14) · **Status:** Phases 0–6 complete; Phase 7 not started
 
 > This document reflects the **actual implemented state** of the system and the immutable history of architectural decisions. It is not a plan: target architecture, component intent, and pre-implementation standards live in [`blueprint.md`](blueprint.md). Where this document and the blueprint disagree, this document and the code are the evidence of what exists.
 >

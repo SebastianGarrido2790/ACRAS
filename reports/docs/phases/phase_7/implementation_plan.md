@@ -1,6 +1,6 @@
 # Phase 7 — Integration & Documentation Close-Out · Implementation Plan & Decisions
 
-**Status:** Batch 1 partially approved — **D7-01 (Option A), D7-01a (N/A), and D7-02 (Option 1) approved**; D7-03 pending (no recommendation was made; owner decision required). Batch 2 pending. No Phase 7 implementation or documentation changes are authorized until D7-03 and Batch 2 are resolved.
+**Status:** Batch 1 partially approved — **D7-01 (Option A), D7-01a (N/A), and D7-02 (Option 1) approved**; D7-03 pending (no recommendation was made; owner decision required). Batch 2 acknowledged — **D7-04 acknowledged**. No Phase 7 implementation or documentation changes are authorized until D7-03 is resolved.
 **Planning baseline:** 2026-12-14 (Phase 6 signed off with owner approval).
 
 ---
@@ -144,7 +144,7 @@ Phase 7 delivers two non-overlapping work packages. Neither involves new feature
 | ↳ **D7-01a** | Live Acceptance Run Authorization | Yes (nested under D7-01; only if Option B selected) | ✅ **N/A — Option B not selected** |
 | **D7-02** | `main` Branch Protection Policy | Yes | ✅ **Approved — Option 1 (required status checks)** |
 | **D7-03** | Dashboard Containerization Scope | Yes | ⬜ Pending — no recommendation was made; owner decision required |
-| **D7-04** | Operational Runbook Scope and Location | No — only one viable option given the existing documentation structure | ⬜ Pending acknowledgment |
+| **D7-04** | Operational Runbook Scope and Location | No — only one viable option given the existing documentation structure | ✅ **Acknowledged** |
 
 ### Recommended Approval Batches
 
@@ -270,7 +270,7 @@ The runbook does not need to cover production deployment, multi-tenancy, or clou
 
 **Approval.** No approval required — only one viable option exists under the scope and structure constraints.
 
-**Decision status.** ⬜ Pending acknowledgment.
+**Decision status.** ✅ **Acknowledged.**
 
 ---
 

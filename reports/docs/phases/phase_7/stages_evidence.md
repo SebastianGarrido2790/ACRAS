@@ -1,7 +1,7 @@
 # Phase 7 — Stage Evidence
 
 **Phase:** 7 — Integration & Documentation Close-Out
-**Status:** Stage 0 passed 2026-12-17 — Stage 1 not started.
+**Status:** Stage 1 passed 2026-12-17 — Stage 2 not started.
 **Authority:** `execution_plan.md` controls the stage sequence and gates; this file records observed stage evidence and outcomes.
 
 ---
@@ -11,7 +11,7 @@
 | Stage | Name | Status | Evidence |
 | --- | --- | --- | --- |
 | 0 | Pre-Implementation Verification & Dependency Check | ✅ Passed — 2026-12-17 | This record |
-| 1 | End-to-End Acceptance Validation (P7-01) | Not started | — |
+| 1 | End-to-End Acceptance Validation (P7-01) | ✅ Passed — 2026-12-17 (CLI replay gap disclosed) | This record |
 | 2 | Documentation Reconciliation (P7-02 part 1) | Not started | — |
 | 3 | Repository Hygiene (P7-02 part 2) | Not started | — |
 | 4 | Dashboard Containerization (P7-02 part 3) | Not started | — |
@@ -62,3 +62,96 @@
 ### Gate
 
 ✅ **Passed 2026-12-17.** `pytest` 656 passed / 2 skipped / 90.24%; Ruff, Pyright, and module-size clean; all §2 preconditions confirmed; no Phase 7 work has begun. Stage 1 authorized per execution plan.
+
+---
+
+## Stage 1 — End-to-End Acceptance Validation (P7-01)
+
+**Date:** 2026-12-17
+**Baseline:** Stage 0 at `c83f217`; no production code changed. Acceptance records persisted to a temp SQLite DB outside the repository (`%LOCALAPPDATA%\Temp\opencode\acras_p7_stage1\audit.db`); no audit artifacts in the working tree.
+
+### Execution-path deviation and finding (owner decided)
+
+The execution plan's Step 1/3 commands assume the standalone CLI can execute offline replay. It cannot:
+
+- `uv run python -m src.assessment.cli --db <tmp> assess sme-manufacturing-stable --mode offline_replay` returned exit `0`, `status: incomplete`, `human_review_required: True` with provider keys unset.
+- Cause: `src/assessment/cli.py::_assess` always builds `GatewayService` when no gateway is injected; `OfflineReplayGateway` / `ReplayLibrary` are wired only in the dashboard executor (`src/dashboard/dependencies.py::AssessmentExecutor`). The CLI docstring's "wired in a later Phase 6 stage" note was not implemented for the CLI.
+- Owner decision (2026-12-17): **use the existing dashboard API replay path** for Stage 1 evidence, keep "no new code written", and record the CLI defect as a Stage 1 finding. This stays within D7-01 Option A ("CLI and/or API").
+- Finding recorded for Stage 5 PIR / remediation: standalone CLI `assess --mode offline_replay` mislabels a live-gateway failure as `offline_replay` (`incomplete`). No code change made in Stage 1.
+- CLI usage detail: global `--db` must precede the subcommand; `reconstruct <run_id> --db <path>` is rejected by argparse while `--db <path> reconstruct <run_id>` works.
+
+### Acceptance runs
+
+Executed through the real FastAPI app (`create_app(audit_store=...)` with default concrete dependencies: `LazyTier1Scorer` loading the promoted bundle, real Tier 2 v2, `ReplayLibrary`/`OfflineReplayGateway`, real `AuditStore`), via `POST /api/v1/assessments` in a `TestClient` context. Provider keys unset.
+
+| Preset | Run ID | HTTP | Status | Human review | Divergence / threshold | Escalation reasons | `report_sha256` |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `sme-manufacturing-stable` | `f2d25de1919d4d7dad271d6479208bd9` | 201 | `success` | `false` | `0.016528` / `0.50` | `[]` | `a8fa1e71649a72553c4cfd74c7f172ec07500b6598b4de20e8556d2c2412a8e6` |
+| `sme-retail-stressed` | `7b309ececa31441e91d3f52b218d967e` | 201 | `escalate` | `true` | `0.666667` / `0.50` | `divergence_threshold`, `tier1_confidence_below_threshold` | `5dfe3b44db17457f570f37e1875a0669c7e53cf0872c3026d23aba6bc93623dd` |
+
+Both responses: `execution_mode="offline_replay"`, `mode_badge="OFFLINE REPLAY - NOT LIVE LLM INFERENCE"`, `report != null`, `GET /api/v1/runs/{run_id}/reconstruct` HTTP `200` with `verified=true`. Both persisted bundles are `schema_version="v2"` with a populated `accounting_profile`.
+
+### Reconstruction verification
+
+| Check | Result |
+| --- | --- |
+| Direct `reconstruct_report(record)` over stored record | Stable hash `a8fa1e71…a8e6` match; stressed hash `5dfe3b44…23dd` match — byte-identical, no re-run/provider call |
+| CLI `reconstruct` (`PYTHONUTF8=1`), CRLF→LF + one trailing print newline normalized | Both presets exit `0`; normalized Markdown SHA-256 matches stored `report_sha256` exactly |
+| Raw CLI stdout caveat (Windows) | Default console encoding is cp1252 and Windows text stdout translates `\n` → `\r\n`, so raw redirected bytes differ from stored UTF-8 Markdown; data reconstruction is exact. CLI output is presentation-wrapper formatting, not record corruption. |
+
+### Persisted `AuditRecord` inspection
+
+| Field | Observed |
+| --- | --- |
+| `execution_mode` | `offline_replay` on both records |
+| `versions.tier1` | `xgboost` / `isotonic` / `v1`; test Brier `0.020766`, AUC `0.9595`; CV Brier `0.022884` with A-04 caveat |
+| `versions.simulation` | `n_iterations=10000`, `seed=42`, `asset_correlation=0.15`, latency budget `5 ms`, other params pinned |
+| `versions.tier3` | `prompt_version=tier3-prompts-v2`, `prompt_sha256=1f041c2a…6b44`, `calibration=provisional-phase5`, `divergence_threshold=0.5`, `tier1_confidence_threshold=0.3`, `tier1_confidence_proxy=rating_boundary_margin`, primary `gemini/gemini-2.5-flash`, fallback `groq/openai/gpt-oss-20b` |
+| Trace provider events | 3 persona events each (`cro`, `growth`, `capital`), provider `offline_replay`, model `scripted-preset`, 0 tokens, `cost_usd=0.0`, no fallback/error |
+| Canonical record JSON SHA-256 | Stable `4a83f59e…15d3b`, stressed `c67ec58f…6e4` |
+| Report / API INV-10 disclosure | Persistent governance payload carries `decision_support_only=true`, `inv10_notice` ("Decision support only. ACRAS does not approve loans; a human credit authority reviews every outcome and retains the final decision."), `gate4_label="Gate 4 not passed"`, tier1 CV/test Brier values. Reconstructed report Markdown carries "Decision support only. This report does not approve credit (INV-10)." |
+| Record-level INV-10 field | Exact observation: the `AuditRecord` envelope does **not** store a separate governance notice field (it stores bundle/trace/versions/`report_sha256`); no field implies approval. INV-10 is evidenced in the API governance response and in the report reconstructed from the record. |
+
+### Focused acceptance test selection
+
+`uv run pytest tests/unit/test_assessment_orchestrator.py tests/unit/test_audit_store.py tests/unit/test_dashboard_security.py tests/unit/test_dashboard_api.py -q` → **50 passed in 3.93 s**.
+
+### Prior-phase evidence references (no re-run required)
+
+| AC | Prior evidence cited | Source |
+| --- | --- | --- |
+| AC-4 Tier 1 gates | `tests/unit/test_promotion_gate.py`, `tests/unit/test_model_promotion.py` backed by Phase 1/2 evidence | Existing suite; Stage 0 `656 passed` |
+| AC-4 Tier 3 gate mechanism | Offline `tier3-golden-v3` scorecard: `7/7` expected-diverge detection and `0/13` divergence false escalation at owner-approved `0.50`; collapsed candidate blocked | `reports/docs/phases/phase_5/stages_evidence.md` Stage 3/4; Phase 5 Stage 4 closure commit `7168010` |
+| AC-5 resilience | 110 deterministic mock-transport gateway tests (primary success, fallback, breaker open/recovery, malformed output, dual-provider failure) | `reports/docs/phases/phase_3/implementation_plan.md` §11.1; Phase 3 sign-off commit `372b97a`; resilience test commit `a096510` |
+| AC-6 bounds | `Tier3Config` call/token/time/cost bounds + `PacedGatewayCompleter` (`0.0–5.0 s`) | Existing suite; Stage 1 traces show 3 calls / 0 tokens / `$0.00`; D6-05a live pacing still unmeasured |
+
+### Gate 4 residual (prominent)
+
+**Gate 4 is NOT passed.** Tier 3 `tier3-prompts-v2` on `tier3-golden-v3` is not promotion-ready: the paced 2026-12-08 live run detected `5/7` expected-diverge cases with fallback on `14/20` cases, and no clean primary-only run is achievable on the available free-tier credentials. Stage 1 demonstrates the Gate 4 divergence-gate **mechanism** (staleness/scorecard and offline runs); it does **not** claim a promotion-ready live Tier 3 candidate. Re-opening Gate 4 requires separate owner authorization.
+
+### Falsification — tamper detection
+
+Disposable copy `tampered.db` created from the Stage 1 audit DB:
+
+1. Direct `UPDATE audit_runs SET audit_record_json = ...` without altering schema was **blocked** by the append-only trigger: `audit_runs is append-only: UPDATE is forbidden`.
+2. In the disposable copy only, dropped `audit_runs_no_update`, overwrote one byte of `audit_record_json` for run `f2d25de1919d4d7dad271d6479208bd9` (row changed = 1).
+3. CLI `reconstruct` against tampered copy: exit code `1`, **stdout 0 bytes** (no unverified report returned), stderr `error: record digest mismatch for run 'f2d25de1919d4d7dad271d6479208bd9'; stored data was tampered.` — `AuditIntegrityError` raised as required.
+
+### Blueprint acceptance evidence table (AC-1…AC-10)
+
+| AC | Criterion | Stage 1 / prior evidence | Result |
+| --- | --- | --- | --- |
+| AC-1 | Boundary integrity: no LLM output reaches Tier 1/2 | Stage 1 runs executed real deterministic Tier 1/2 before scripted Tier 3; `test_assessment_orchestrator.py` + `test_audit_store.py` pass; INV-1/INV-2 assertions in full suite (Stage 0 656 passed) | Evidenced |
+| AC-2 | Single channel via `EvidenceBundle` | Both persisted records carry `bundle.schema_version="v2"`, populated `accounting_profile`; schema `extra="forbid"`, `frozen=True`; contract tests in suite | Evidenced |
+| AC-3 | Contract enforcement at boundaries | Request validation, `test_dashboard_security.py`, `test_dashboard_api.py`; tamper read fails closed (`AuditIntegrityError`); direct UPDATE blocked | Evidenced |
+| AC-4 | Promotion gates demonstrated both directions | Tier 1 gate tests; Tier 3 mechanism `tier3-golden-v3` `7/7` / `0/13` at `0.50`; **Gate 4 not passed** disclosed | Evidenced with Gate 4 residual |
+| AC-5 | Resilience: fallback, no unhandled failure | 110 Phase 3 mock-transport tests cited (`372b97a` / `a096510`); full suite green Stage 0 | Evidenced by reference |
+| AC-6 | Bounded execution | `Tier3Config`/gateway bounds + `PacedGatewayCompleter`; Stage 1 traces show 3 calls / 0 tokens / `$0.00`; bounds tests in suite; D6-05a live pacing unmeasured | Evidenced (live pacing residual) |
+| AC-7 | Deterministic reconciliation | Both stored reports reconstruct byte-identically (`report_sha256` match); divergence `0.016528` vs `0.666667` deterministic over verdict fields; focused tests | Evidenced |
+| AC-8 | Human boundary; no auto-approval | `sme-retail-stressed` → `escalate`, `human_review_required=true`, reasons `divergence_threshold` + `tier1_confidence_below_threshold`; INV-10 notice in API governance + report; no `approved` field | Evidenced |
+| AC-9 | Auditability / reconstruction | Both records persisted with SHA-256 and verified reads; reconstruct byte-identical; one-byte tamper → `AuditIntegrityError`, zero report bytes | Evidenced |
+| AC-10 | Quality gates | Stage 0 full suite `656 passed, 2 skipped, 90.24%`; Ruff/Pyright/module-size clean; Stage 1 focused `50 passed` | Evidenced |
+
+### Gate
+
+✅ **Passed 2026-12-17 (one disclosed execution-path deviation and CLI finding).** Both offline replay presets persisted valid, reconstructible `AuditRecord`s (`success` + `escalate`); byte-identical reconstruction verified; tamper falsification raised `AuditIntegrityError` with no unverified report output; AC-1 through AC-10 evidenced/tabulated; Gate 4 not-passed status prominently disclosed; no production code changed. Owner-decided dashboard API replay path used because CLI offline replay is not wired (client defect recorded). Stage 2 authorized per execution plan.

@@ -1,6 +1,6 @@
 # ACRAS Phase 7 — Integration & Documentation Close-Out
 
-**Status:** All Phase 7 decisions approved/acknowledged (D7-01 through D7-04). Stage 0 passed 2026-12-17; Stage 1 not started.
+**Status:** All Phase 7 decisions approved/acknowledged (D7-01 through D7-04). Stage 1 passed 2026-12-17 (CLI replay gap disclosed); Stage 2 not started.
 
 ## Work Package Structure
 
@@ -25,7 +25,7 @@ Work package sequencing: P7-01 (acceptance validation, Stage 1) must pass its ga
 
 - Stage 0 passed 2026-12-17 — pre-implementation verification; Phase 6 close state intact, all preconditions satisfied, baseline suite green (`656 passed, 2 skipped, 90.24%`).
 
-- Stage 1 not started — end-to-end acceptance validation (P7-01); runs both offline replay presets through the integrated system; records observable evidence for Blueprint AC-1 through AC-10; performs tamper falsification against the `AuditStore`; discloses Gate 4 not-passed status.
+- Stage 1 passed 2026-12-17 — end-to-end acceptance validation (P7-01); both offline replay presets persisted/reconstructed via dashboard API replay path (`success` + `escalate`), tamper falsification raised `AuditIntegrityError`, AC-1–AC-10 tabulated, Gate 4 not-passed disclosed; CLI `assess --mode offline_replay` defect recorded as finding.
 
 - Stage 2 not started — documentation reconciliation (P7-02 part 1); updates `README.md` (stale phase statuses, Pydantic AI badge, removed diagram boxes), corrects roadmap date typo, updates `challenges_and_solutions_guide.md` entries to `Encountered & Resolved`, confirms `blueprint.md`, and creates `reports/docs/runbooks/operations.md`.
 

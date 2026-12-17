@@ -1,6 +1,6 @@
 # Phase 7 — Integration & Documentation Close-Out · Execution Plan
 
-**Status:** Stage 0 ✅ Passed (2026-12-17) — Stage 1 not started.
+**Status:** Stage 1 ✅ Passed (2026-12-17; CLI replay gap disclosed) — Stage 2 not started.
 **Planning baseline:** 2026-12-14 (all Phase 7 decisions approved/acknowledged; Phase 6 signed off).
 **Phase Implementation Plan:** [`implementation_plan.md`](implementation_plan.md)
 
@@ -117,7 +117,7 @@ stages_evidence.md       →  observed outcomes, actual check results, sign-off
 
 **Gate:** Both offline replay runs produce a persisted, reconstructible `AuditRecord`; evidence is recorded for each of AC-1 through AC-10 (references to existing test evidence are acceptable for AC-4/AC-5 where re-running would add no new information); Gate 4 residual disclosed; `stages_evidence.md` row complete.
 
-**Gate status:** ⬜ Not started.
+**Gate status:** ✅ Passed 2026-12-17 — `sme-manufacturing-stable` `success` and `sme-retail-stressed` `escalate` persisted/reconstructed byte-identically via owner-approved dashboard API replay path; tamper falsification raised `AuditIntegrityError`; AC-1–AC-10 tabulated; Gate 4 not-passed disclosed. CLI `assess --mode offline_replay` defect recorded as a finding (no code changed). Full evidence in [`stages_evidence.md`](stages_evidence.md).
 
 ---
 
@@ -264,7 +264,7 @@ This checklist maps each Blueprint §11 acceptance criterion to its Phase 7 evid
 | Stage | Name | Primary Deliverable | ADRs | Gate | Status |
 | --- | --- | --- | --- | --- | --- |
 | 0 | Pre-Implementation Verification | Confirmed Phase 6 baseline; all preconditions checked | — | Suite green; preconditions confirmed | ✅ Passed 2026-12-17 |
-| 1 | End-to-End Acceptance Validation | Per-AC evidence table; tamper falsification record | — | Both presets run; AC-1–10 evidenced; Gate 4 disclosed | ⬜ Not started |
+| 1 | End-to-End Acceptance Validation | Per-AC evidence table; tamper falsification record | — | Both presets run; AC-1–10 evidenced; Gate 4 disclosed | ✅ Passed 2026-12-17 |
 | 2 | Documentation Reconciliation | Updated README, roadmap, runbook guide, blueprint confirmation | — | Stale artifacts corrected; `operations.md` created | ⬜ Not started |
 | 3 | Repository Hygiene | `main.py` resolved; `docker-compose.yaml` Tier 1 service; branch protection confirmed | — | Placeholders resolved; branch protection active | ⬜ Not started |
 | 4 | Dashboard Containerization | `acras-dashboard` image; `docker-compose.yaml` with both services; container tests | — | Both images build; lean Tier 1 boundary holds; suite green | ⬜ Not started |

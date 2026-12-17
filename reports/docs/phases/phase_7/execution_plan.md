@@ -1,6 +1,6 @@
 # Phase 7 — Integration & Documentation Close-Out · Execution Plan
 
-**Status:** Stage 0 not started.
+**Status:** Stage 0 ✅ Passed (2026-12-17) — Stage 1 not started.
 **Planning baseline:** 2026-12-14 (all Phase 7 decisions approved/acknowledged; Phase 6 signed off).
 **Phase Implementation Plan:** [`implementation_plan.md`](implementation_plan.md)
 
@@ -21,14 +21,14 @@ It translates the approved decisions (`D7-01` through `D7-04`) into a sequential
 
 Confirm before Stage 0 begins:
 
-- [ ] All Phase 7 decisions (`D7-01` through `D7-04`) have recorded approval/acknowledgement in `implementation_plan.md`.
-- [ ] Phase 6 sign-off is on record (`phase_6/stages_evidence.md` Stage 8 gate, 2026-12-14).
-- [ ] Phase 6 baseline confirmed: `656 passed, 2 skipped, 90.24%` coverage; Ruff, Pyright, module-size clean.
-- [ ] `artifacts/promoted_model_bundle.joblib` present; `Tier1ModelService` loads cleanly.
-- [ ] Both sample presets (`sme-manufacturing-stable`, `sme-retail-stressed`) present in `src/assessment/sample_profiles.json`.
-- [ ] `src/dashboard/data/replay_verdicts.json` present and valid.
-- [ ] Required invariants (`INV-1` through `INV-10`) unchanged and verifiable from current source.
-- [ ] No `GEMINI_API_KEY` or `GROQ_API_KEY` committed to any tracked file.
+- [x] All Phase 7 decisions (`D7-01` through `D7-04`) have recorded approval/acknowledgement in `implementation_plan.md`.
+- [x] Phase 6 sign-off is on record (`phase_6/stages_evidence.md` Stage 8 gate, 2026-12-14).
+- [x] Phase 6 baseline confirmed: `656 passed, 2 skipped, 90.24%` coverage; Ruff, Pyright, module-size clean.
+- [x] `artifacts/promoted_model_bundle.joblib` present; `Tier1ModelService` loads cleanly.
+- [x] Both sample presets (`sme-manufacturing-stable`, `sme-retail-stressed`) present in `src/assessment/sample_profiles.json`.
+- [x] `src/dashboard/data/replay_verdicts.json` present and valid.
+- [x] Required invariants (`INV-1` through `INV-10`) unchanged and verifiable from current source.
+- [x] No `GEMINI_API_KEY` or `GROQ_API_KEY` committed to any tracked file.
 
 ---
 
@@ -91,7 +91,7 @@ stages_evidence.md       →  observed outcomes, actual check results, sign-off
 
 **Gate:** `pytest` passes (≥ 656 passed, 2 skipped), Ruff/Pyright/module-size clean; all §2 preconditions confirmed; no Phase 7 work has begun.
 
-**Gate status:** ⬜ Not started — evidence to be recorded in [`stages_evidence.md`](stages_evidence.md).
+**Gate status:** ✅ Passed 2026-12-17 — `656 passed, 2 skipped, 90.24%`; Ruff/Pyright/module-size clean; all §2 preconditions confirmed. Full evidence in [`stages_evidence.md`](stages_evidence.md).
 
 ---
 
@@ -263,7 +263,7 @@ This checklist maps each Blueprint §11 acceptance criterion to its Phase 7 evid
 
 | Stage | Name | Primary Deliverable | ADRs | Gate | Status |
 | --- | --- | --- | --- | --- | --- |
-| 0 | Pre-Implementation Verification | Confirmed Phase 6 baseline; all preconditions checked | — | Suite green; preconditions confirmed | ⬜ Not started |
+| 0 | Pre-Implementation Verification | Confirmed Phase 6 baseline; all preconditions checked | — | Suite green; preconditions confirmed | ✅ Passed 2026-12-17 |
 | 1 | End-to-End Acceptance Validation | Per-AC evidence table; tamper falsification record | — | Both presets run; AC-1–10 evidenced; Gate 4 disclosed | ⬜ Not started |
 | 2 | Documentation Reconciliation | Updated README, roadmap, runbook guide, blueprint confirmation | — | Stale artifacts corrected; `operations.md` created | ⬜ Not started |
 | 3 | Repository Hygiene | `main.py` resolved; `docker-compose.yaml` Tier 1 service; branch protection confirmed | — | Placeholders resolved; branch protection active | ⬜ Not started |

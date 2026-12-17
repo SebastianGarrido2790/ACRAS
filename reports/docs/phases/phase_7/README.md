@@ -1,6 +1,6 @@
 # ACRAS Phase 7 — Integration & Documentation Close-Out
 
-**Status:** All Phase 7 decisions approved/acknowledged (D7-01 through D7-04). Stage 0 not started.
+**Status:** All Phase 7 decisions approved/acknowledged (D7-01 through D7-04). Stage 0 passed 2026-12-17; Stage 1 not started.
 
 ## Work Package Structure
 
@@ -23,7 +23,7 @@ Scope boundary: Phase 7 runs the two PRD acceptance scenarios through the integr
 
 Work package sequencing: P7-01 (acceptance validation, Stage 1) must pass its gate before P7-02 documentation work begins (Stages 2–4). Dashboard containerization (Stage 4) is sequenced last within P7-02 because it introduces the only new build artifact.
 
-- Stage 0 not started — pre-implementation verification; confirms Phase 6 close state intact, all preconditions satisfied, baseline suite green.
+- Stage 0 passed 2026-12-17 — pre-implementation verification; Phase 6 close state intact, all preconditions satisfied, baseline suite green (`656 passed, 2 skipped, 90.24%`).
 
 - Stage 1 not started — end-to-end acceptance validation (P7-01); runs both offline replay presets through the integrated system; records observable evidence for Blueprint AC-1 through AC-10; performs tamper falsification against the `AuditStore`; discloses Gate 4 not-passed status.
 

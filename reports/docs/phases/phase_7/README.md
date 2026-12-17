@@ -1,0 +1,38 @@
+# ACRAS Phase 7 — Integration & Documentation Close-Out
+
+**Status:** All Phase 7 decisions approved/acknowledged (D7-01 through D7-04). Stage 0 not started.
+
+## Work Package Structure
+
+```text
+reports/docs/phases/phase_7/
+├── implementation_plan.md     # Approved decisions D7-01…D7-04, current-state audit, work package register
+├── execution_plan.md          # Sequential stages 0–5, gates, selective falsification, acceptance checklist
+└── stages_evidence.md         # Stage records and gate evidence (to be populated)
+```
+
+No feature SDD packages exist for Phase 7. Both work packages (P7-01 and P7-02) are integration verification and documentation work, not new feature code. Their scope, acceptance evidence, and boundaries are governed by `implementation_plan.md` §3–§4 and the execution plan stage records.
+
+Contents:
+
+- `implementation_plan.md` — approved Phase 7 decisions D7-01…D7-04, current-state audit, work package register, and Post-Implementation Review.
+- `execution_plan.md` — sequential stages 0–5, gates, selective falsification, global controls, acceptance evidence checklist, and phase sign-off.
+- `stages_evidence.md` — detailed stage records and gate evidence for Stages 0–5.
+
+Scope boundary: Phase 7 runs the two PRD acceptance scenarios through the integrated system using offline replay (D7-01 Option A), closes out all documentation, containerizes the dashboard (D7-03 Option A), and enables branch protection on `main` (D7-02 Option 1). It does not retrain the Tier 1 model, change any threshold, attempt to pass Gate 4, or add any new functional capability. Gate 4 remains not passed and is disclosed prominently in the close-out record.
+
+Work package sequencing: P7-01 (acceptance validation, Stage 1) must pass its gate before P7-02 documentation work begins (Stages 2–4). Dashboard containerization (Stage 4) is sequenced last within P7-02 because it introduces the only new build artifact.
+
+- Stage 0 not started — pre-implementation verification; confirms Phase 6 close state intact, all preconditions satisfied, baseline suite green.
+
+- Stage 1 not started — end-to-end acceptance validation (P7-01); runs both offline replay presets through the integrated system; records observable evidence for Blueprint AC-1 through AC-10; performs tamper falsification against the `AuditStore`; discloses Gate 4 not-passed status.
+
+- Stage 2 not started — documentation reconciliation (P7-02 part 1); updates `README.md` (stale phase statuses, Pydantic AI badge, removed diagram boxes), corrects roadmap date typo, updates `challenges_and_solutions_guide.md` entries to `Encountered & Resolved`, confirms `blueprint.md`, and creates `reports/docs/runbooks/operations.md`.
+
+- Stage 3 not started — repository hygiene (P7-02 part 2); resolves `main.py` placeholder, wires `docker-compose.yaml` Tier 1 service definition, and owner actions `main` branch protection (D7-02).
+
+- Stage 4 not started — dashboard containerization (P7-02 part 3, D7-03); produces `acras-dashboard` image, completes `docker-compose.yaml` with both services, adds container integration tests, and verifies the lean Tier 1 image boundary holds.
+
+- Stage 5 not started — phase validation, ADR consolidation, and sign-off; full suite run, ADR three-gate assessment, PIR completion, `system_design.md` Phase 7 row update, and owner sign-off.
+
+Known limitations entering Phase 7: Gate 4 not passed (Phase 5 residual); `D6-05a` live-pacing qualification unmeasured (`call_delay_s=0.0` retained); DVC clean-clone unverified; `main` unprotected until D7-02 is actioned.

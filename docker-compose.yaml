@@ -1,0 +1,33 @@
+services:
+  tier1:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: acras-tier1:latest
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./artifacts:/app/artifacts:ro
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"
+      interval: 10s
+      timeout: 5s
+      retries: 3
+
+  # Phase 7 Stage 4 (D7-03 Option A) adds the dashboard service:
+  # dashboard:
+  #   build:
+  #     context: .
+  #     dockerfile: Dockerfile.dashboard
+  #   image: acras-dashboard:latest
+  #   ports:
+  #     - "8080:8080"
+  #   depends_on:
+  #     tier1:
+  #       condition: service_healthy
+  #   volumes:
+  #     - ./artifacts:/app/artifacts:ro

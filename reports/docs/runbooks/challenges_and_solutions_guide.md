@@ -1,6 +1,6 @@
 # Challenges & Solutions Guide — ACRAS (Agentic Credit Risk & Analysis System)
 
-**Author:** Sebastián Garrido Arévalo · **Date:** 2026-08-28 · **Status:** Pre-implementation — seeded with anticipated entries only
+**Author:** Sebastián Garrido Arévalo · **Date:** 2026-08-28 (reconciled Phase 7 Stage 2, 2026-12-18) · **Status:** Anticipated entries preserved; encountered and resolved entries recorded
 
 ---
 
@@ -34,39 +34,39 @@
 
 ## 3. Data Contract Drift
 
-**Status:** Anticipated
+**Status:** Encountered & Resolved — R-15 GX suite mutation eliminated by defaulting `build_bankruptcy_suite()` to an ephemeral `save=False` context; `test_build_bankruptcy_suite_does_not_mutate_tracked_suite` passes (Phase 5 Stage 0/7; `reports/docs/phases/phase_5/stages_evidence.md`).
 **Challenge Domain:** Data engineering / MLOps
 **Problem/Symptom:** A new training data pull silently differs from the original contract — schema change, unexpected nulls, out-of-range values — and a model trains on it anyway.
 **Root Cause:** Source dataset updates without a corresponding contract review.
-**Solution:** Great Expectations validates the data contract in front of the DVC pipeline; a failed expectation halts training before a bad model can be produced.
-**Governing Authority:** ADR-007.
+**Solution:** Great Expectations validates the data contract in front of the DVC pipeline; a failed expectation halts training before a bad model can be produced. The suite build is ephemeral so validation never mutates the tracked expectation suite.
+**Governing Authority:** ADR-007; INV-7.
 
 ## 4. LLM Provider Outage or Rate-Limiting
 
-**Status:** Anticipated
+**Status:** Encountered & Resolved — Hugging Face fallback qualification was exhausted; fallback superseded to Groq-direct `openai/gpt-oss-20b` by ADR-034 (Phase 3 D3-02, accepted 2026-10-12; 110 mock-transport resilience tests; `reports/docs/phases/phase_3/implementation_plan.md`; `system_design.md` §3 ADR-034).
 **Challenge Domain:** Reliability / infrastructure
 **Problem/Symptom:** Tier 3 calls fail, hang, or degrade in latency due to the primary LLM provider being down or rate-limited.
 **Root Cause:** Single-provider dependency with no automatic fallback.
-**Solution:** LLM gateway with a circuit breaker (defined timeout / consecutive-error thresholds) and automatic failover to a secondary provider.
-**Governing Authority:** ADR-006.
+**Solution:** LLM gateway with per-provider `pybreaker` circuit breakers (3 failures / 30 s / 1 half-open probe), bounded primary→fallback routing (Gemini `gemini-2.5-flash` → Groq-direct `openai/gpt-oss-20b`), redacted provider events, and a typed controlled dual-failure outcome.
+**Governing Authority:** ADR-006, ADR-009 (fallback designation superseded by ADR-034), ADR-034; INV-6.
 
 ## 5. Non-Reproducible Escalation on Re-Run
 
-**Status:** Anticipated
+**Status:** Encountered & Resolved — all persona calls enforce `temperature=0.0` (INV-5; Phase 4 `test_every_persona_uses_temperature_zero`) and divergence/escalation are deterministic functions of structured verdict fields (INV-4); the offline `tier3-golden-v3` scorecard reproduces 7/7 expected-diverge detection and 0/13 false escalation at `0.50` (Phase 5; `reports/docs/phases/phase_4/stages_evidence.md`, `reports/docs/phases/phase_5/stages_evidence.md`).
 **Challenge Domain:** Multi-agent reliability / auditability
 **Problem/Symptom:** Re-running the identical case through Tier 3 produces a different recommendation or a different HITL escalation outcome with no change in input.
 **Root Cause:** Sampling randomness (high or inconsistent temperature) driving output variance instead of structured, reasoned differences.
-**Solution:** Uniform low temperature (~0–0.2) across all three personas; a fixed-settings regression test asserts the same case run twice returns the same recommendation category — any drift fails the test rather than being explained away after the fact.
-**Governing Authority:** ADR-005; Technical Roadmap Phase 5.
+**Solution:** Uniform `temperature=0.0` across all three personas; divergence and escalation computed deterministically over structured `PersonaVerdict` fields; regression tests assert uniform temperature and deterministic escalation rather than relying on narrative inspection.
+**Governing Authority:** ADR-004, ADR-005; INV-4, INV-5.
 
 ## 6. Ungrounded Figures in Persona Rationale
 
-**Status:** Anticipated
+**Status:** Encountered & Resolved (qualification; no release gate added) — bounded Phase 5 grounding qualification ran 10/10 synthetic cases with 0 missed/false support at `$0.001708`; judge repeatability unmeasured and no qualitative gate added (D5-05; `reports/docs/phases/phase_5/stages_evidence.md` Stage 5).
 **Challenge Domain:** Agent output quality / trust
 **Problem/Symptom:** A persona's narrative rationale cites a number — a ratio, a percentage, a dollar figure — that doesn't actually appear anywhere in the evidence bundle.
 **Root Cause:** Narrative generation isn't strictly constrained to cite only fields present in the structured evidence bundle.
-**Solution:** LLM-as-judge grounding check against the golden set as a release gate; prompts explicitly restrict cited figures to evidence-bundle fields, and evaluation checks for violations rather than assuming prompting alone is sufficient.
-**Governing Authority:** PRD FR13 / auditability NFR; Technical Roadmap Phase 5.
+**Solution:** Deterministic typed-field baseline plus a bounded LLM-as-judge grounding qualification through the gateway (judge untrusted, no tools, isolated from divergence/escalation); prompts restrict cited figures to evidence-bundle fields. A mandatory qualitative release gate was deferred because ten synthetic cases are not a population bar and repeatability is unmeasured.
+**Governing Authority:** PRD FR13 / auditability NFR; Phase 5 D5-05 (no qualitative gate by default).
 
 ## 7. Golden Dataset Blind Spots
 

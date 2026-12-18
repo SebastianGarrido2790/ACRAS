@@ -1,6 +1,6 @@
 # ACRAS Phase 7 — Integration & Documentation Close-Out
 
-**Status:** All Phase 7 decisions approved/acknowledged (D7-01 through D7-04). Stage 1 passed 2026-12-17 (CLI replay gap disclosed); Stage 2 not started.
+**Status:** P7-01 complete (Stage 1 passed 2026-12-17, CLI replay gap disclosed); Stage 2 passed 2026-12-18; Stage 3 not started.
 
 ## Work Package Structure
 
@@ -27,7 +27,7 @@ Work package sequencing: P7-01 (acceptance validation, Stage 1) must pass its ga
 
 - Stage 1 passed 2026-12-17 — end-to-end acceptance validation (P7-01); both offline replay presets persisted/reconstructed via dashboard API replay path (`success` + `escalate`), tamper falsification raised `AuditIntegrityError`, AC-1–AC-10 tabulated, Gate 4 not-passed disclosed; CLI `assess --mode offline_replay` defect recorded as finding.
 
-- Stage 2 not started — documentation reconciliation (P7-02 part 1); updates `README.md` (stale phase statuses, Pydantic AI badge, removed diagram boxes), corrects roadmap date typo, updates `challenges_and_solutions_guide.md` entries to `Encountered & Resolved`, confirms `blueprint.md`, and creates `reports/docs/runbooks/operations.md`.
+- Stage 2 passed 2026-12-18 — documentation reconciliation (P7-02 part 1); `README.md` reconciled (Phases 5–6 Complete with close dates, Phase 7 In progress; stale Pydantic AI/DeepEval claims, badge, and removed agent diagram boxes cleared; `src/assessment/` and `src/dashboard/` documented; Getting Started covers CLI/dashboard/audit verification and discloses the CLI replay defect); roadmap date typo corrected and Phase 7 marked In Progress; four `challenges_and_solutions_guide.md` entries updated to `Encountered & Resolved` with evidence; `blueprint.md` §§1–12 confirmed unchanged; `reports/docs/runbooks/operations.md` created covering D7-04 (setup, Tier 1, dashboard, verified dashboard/API offline replay path, audit verification, governance disclosures, known limitations).
 
 - Stage 3 not started — repository hygiene (P7-02 part 2); resolves `main.py` placeholder, wires `docker-compose.yaml` Tier 1 service definition, and owner actions `main` branch protection (D7-02).
 

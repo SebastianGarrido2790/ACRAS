@@ -1,7 +1,7 @@
 # Phase 7 — Stage Evidence
 
 **Phase:** 7 — Integration & Documentation Close-Out
-**Status:** Stage 1 passed 2026-12-17 — Stage 2 not started.
+**Status:** Stage 2 passed 2026-12-18 — Stage 3 not started.
 **Authority:** `execution_plan.md` controls the stage sequence and gates; this file records observed stage evidence and outcomes.
 
 ---
@@ -12,7 +12,7 @@
 | --- | --- | --- | --- |
 | 0 | Pre-Implementation Verification & Dependency Check | ✅ Passed — 2026-12-17 | This record |
 | 1 | End-to-End Acceptance Validation (P7-01) | ✅ Passed — 2026-12-17 (CLI replay gap disclosed) | This record |
-| 2 | Documentation Reconciliation (P7-02 part 1) | Not started | — |
+| 2 | Documentation Reconciliation (P7-02 part 1) | ✅ Passed — 2026-12-18 | This record |
 | 3 | Repository Hygiene (P7-02 part 2) | Not started | — |
 | 4 | Dashboard Containerization (P7-02 part 3) | Not started | — |
 | 5 | Phase Validation, ADR Consolidation & Sign-Off | Not started | — |
@@ -155,3 +155,30 @@ Disposable copy `tampered.db` created from the Stage 1 audit DB:
 ### Gate
 
 ✅ **Passed 2026-12-17 (one disclosed execution-path deviation and CLI finding).** Both offline replay presets persisted valid, reconstructible `AuditRecord`s (`success` + `escalate`); byte-identical reconstruction verified; tamper falsification raised `AuditIntegrityError` with no unverified report output; AC-1 through AC-10 evidenced/tabulated; Gate 4 not-passed status prominently disclosed; no production code changed. Owner-decided dashboard API replay path used because CLI offline replay is not wired (client defect recorded). Stage 2 authorized per execution plan.
+
+---
+
+## Stage 2 — Documentation Reconciliation (P7-02 part 1)
+
+**Date:** 2026-12-18
+**Baseline:** Stage 1 at commit `0d34643` (HEAD; clean working tree before edits). Documentation-only stage — no production code, config, dependency, or test files changed.
+
+### Changes applied
+
+| Artifact | Change | Evidence / result |
+| --- | --- | --- |
+| `README.md` | Phase status table: Phases 5 and 6 changed from `*Pending*` to **Complete** with close dates `2026-12-09` and `2026-12-14`; Phase 7 set to **In progress**. Removed stale `Pydantic AI` badge; removed stale `Pydantic AI` and `DeepEval` claims from the Technology Stack. Removed `Data Scientist Agent` / `Financial Analyst Agent` boxes and their branch from the architecture diagram; wired Evidence Bundle directly to the LLM Gateway. Added `src/assessment/` and `src/dashboard/` to Project Structure; updated phases/runbooks inventory; updated Documentation Index to ADR-001 through ADR-036 and added the Operations Runbook row. Replaced stale `uv run python main.py` Getting Started placeholder with `uv sync --frozen`, process-environment key guidance, Tier 1 and dashboard startup, CLI usage/audit verification, and the CLI offline-replay defect notice. Removed the unimplemented `docker compose up` claim and listed the actual Tier 1 `docker run` path. | Reconciled against current source and Phase 6/7 records; stale-token scan clean |
+| `reports/docs/implementation_roadmap.md` | Corrected Phase 6 close date typo `2026-14-09` → `2026-12-14`; header status updated to Phases 0–6 complete, Phase 7 in progress; Phase 7 heading marked **In Progress**. | Date and status verified |
+| `reports/docs/runbooks/challenges_and_solutions_guide.md` | Updated header status and four entries to `Status: Encountered & Resolved` with one-line evidence references: **§3 Data Contract Drift** (R-15 GX suite mutation resolved by ephemeral `save=False` suite build; `test_build_bankruptcy_suite_does_not_mutate_tracked_suite`; Phase 5 evidence), **§4 LLM Provider Outage or Rate-Limiting** (HF fallback legs exhausted → Groq-direct `openai/gpt-oss-20b` via ADR-034; Phase 3 D3-02; 110 mock-transport tests), **§5 Non-Reproducible Escalation on Re-Run** (`temperature=0.0`/INV-5 and deterministic divergence, INV-4; offline `tier3-golden-v3` 7/7 detection, 0/13 false escalation at 0.50), **§6 Ungrounded Figures in Persona Rationale** (Phase 5 bounded grounding qualification 10/10 synthetic cases, 0 missed/false support, `$0.001708`; judge repeatability unmeasured, no gate added per D5-05). | Four entries exceed the ≥3 minimum; each cites phase evidence or ADR |
+| `reports/docs/runbooks/operations.md` | Created the D7-04 operational runbook: environment setup (`uv sync --frozen`, gitignored model bundle, process-env keys); starting Tier 1 (`uv run uvicorn src.tier1_ml.app:app` and `docker build`/`docker run`); starting the dashboard (`uv run uvicorn src.dashboard.app:app`); running a sample assessment via the verified dashboard UI / `POST /api/v1/assessments` offline-replay path (plus honest CLI defect notice for `assess --mode offline_replay` and tracked remediation); verifying a stored record with CLI `reconstruct` (plus API equivalents and Windows encoding note); governance disclosures (A-04 CV Brier `0.022884` / optimistic test `0.020766`, Gate 4 not passed, INV-10, D6-05a, mode badges); known limitations (DVC clean-clone unverified, `main` unprotected until D7-02, live pacing unmeasured, CLI defect, dashboard containerization pending Stages 3–4); related-document links. | Covers every D7-04 scope item; the "CLI offline replay" run step is documented through the owner-approved dashboard API replay path because of the Stage 1 CLI defect (no new code) |
+| `reports/docs/architecture/blueprint.md` | Reviewed §§1–12 against implemented source, `system_design.md`, the ADR ledger, and Stage 1 evidence: deterministic Tier 1–2 boundary, EvidenceBundle v2 single channel, gateway/breaker/fallback, bounded execution (6 calls, 1,024 tokens/persona, 60 s, `$0.05` cap), HITL/INV-10 human boundary, lean serving image, and AC-1–AC-10 remain consistent. No discrepancy requiring edit found. | Confirmed; file left unchanged (no proactive edits) |
+
+### Consistency checks observed
+
+- `git status --short` before edits: clean at `0d34643`; after edits: only the four reconciled docs plus the Phase 7 stage-record/status updates.
+- Stale-token scan (`Pydantic AI`, `DeepEval`, `2026-14-09`, `DATA SCIENTIST AGENT`, `FINANCIAL ANALYST AGENT`, `ADR-001 through ADR-034`) over reconciled files: no matches.
+- No production code, configuration, dependencies, or tests changed. Stage 0 baseline (`656 passed, 2 skipped, 90.24%`, Ruff/Pyright/module-size clean) remains the latest full-suite evidence; no test rerun was required for a documentation-only stage.
+
+### Gate
+
+✅ **Passed 2026-12-18.** `README.md` phase statuses current, stale badge and diagram boxes removed, `src/assessment/` and `src/dashboard/` present; roadmap date typo corrected and Phase 7 marked In progress; four `challenges_and_solutions_guide.md` entries updated to `Encountered & Resolved` with evidence; `blueprint.md` confirmed with no unresolved discrepancy; `operations.md` created covering all D7-04 scope items (with verified dashboard API replay path and disclosed CLI defect). Stage 3 authorized per execution plan.

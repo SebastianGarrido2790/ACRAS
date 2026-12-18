@@ -1,6 +1,6 @@
 # Implementation Roadmap — ACRAS (Agentic Credit Risk & Analysis System)
 
-**Author:** Sebastián Garrido Arévalo · **Date:** 2026-08-28 (rechartered 2026-10-09) · **Status:** Phases 0–4 complete; Phases 5–7 sequenced
+**Author:** Sebastián Garrido Arévalo · **Date:** 2026-08-28 (rechartered 2026-10-09) · **Status:** Phases 0–6 complete; Phase 7 in progress
 
 ---
 
@@ -131,7 +131,7 @@ It answers: *what major capabilities do we expect to build, in what dependency o
 
 ---
 
-## Phase 6 — Dashboard & Audit Layer ✅ **Complete** (closed 2026-14-09)
+## Phase 6 — Dashboard & Audit Layer ✅ **Complete** (closed 2026-12-14)
 
 **Goal:** Usable Risk Manager interface with every report fully auditable after the fact.
 
@@ -147,7 +147,7 @@ It answers: *what major capabilities do we expect to build, in what dependency o
 
 ---
 
-## Phase 7 — Integration & Documentation Close-Out
+## Phase 7 — Integration & Documentation Close-Out 🚧 **In Progress**
 
 **Goal:** Consolidate all tiers against acceptance scenarios and close out the documentation set.
 

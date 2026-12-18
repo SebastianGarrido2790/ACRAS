@@ -3,7 +3,6 @@
 [![Python 3.12](https://img.shields.io/badge/python-3.12-blue.svg)](https://www.python.org/downloads/)
 [![Package Manager: uv](https://img.shields.io/badge/uv-fast%20packaging-purple.svg)](https://github.com/astral-sh/uv)
 [![Orchestration: LangGraph](https://img.shields.io/badge/orchestration-LangGraph-orange.svg)](https://github.com/langchain-ai/langgraph)
-[![Contract: Pydantic AI](https://img.shields.io/badge/schema-Pydantic--AI-green.svg)](https://github.com/pydantic/pydantic-ai)
 [![Data Governance: DVC + GX](https://img.shields.io/badge/governance-DVC%20%2B%20Great%20Expectations-blueviolet.svg)](https://dvc.org/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-lightgrey.svg)](LICENSE.txt)
 
@@ -74,16 +73,6 @@ ACRAS follows the **Deterministic Core / Probabilistic Shell** architectural axi
      │ - PD + Monte Carlo Bands + Rating (AAA–CCC) + Financial Ratios         │
      └────────────────────────────────────┬───────────────────────────────────┘
                                           │
-                   ┌──────────────────────┴──────────────────────┐
-                   │                                             │
-                   ▼                                             ▼
-     ┌───────────────────────────┐                 ┌───────────────────────────┐
-     │ DATA SCIENTIST AGENT      │                 │ FINANCIAL ANALYST AGENT   │
-     │ - Maps PD → Rating        │                 │ - Computes EBITDA, Ratios │
-     └─────────────┬─────────────┘                 └─────────────┬─────────────┘
-                   │                                             │
-                   └──────────────────────┬──────────────────────┘
-                                          │
                                           ▼
      ┌────────────────────────────────────────────────────────────────────────┐
      │ LLM GATEWAY (Circuit Breaker + Provider Fallback)                      │
@@ -127,9 +116,9 @@ ACRAS follows the **Deterministic Core / Probabilistic Shell** architectural axi
 | **Phase 2** | **Tier 2 Monte Carlo Engine:** Vectorized simulation (N=10,000, P95 ≈ 1.2ms), Vasicek closed-form benchmark gate, Cholesky correlated macro shocks, 7 deterministic financial ratios, in-memory Tier 1→Tier 2 service, EvidenceBundle schema v1. | **Complete** | ADR-028 to ADR-033 |
 | **Phase 3** | **LLM Gateway & Circuit Breaker:** Multi-provider resilience (Gemini primary + Groq-direct `openai/gpt-oss-20b` fallback), timeout & failover state machine, per-provider `pybreaker` breakers, redacted provider events with usage/cost evidence. | **Complete** | ADR-006 / ADR-009 / ADR-034 |
 | **Phase 4** | **Tier 3 Multi-Agent Personas:** Evidence contract, three isolated workers, deterministic convergence/HITL, bounded report, and in-memory trace. | **Complete (closed 2026-12-02)** | ADR-004 / ADR-005 / ADR-016 |
-| **Phase 5** | **Evaluation Harness & Golden Dataset:** Automated calibration and divergence release gates, LLM-as-judge grounding checks. | *Pending* | PRD FR12–FR13 |
-| **Phase 6** | **Dashboard & Trace Logging:** Interactive risk officer UI and structured run persistence. | *Pending* | PRD FR8 |
-| **Phase 7** | **Integration & Close-Out:** End-to-end system audits, documentation finalization. | *Pending* | PRD |
+| **Phase 5** | **Evaluation Harness & Golden Dataset:** Automated calibration and divergence release gates, offline Tier 3 scorecard, bounded grounding qualification (no grounding gate added), and CI offline controls. | **Complete (closed 2026-12-09)** | PRD FR12–FR13 |
+| **Phase 6** | **Dashboard & Trace Logging:** Interactive risk officer dashboard and JSON API, offline/audit persistence, and byte-identical report reconstruction. | **Complete (closed 2026-12-14)** | PRD FR8 |
+| **Phase 7** | **Integration & Close-Out:** End-to-end acceptance validation, documentation close-out, repository hygiene, and dashboard containerization. | **In progress** | PRD |
 
 ---
 
@@ -158,10 +147,10 @@ These are standing, enforced rules, not historical notes. A change to any invari
 - **Dependency Management:** [uv](https://github.com/astral-sh/uv)
 - **Deterministic Modeling:** scikit-learn, XGBoost, LightGBM, NumPy (Vectorized Monte Carlo)
 - **Microservices & API:** FastAPI, Uvicorn
-- **Agent Orchestration:** LangGraph (Fan-out/Fan-in Graph), Pydantic AI
-- **LLM Gateway & Inference:** Google Gemini API (Primary) + Fallback Provider via custom circuit breaker
+- **Agent Orchestration:** LangGraph (fan-out/fan-in graph)
+- **LLM Gateway & Inference:** Google Gemini `gemini-2.5-flash` (primary) + Groq-direct `openai/gpt-oss-20b` (fallback) through a custom circuit-breaker gateway
 - **MLOps & Governance:** DVC (Data Version Control), MLflow (Experiment Tracking & Model Registry), Great Expectations (Data Contracts)
-- **Evaluation & Testing:** Pytest, DeepEval (Grounding & Faithfulness)
+- **Evaluation & Testing:** Pytest (unit, integration, container); bounded LLM-as-judge grounding qualification through the gateway
 - **Containerization & CI:** Docker, Docker Compose, GitHub Actions
 
 ---
@@ -186,6 +175,23 @@ ACRAS/
 │   │   ├── tools/             # Bounded analytical tool endpoints
 │   │   └── orchestration/     # LangGraph state graph & convergence evaluator
 │   ├── gateway/               # LLM gateway, rate limiter, and circuit breaker (Phase 3)
+│   ├── assessment/            # End-to-end orchestration, audit store & CLI (Phase 6)
+│   │   ├── orchestrator.py    # run_assessment: Tier 1/2 → Tier 3 → report & audit record
+│   │   ├── audit_store.py     # Append-only SQLite audit store (WAL, SHA-256 verification)
+│   │   ├── reconstruct.py     # Deterministic report reconstruction from stored record
+│   │   ├── models.py          # AssessmentRequest, AuditRecord, VersionManifest, ExecutionMode
+│   │   ├── profiles.py        # Checked-in sample presets & request builder
+│   │   ├── tier1_client.py    # In-process / HTTP Tier 1 scorers
+│   │   ├── sample_profiles.json
+│   │   └── cli.py             # UI-independent CLI: assess / list / reconstruct
+│   ├── dashboard/             # FastAPI + Jinja2 risk dashboard & JSON API (Phase 6)
+│   │   ├── app.py             # create_app factory; ASGI entrypoint src.dashboard.app:app
+│   │   ├── api.py             # Read-only JSON API (/api/v1/...)
+│   │   ├── views.py           # Server-rendered HTML views
+│   │   ├── dependencies.py    # Execution-mode dispatch & dependency injection
+│   │   ├── governance.py      # A-04 / Gate 4 / INV-10 disclosure context
+│   │   ├── replay.py          # Offline replay library & scripted gateway
+│   │   └── templates/ · static/
 │   ├── pipelines/             # Deterministic training & feature engineering pipelines
 │   │   ├── feature/           # Split & Yeo-Johnson transforms (ADR-024/025/026)
 │   │   ├── training/          # 12-config model training, calibration & promotion (ADR-027)
@@ -201,9 +207,9 @@ ACRAS/
 │   │   ├── architecture/      # blueprint.md (target architecture) + system_design.md (actual state + ADR ledger)
 │   │   ├── grounding/      # scoping_doc.md, prd.md, user_story.md
 │   │   ├── evaluations/       # model_leaderboard.md, capability_profile_gates.md
-│   │   ├── phases/            # Per-phase implementation plans, execution plans & PIRs
-│   │   │   ├── phase_0/ · phase_1/ · phase_2/  # execution_plan.md + implementation_plan.md each
-│   │   ├── runbooks/          # challenges_and_solutions_guide.md
+│   │   ├── phases/            # Per-phase implementation plans, execution evidence & PIRs
+│   │   │   └── phase_0/ · … · phase_7/
+│   │   ├── runbooks/          # operations.md, challenges_and_solutions_guide.md
 │   │   └── specs/             # Feature lifecycle
 │   └── model_leaderboard.csv  # Machine-readable 12-configuration benchmark metrics
 ├── tests/
@@ -232,8 +238,9 @@ The complete architectural, product, and governance documentation set is organiz
 | **[Product Requirements Document (PRD)](reports/docs/grounding/prd.md)** | Functional requirements (FR1–FR13), non-functional requirements, release gates, and governance rules. |
 | **[Implementation Roadmap](reports/docs/implementation_roadmap.md)** | Non-authoritative phase sequencing (Phase 0 through Phase 7): capabilities, dependency order, and evidence-based exit criteria. |
 | **[Architecture & Engineering Blueprint](reports/docs/architecture/blueprint.md)** | Target architecture, contracts, deployment shape, security and quality standards, and blueprint acceptance criteria. |
-| **[System Design & ADRs](reports/docs/architecture/system_design.md)** | Implemented-state record and formal decision ledger (**ADR-001 through ADR-034**). |
+| **[System Design & ADRs](reports/docs/architecture/system_design.md)** | Implemented-state record and formal decision ledger (**ADR-001 through ADR-036**). |
 | **[Model Evaluation Leaderboard](reports/docs/evaluations/model_leaderboard.md)** | Auditable benchmark report of all 12 trained/calibrated model configurations with sample density caveats. |
+| **[Operations Runbook](reports/docs/runbooks/operations.md)** | How to set up, start Tier 1 and the dashboard, run offline-replay assessments, verify audit records, and read the governance disclosures and known limitations. |
 | **[Challenges & Solutions Guide](reports/docs/runbooks/challenges_and_solutions_guide.md)** | Operational runbook mapping anticipated/encountered failure modes to validated solutions. |
 
 ---
@@ -243,29 +250,51 @@ The complete architectural, product, and governance documentation set is organiz
 ### Prerequisites
 - Python 3.12+
 - [uv](https://github.com/astral-sh/uv) installed
-- Git & Docker (optional, for containerized execution)
+- Git; Docker (optional, for the lean Tier 1 container)
 
 ### 1. Clone & Install Dependencies
 ```bash
 git clone https://github.com/SebastianGarrido2790/ACRAS.git
 cd ACRAS
 
-# Create virtual environment and install locked dependencies
-uv sync
+# Create the virtual environment from the locked dependency set
+uv sync --frozen
 ```
+> Assessments and Tier 1 serving need the frozen model bundle at `artifacts/promoted_model_bundle.joblib`. It is gitignored, so it must be present locally (or exported by the gated training/promotion path) before scoring runs.
 
 ### 2. Configure Environment Variables
-Copy `.env.example` to `.env` and set your API keys:
+Offline replay needs **no provider keys**. For `live_gateway` execution, export provider keys in your shell; `.env` files are not loaded automatically (`.env.example` documents the variable names):
 ```bash
-cp .env.example .env
-# Edit .env with your GEMINI_API_KEY and fallback provider credentials
+# bash / zsh
+export GEMINI_API_KEY="..."
+export GROQ_API_KEY="..."
+```
+```powershell
+# PowerShell
+$env:GEMINI_API_KEY = "..."
+$env:GROQ_API_KEY = "..."
 ```
 
-### 3. Run the Service Locally
+### 3. Start Tier 1 and the Dashboard
 ```bash
-# Launch FastAPI / Agent service
-uv run python main.py
+# Tier 1 serving API (http://localhost:8000/health, /predict)
+uv run uvicorn src.tier1_ml.app:app --host 0.0.0.0 --port 8000
+
+# Risk dashboard + JSON API (http://127.0.0.1:8080)
+uv run uvicorn src.dashboard.app:app --host 127.0.0.1 --port 8080
 ```
+The dashboard scores via the in-process Tier 1 scorer by default, so Tier 1 need not be started separately for an assessment. To run a sample offline-replay assessment with no keys, open the dashboard, select `sme-manufacturing-stable` or `sme-retail-stressed`, choose `offline_replay`, and submit (or `POST /api/v1/assessments`).
+
+### 4. Use the CLI and Verify Audit Records
+```bash
+# Run a live-gateway assessment (requires provider keys)
+uv run python -m src.assessment.cli --db artifacts/audit/acras_audit.db assess sme-manufacturing-stable --mode live_gateway
+
+# List stored runs and reconstruct a verified report from the audit store
+uv run python -m src.assessment.cli --db artifacts/audit/acras_audit.db list
+uv run python -m src.assessment.cli --db artifacts/audit/acras_audit.db reconstruct <run_id>
+```
+> **Known limitation:** standalone CLI `assess --mode offline_replay` is not wired to the replay gateway (it routes through the live gateway and records `incomplete` without keys). Use the dashboard/API offline-replay path above; see the [Operations Runbook](reports/docs/runbooks/operations.md).
 
 ---
 
@@ -279,11 +308,13 @@ uv run python main.py
 | **Reproduce Data Pipeline** | `uv run dvc repro` | Executes DVC pipeline gated by Great Expectations checks. |
 | **Train & Benchmark Models** | `uv run python -m src.pipelines.training.train --output-csv reports/model_leaderboard.csv` | Trains 12 configurations, computes calibration metrics, logs to MLflow. |
 | **Promote & Export Winner** | `uv run python -m src.pipelines.training.promote` | Gated model promotion (INV-3) & lean bundle serialization. |
-| **Launch Tier 1 API** | `uv run python -m uvicorn src.tier1_ml.app:app --host 0.0.0.0 --port 8000` | Starts the lean Tier 1 FastAPI microservice. |
+| **Launch Tier 1 API** | `uv run uvicorn src.tier1_ml.app:app --host 0.0.0.0 --port 8000` | Starts the lean Tier 1 FastAPI microservice. |
+| **Launch Dashboard** | `uv run uvicorn src.dashboard.app:app --host 127.0.0.1 --port 8080` | Starts the FastAPI dashboard and JSON API. |
+| **Run Offline Replay** | Dashboard UI or `POST /api/v1/assessments` with `execution_mode: "offline_replay"` | Runs a checked-in preset without provider keys; standalone CLI replay is a known defect. |
+| **Verify Audit Record** | `uv run python -m src.assessment.cli --db artifacts/audit/acras_audit.db reconstruct <run_id>` | Reconstructs the report from the stored record and verifies its SHA-256. |
 | **Build Tier 1 Serving Image** | `docker build -t acras-tier1:latest .` | Builds lean, hardened serving container without training dependencies. |
-
+| **Run Tier 1 Container** | `docker run --rm -p 8000:8000 acras-tier1:latest` | Starts the lean Tier 1 serving container (bundle baked at build time). |
 | **Experiment Tracking** | `uv run mlflow ui` | Launches local MLflow dashboard for model tracking. |
-| **Docker Build & Run** | `docker compose up --build` | Builds and launches all services via Docker Compose. |
 
 ---
 

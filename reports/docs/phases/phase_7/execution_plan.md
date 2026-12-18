@@ -1,6 +1,6 @@
 # Phase 7 — Integration & Documentation Close-Out · Execution Plan
 
-**Status:** Stage 1 ✅ Passed (2026-12-17; CLI replay gap disclosed) — Stage 2 not started.
+**Status:** Stage 2 ✅ Passed (2026-12-18) — Stage 3 not started.
 **Planning baseline:** 2026-12-14 (all Phase 7 decisions approved/acknowledged; Phase 6 signed off).
 **Phase Implementation Plan:** [`implementation_plan.md`](implementation_plan.md)
 
@@ -38,8 +38,8 @@ P7-01 and P7-02 are work packages, not feature SDDs. No `spec.md` / `plan.md` / 
 
 | Work Package | Description | Stage(s) | Dependencies | Status |
 | --- | --- | --- | --- | --- |
-| **P7-01** | End-to-End Acceptance Validation | 1 | Phase 0–6 artifacts; sample presets; replay verdicts | Not started |
-| **P7-02** | Documentation Close-Out & Repository Hygiene | 2–4 | P7-01 gate passed; D7-02 (branch protection); D7-03 (dashboard container) | Not started |
+| **P7-01** | End-to-End Acceptance Validation | 1 | Phase 0–6 artifacts; sample presets; replay verdicts | ✅ Complete (Stage 1 passed 2026-12-17; CLI replay gap disclosed) |
+| **P7-02** | Documentation Close-Out & Repository Hygiene | 2–4 | P7-01 gate passed; D7-02 (branch protection); D7-03 (dashboard container) | In progress (Stage 2 passed 2026-12-18; Stages 3–4 pending) |
 
 P7-01 must pass its gate before documentation close-out begins. Stage 4 (dashboard containerization, D7-03) is an independent deliverable within P7-02 but is sequenced last because it introduces the only new build artifact and should not block the documentation stages if it encounters an unexpected issue.
 
@@ -153,7 +153,7 @@ stages_evidence.md       →  observed outcomes, actual check results, sign-off
 
 **Gate:** `README.md` phase statuses current, stale badge and diagram boxes removed, new modules present; roadmap date typo corrected; at least three `challenges_and_solutions_guide.md` entries updated to `Encountered & Resolved`; `blueprint.md` confirmed with no unresolved discrepancy; `operations.md` created and covers all D7-04 scope items.
 
-**Gate status:** ⬜ Not started.
+**Gate status:** ✅ Passed 2026-12-18 — README reconciled (Phases 5–6 Complete with close dates, Phase 7 In progress; stale Pydantic AI/DeepEval claims and agent diagram boxes removed; `src/assessment/` and `src/dashboard/` documented; Getting Started covers CLI/dashboard/audit verification). Roadmap typo `2026-14-09` → `2026-12-14` corrected and Phase 7 marked In Progress. Four challenge-guide entries (§3–§6) updated to `Encountered & Resolved` with evidence. `blueprint.md` §§1–12 confirmed with no discrepancy (unchanged). `operations.md` created covering D7-04 (setup, Tier 1, dashboard, offline replay via verified dashboard/API path, audit verification, A-04/Gate 4/INV-10/D6-05a disclosures, DVC/`main`/pacing limitations) and discloses the standalone CLI replay defect. Documentation-only; no code changed. Full evidence in [`stages_evidence.md`](stages_evidence.md).
 
 ---
 
@@ -265,7 +265,7 @@ This checklist maps each Blueprint §11 acceptance criterion to its Phase 7 evid
 | --- | --- | --- | --- | --- | --- |
 | 0 | Pre-Implementation Verification | Confirmed Phase 6 baseline; all preconditions checked | — | Suite green; preconditions confirmed | ✅ Passed 2026-12-17 |
 | 1 | End-to-End Acceptance Validation | Per-AC evidence table; tamper falsification record | — | Both presets run; AC-1–10 evidenced; Gate 4 disclosed | ✅ Passed 2026-12-17 |
-| 2 | Documentation Reconciliation | Updated README, roadmap, runbook guide, blueprint confirmation | — | Stale artifacts corrected; `operations.md` created | ⬜ Not started |
+| 2 | Documentation Reconciliation | Updated README, roadmap, runbook guide, blueprint confirmation | — | Stale artifacts corrected; `operations.md` created | ✅ Passed 2026-12-18 |
 | 3 | Repository Hygiene | `main.py` resolved; `docker-compose.yaml` Tier 1 service; branch protection confirmed | — | Placeholders resolved; branch protection active | ⬜ Not started |
 | 4 | Dashboard Containerization | `acras-dashboard` image; `docker-compose.yaml` with both services; container tests | — | Both images build; lean Tier 1 boundary holds; suite green | ⬜ Not started |
 | 5 | Phase Validation & Sign-Off | PIR complete; `system_design.md` Phase 7 row; roadmap updated; owner sign-off | New ADR only if 3-gate assessment qualifies one | All stages passed; exit criteria evidenced; signed off | ⬜ Not started |

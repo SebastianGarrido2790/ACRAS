@@ -1,6 +1,6 @@
 # ACRAS Phase 7 — Integration & Documentation Close-Out
 
-**Status:** P7-01 complete (Stage 1 passed 2026-12-17, CLI replay gap disclosed); Stage 2 passed 2026-12-18; Stage 3 not started.
+**Status:** P7-01 complete (Stage 1 passed 2026-12-17, CLI replay gap disclosed); Stage 2 passed 2026-12-18; Stage 3 passed 2026-12-18; Stage 4 not started.
 
 ## Work Package Structure
 
@@ -29,10 +29,10 @@ Work package sequencing: P7-01 (acceptance validation, Stage 1) must pass its ga
 
 - Stage 2 passed 2026-12-18 — documentation reconciliation (P7-02 part 1); `README.md` reconciled (Phases 5–6 Complete with close dates, Phase 7 In progress; stale Pydantic AI/DeepEval claims, badge, and removed agent diagram boxes cleared; `src/assessment/` and `src/dashboard/` documented; Getting Started covers CLI/dashboard/audit verification and discloses the CLI replay defect); roadmap date typo corrected and Phase 7 marked In Progress; four `challenges_and_solutions_guide.md` entries updated to `Encountered & Resolved` with evidence; `blueprint.md` §§1–12 confirmed unchanged; `reports/docs/runbooks/operations.md` created covering D7-04 (setup, Tier 1, dashboard, verified dashboard/API offline replay path, audit verification, governance disclosures, known limitations).
 
-- Stage 3 not started — repository hygiene (P7-02 part 2); resolves `main.py` placeholder, wires `docker-compose.yaml` Tier 1 service definition, and owner actions `main` branch protection (D7-02).
+- Stage 3 passed 2026-12-18 — repository hygiene (P7-02 part 2); `main.py` documented placeholder prints supported entry points; `docker-compose.yaml` Tier 1 service validated healthy on alternate port (local 8000 conflict with unrelated project); `main` branch protection active with all three CI checks required (`enforce_admins=true`).
 
 - Stage 4 not started — dashboard containerization (P7-02 part 3, D7-03); produces `acras-dashboard` image, completes `docker-compose.yaml` with both services, adds container integration tests, and verifies the lean Tier 1 image boundary holds.
 
 - Stage 5 not started — phase validation, ADR consolidation, and sign-off; full suite run, ADR three-gate assessment, PIR completion, `system_design.md` Phase 7 row update, and owner sign-off.
 
-Known limitations entering Phase 7: Gate 4 not passed (Phase 5 residual); `D6-05a` live-pacing qualification unmeasured (`call_delay_s=0.0` retained); DVC clean-clone unverified; `main` unprotected until D7-02 is actioned.
+Known limitations entering Phase 7: Gate 4 not passed (Phase 5 residual); `D6-05a` live-pacing qualification unmeasured (`call_delay_s=0.0` retained); DVC clean-clone unverified; `main` unprotected until D7-02 is actioned (resolved 2026-12-18 in Stage 3).

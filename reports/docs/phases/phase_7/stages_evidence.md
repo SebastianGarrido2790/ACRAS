@@ -1,7 +1,7 @@
 # Phase 7 — Stage Evidence
 
 **Phase:** 7 — Integration & Documentation Close-Out
-**Status:** Stage 2 passed 2026-12-18 — Stage 3 not started.
+**Status:** Stage 3 passed 2026-12-18 — Stage 4 not started.
 **Authority:** `execution_plan.md` controls the stage sequence and gates; this file records observed stage evidence and outcomes.
 
 ---
@@ -13,7 +13,7 @@
 | 0 | Pre-Implementation Verification & Dependency Check | ✅ Passed — 2026-12-17 | This record |
 | 1 | End-to-End Acceptance Validation (P7-01) | ✅ Passed — 2026-12-17 (CLI replay gap disclosed) | This record |
 | 2 | Documentation Reconciliation (P7-02 part 1) | ✅ Passed — 2026-12-18 | This record |
-| 3 | Repository Hygiene (P7-02 part 2) | Not started | — |
+| 3 | Repository Hygiene (P7-02 part 2) | ✅ Passed — 2026-12-18 | This record |
 | 4 | Dashboard Containerization (P7-02 part 3) | Not started | — |
 | 5 | Phase Validation, ADR Consolidation & Sign-Off | Not started | — |
 
@@ -182,3 +182,23 @@ Disposable copy `tampered.db` created from the Stage 1 audit DB:
 ### Gate
 
 ✅ **Passed 2026-12-18.** `README.md` phase statuses current, stale badge and diagram boxes removed, `src/assessment/` and `src/dashboard/` present; roadmap date typo corrected and Phase 7 marked In progress; four `challenges_and_solutions_guide.md` entries updated to `Encountered & Resolved` with evidence; `blueprint.md` confirmed with no unresolved discrepancy; `operations.md` created covering all D7-04 scope items (with verified dashboard API replay path and disclosed CLI defect). Stage 3 authorized per execution plan.
+
+---
+
+## Stage 3 — Repository Hygiene (P7-02 part 2)
+
+**Date:** 2026-12-18
+**Baseline:** Stage 2 at commit `db97e2d` (HEAD; clean working tree before edits).
+
+### Actions and observed results
+
+| Action | Change | Verification |
+| --- | --- | --- |
+| `main.py` placeholder | Replaced empty placeholder with an explicit documented placeholder that prints supported entry points and points to the operations runbook; no new application functionality. | `uv run python main.py` prints guidance; `uv run ruff check .` passes; `uv run pyright` reports 0 errors; `uv run python scripts/check_module_size.py` passes. |
+| `docker-compose.yaml` | Added working `tier1` service (`Dockerfile`, `acras-tier1:latest`, port `8000:8000`, `artifacts/` mount, `/health` healthcheck). Left commented `dashboard` stub for Stage 4. | `docker compose config --quiet` clean. Local port 8000 was occupied by an unrelated project's container, so the Compose service config was exercised with `docker compose run -d --rm -p 18000:8000 --no-deps tier1`: container reached `healthy`; `GET /health` 200; `POST /predict` 200 (`pd 0.966667`, `credit_rating CCC/C`, `xgboost`); missing-feature payload 422. Container removed after verification. |
+| `main` branch protection (D7-02 Option 1) | `github-mcp-server` was not available in this session; at explicit user direction the equivalent authenticated GitHub API was used. Protection enabled on `main` with required status checks `Code Quality & Module Size`, `Test Suite & Adversarial Gate`, `Docker Build Verification & Container Tests`; `enforce_admins=true`; `strict=false`. | `gh api repos/SebastianGarrido2790/ACRAS/branches/main` returns `protected: true`; protection endpoint lists all three required checks and `enforce_admins.enabled: true`. |
+| `operations.md` | Updated the branch-protection limitation to the active enforced state. | `git diff --check` clean. |
+
+### Gate
+
+✅ **Passed 2026-12-18.** `main.py` is a documented placeholder (runnable output verified); `docker-compose.yaml` has a working `tier1` service definition (Compose config + runtime smoke validated); `main` branch protection is active with all three CI jobs required. Stage 4 is authorized per execution plan but was not started per user direction.

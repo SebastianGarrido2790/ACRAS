@@ -56,20 +56,39 @@ echo [ACRAS] Docker daemon ready.
 rem --- Audit DB directory must exist on the host (bind-mounted, writable) ---
 if not exist "%~dp0artifacts\audit" mkdir "%~dp0artifacts\audit"
 
-rem --- Host ports 8000 (Tier 1) and 8080 (Dashboard) must be free ---
-for %%P in (8000 8080) do (
-    powershell -NoProfile -Command "if (Get-NetTCPConnection -LocalPort %%P -State Listen -ErrorAction SilentlyContinue) { exit 1 } else { exit 0 }" >nul 2>&1
-    if errorlevel 1 (
-        echo [ACRAS] ERROR: Port %%P is already in use by another process.
-        echo         Stop that process ^(or its container^) and re-run this launcher.
-        goto :fail
-    )
+rem --- Host ports: 8080 (Dashboard) must be free; 8000 (Tier 1) falls back to
+rem     18000 via a temp Compose override when another project holds 8000.
+rem     The dashboard scores in-process, so the Tier 1 host port is cosmetic.
+set "COMPOSE=docker compose -f docker-compose.yaml"
+set "TIER1_URL=http://127.0.0.1:8000/health"
+powershell -NoProfile -Command "if (Get-NetTCPConnection -LocalPort 8080 -State Listen -ErrorAction SilentlyContinue) { exit 1 } else { exit 0 }" >nul 2>&1
+if errorlevel 1 (
+    echo [ACRAS] ERROR: Port 8080 ^(Dashboard^) is already in use by another process.
+    echo         Stop that process ^(or its container^) and re-run this launcher.
+    goto :fail
 )
+powershell -NoProfile -Command "if (Get-NetTCPConnection -LocalPort 8000 -State Listen -ErrorAction SilentlyContinue) { exit 1 } else { exit 0 }" >nul 2>&1
+if not errorlevel 1 goto :ports_ready
+echo [ACRAS] Port 8000 is busy - falling back to Tier 1 host port 18000 for this launch.
+powershell -NoProfile -Command "if (Get-NetTCPConnection -LocalPort 18000 -State Listen -ErrorAction SilentlyContinue) { exit 1 } else { exit 0 }" >nul 2>&1
+if errorlevel 1 (
+    echo [ACRAS] ERROR: Fallback port 18000 is also in use. Free 8000 or 18000 and re-run.
+    goto :fail
+)
+set "OVERRIDE=%TEMP%\acras-launch-override.yaml"
+setlocal DisableDelayedExpansion
+> "%OVERRIDE%" echo services:
+>> "%OVERRIDE%" echo   tier1:
+>> "%OVERRIDE%" echo     ports: !override
+>> "%OVERRIDE%" echo       - "18000:8000"
+endlocal & set "COMPOSE=docker compose -f docker-compose.yaml -f %OVERRIDE%"
+set "TIER1_URL=http://127.0.0.1:18000/health (host override; container port 8000 busy locally)"
+:ports_ready
 
 rem --- Build (cached when unchanged) and start both services detached ---
 echo [ACRAS] Building images and starting Tier 1 + Dashboard...
 pushd "%~dp0"
-docker compose up -d --build
+%COMPOSE% up -d --build
 if errorlevel 1 (
     echo [ACRAS] ERROR: docker compose up failed.
     popd
@@ -86,7 +105,7 @@ if not errorlevel 1 goto :healthy
 if !HEALTH_TRIES! GEQ 60 (
     echo [ACRAS] ERROR: Dashboard did not become healthy within ~3 minutes.
     echo         Recent logs:
-    docker compose logs --tail 30 dashboard
+    %COMPOSE% logs --tail 30 dashboard
     popd
     goto :fail
 )
@@ -97,7 +116,7 @@ goto :wait_health
 echo.
 echo [ACRAS] Ready.
 echo         Dashboard : http://127.0.0.1:8080
-echo         Tier 1 API: http://127.0.0.1:8000/health
+echo         Tier 1 API: %TIER1_URL%
 echo         Logs      : docker compose logs -f
 echo         Stop      : docker compose down
 echo.

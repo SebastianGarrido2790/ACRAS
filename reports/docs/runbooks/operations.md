@@ -67,6 +67,7 @@ uv run uvicorn src.dashboard.app:app --host 127.0.0.1 --port 8080
 - Verify readiness: `GET http://127.0.0.1:8080/health` returns `200` when the audit store and Tier 1 scorer are ready, `503` when degraded; the payload includes `run_count` and the governance disclosure without exposing secrets.
 - The app is a single-instance demo surface with no authentication or RBAC (out of scope).
 - Container alternative: `docker build -f Dockerfile.dashboard -t acras-dashboard:latest .` then `docker run --rm -p 8080:8080 acras-dashboard:latest`. Full-stack `docker compose up` starts both `tier1` and `dashboard` (dashboard depends on healthy Tier 1 and persists the audit DB to `./artifacts/audit/` on the host); the dashboard scores in-process, so the Tier 1 container is a companion service rather than a runtime dependency. If host port `8000` is already bound by another project, override the Tier 1 host port (e.g. `18000:8000`) for local validation.
+- **One-click Windows launcher:** double-click `launch_app.bat` in the repo root — it verifies the model bundle and Docker, starts Docker Desktop if needed, refuses occupied ports `8000`/`8080` with a clear message, runs `docker compose up -d --build`, waits for dashboard health, and opens `http://127.0.0.1:8080`. Stop with `docker compose down`.
 
 ---
 

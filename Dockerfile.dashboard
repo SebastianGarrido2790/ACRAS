@@ -1,0 +1,47 @@
+# =============================================================================
+# Stage 1 — Builder (dashboard deps: base + tier3 + dashboard groups)
+# =============================================================================
+FROM python:3.12-slim AS builder
+
+RUN pip install --no-cache-dir uv==0.8.11
+
+WORKDIR /app
+
+COPY pyproject.toml ./
+COPY uv.lock* ./
+
+# Lean serving deps plus Tier 3 orchestration and Jinja2 presentation only.
+# Training/dev groups excluded; never merged into the lean Tier 1 image
+# (ADR-010 / ADR-022, D7-03).
+RUN uv sync --no-default-groups --group tier3 --group dashboard --frozen --no-install-project
+
+# =============================================================================
+# Stage 2 — Runtime (Dashboard Container)
+# =============================================================================
+FROM python:3.12-slim AS runtime
+
+RUN groupadd --gid 1001 acras && \
+    useradd --uid 1001 --gid acras --shell /bin/bash --create-home acras
+
+WORKDIR /app
+
+COPY --from=builder --chown=acras:acras /app/.venv /app/.venv
+
+ENV PATH="/app/.venv/bin:$PATH" \
+    PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PYTHONPATH="/app" \
+    PORT=8080
+
+COPY --chown=acras:acras params.yaml /app/params.yaml
+COPY --chown=acras:acras src /app/src
+COPY --chown=acras:acras artifacts /app/artifacts
+
+USER acras
+
+EXPOSE 8080
+
+HEALTHCHECK --interval=10s --timeout=5s --retries=3 \
+    CMD python -c "import urllib.request; urllib.request.urlopen('http://localhost:8080/health')"
+
+CMD ["python", "-m", "uvicorn", "src.dashboard.app:app", "--host", "0.0.0.0", "--port", "8080"]

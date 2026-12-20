@@ -13,4 +13,5 @@ htmlcov
 tests
 reports
 logs
+artifacts/audit
 

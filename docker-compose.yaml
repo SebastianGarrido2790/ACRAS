@@ -18,16 +18,26 @@ services:
       timeout: 5s
       retries: 3
 
-  # Phase 7 Stage 4 (D7-03 Option A) adds the dashboard service:
-  # dashboard:
-  #   build:
-  #     context: .
-  #     dockerfile: Dockerfile.dashboard
-  #   image: acras-dashboard:latest
-  #   ports:
-  #     - "8080:8080"
-  #   depends_on:
-  #     tier1:
-  #       condition: service_healthy
-  #   volumes:
-  #     - ./artifacts:/app/artifacts:ro
+  dashboard:
+    build:
+      context: .
+      dockerfile: Dockerfile.dashboard
+    image: acras-dashboard:latest
+    ports:
+      - "8080:8080"
+    depends_on:
+      tier1:
+        condition: service_healthy
+    volumes:
+      # Audit DB must stay writable and persists on the host; the promoted
+      # bundle is baked into both images at build time.
+      - ./artifacts/audit:/app/artifacts/audit
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://localhost:8080/health')"
+      interval: 10s
+      timeout: 5s
+      retries: 3

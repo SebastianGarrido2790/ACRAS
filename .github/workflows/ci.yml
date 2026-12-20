@@ -100,5 +100,8 @@ jobs:
       - name: Build Docker image
         run: docker build -t acras-tier1:stage7 -t acras:ci .
 
+      - name: Build Dashboard Docker image
+        run: docker build -f Dockerfile.dashboard -t acras-dashboard:stage7 .
+
       - name: Run Container Integration Tests
         run: uv run pytest tests/integration/test_container.py -v

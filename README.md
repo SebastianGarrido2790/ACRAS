@@ -118,7 +118,7 @@ ACRAS follows the **Deterministic Core / Probabilistic Shell** architectural axi
 | **Phase 4** | **Tier 3 Multi-Agent Personas:** Evidence contract, three isolated workers, deterministic convergence/HITL, bounded report, and in-memory trace. | **Complete (closed 2026-12-02)** | ADR-004 / ADR-005 / ADR-016 |
 | **Phase 5** | **Evaluation Harness & Golden Dataset:** Automated calibration and divergence release gates, offline Tier 3 scorecard, bounded grounding qualification (no grounding gate added), and CI offline controls. | **Complete (closed 2026-12-09)** | PRD FR12–FR13 |
 | **Phase 6** | **Dashboard & Trace Logging:** Interactive risk officer dashboard and JSON API, offline/audit persistence, and byte-identical report reconstruction. | **Complete (closed 2026-12-14)** | PRD FR8 |
-| **Phase 7** | **Integration & Close-Out:** End-to-end acceptance validation, documentation close-out, repository hygiene, and dashboard containerization. | **In progress** | PRD |
+| **Phase 7** | **Integration & Close-Out:** End-to-end acceptance validation, documentation close-out, repository hygiene, and dashboard containerization. | **Complete (closed 2026-12-19)** | PRD |
 
 ---
 

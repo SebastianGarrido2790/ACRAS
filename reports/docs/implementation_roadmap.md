@@ -1,6 +1,6 @@
 # Implementation Roadmap — ACRAS (Agentic Credit Risk & Analysis System)
 
-**Author:** Sebastián Garrido Arévalo · **Date:** 2026-08-28 (rechartered 2026-10-09) · **Status:** Phases 0–6 complete; Phase 7 in progress
+**Author:** Sebastián Garrido Arévalo · **Date:** 2026-08-28 (rechartered 2026-10-09) · **Status:** Phases 0–7 complete
 
 ---
 
@@ -147,7 +147,7 @@ It answers: *what major capabilities do we expect to build, in what dependency o
 
 ---
 
-## Phase 7 — Integration & Documentation Close-Out 🚧 **In Progress**
+## Phase 7 — Integration & Documentation Close-Out ✅ **Complete** (closed 2026-12-19)
 
 **Goal:** Consolidate all tiers against acceptance scenarios and close out the documentation set.
 
@@ -158,6 +158,8 @@ It answers: *what major capabilities do we expect to build, in what dependency o
 
 **Exit criteria:**
 - every item in the Charter's Definition of Done satisfied.
+
+**Close-out summary:** Both acceptance presets validated end-to-end via offline replay (byte-identical reconstruction, tamper fail-closed, AC-1–AC-10 evidenced; standalone CLI replay defect disclosed/deferred). Documentation reconciled (README, roadmap, challenge guide, blueprint confirmed) and operations runbook created. Repository hygiene done (`main.py` placeholder documented, Compose Tier 1 wired) and `main` branch protection activated (D7-02). Dashboard containerized via `Dockerfile.dashboard` + Compose (D7-03; Tier 1 image unchanged). Final validation: 659 passed, 2 skipped, 90.24%; PIR complete with no High-severity findings; no new ADRs qualified (ledger ADR-001–ADR-036). Residuals carried: Gate 4 not passed, D6-05a live pacing unmeasured, DVC clean-clone unverified.
 
 **Dependencies:** all prior phases.
 

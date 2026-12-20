@@ -1,7 +1,7 @@
 # Phase 7 — Stage Evidence
 
 **Phase:** 7 — Integration & Documentation Close-Out
-**Status:** Stage 3 passed 2026-12-18 — Stage 4 not started.
+**Status:** Stage 3 passed 2026-12-18 — Stage 4 ✅ Passed 2026-12-19 — Stage 5 not started.
 **Authority:** `execution_plan.md` controls the stage sequence and gates; this file records observed stage evidence and outcomes.
 
 ---
@@ -14,7 +14,7 @@
 | 1 | End-to-End Acceptance Validation (P7-01) | ✅ Passed — 2026-12-17 (CLI replay gap disclosed) | This record |
 | 2 | Documentation Reconciliation (P7-02 part 1) | ✅ Passed — 2026-12-18 | This record |
 | 3 | Repository Hygiene (P7-02 part 2) | ✅ Passed — 2026-12-18 | This record |
-| 4 | Dashboard Containerization (P7-02 part 3) | Not started | — |
+| 4 | Dashboard Containerization (P7-02 part 3) | ✅ Passed — 2026-12-19 | This record |
 | 5 | Phase Validation, ADR Consolidation & Sign-Off | Not started | — |
 
 ---
@@ -202,3 +202,40 @@ Disposable copy `tampered.db` created from the Stage 1 audit DB:
 ### Gate
 
 ✅ **Passed 2026-12-18.** `main.py` is a documented placeholder (runnable output verified); `docker-compose.yaml` has a working `tier1` service definition (Compose config + runtime smoke validated); `main` branch protection is active with all three CI jobs required. Stage 4 is authorized per execution plan but was not started per user direction.
+
+---
+
+## Stage 4 — Dashboard Containerization (P7-02 part 3, D7-03)
+
+**Date:** 2026-12-19
+**Baseline:** Stage 3 at commit `7e894de` (HEAD; clean working tree before edits).
+
+### Changes applied
+
+| Artifact | Change | Evidence / result |
+| --- | --- | --- |
+| `Dockerfile.dashboard` (new) | Separate multi-stage dashboard image: `uv sync --no-default-groups --group tier3 --group dashboard --frozen --no-install-project`; non-root `acras`; `EXPOSE 8080`; `/health` healthcheck; `uvicorn src.dashboard.app:app --host 0.0.0.0 --port 8080`. | Builds clean (`acras-dashboard:stage7`); `import jinja2` + `import src.dashboard.app` OK (jinja2 3.1.6) |
+| `Dockerfile` (Tier 1) | **Unchanged** (byte-identical; `git diff --exit-code` clean before edits). | Existing Tier 1 container tests pass unchanged |
+| `docker-compose.yaml` | Added `dashboard` service (`Dockerfile.dashboard`, `acras-dashboard:latest`, `8080:8080`, `depends_on: tier1: service_healthy`, writable `./artifacts/audit:/app/artifacts/audit` bind, `/health` healthcheck). Removed Stage 3 stub comment. | `docker compose config --quiet` clean; `up -d --build` started both services (Tier 1 host port overridden to `18000` locally because `8000` is held by an unrelated project); Tier 1 `healthy`, dashboard `/health` 200 `ready:true` with governance (`tier1_cv_brier 0.022884`, `gate4_status "not passed"`, INV-10 notice), `/` 200, `/api/v1/presets` lists both presets; containers removed after verification |
+| `tests/integration/test_container.py` | Added dashboard fixture + 3 tests: dashboard imports jinja2/app; Tier 1 boundary falsification (`import jinja2` and `import src.dashboard.app` fail in lean image — `src/dashboard/__init__.py` is docstring-only and all of `src/` is copied, so the boundary asserted is the dependency/entrypoint level, which is stricter and honest); dashboard `/health` 200 with governance fields (503-bundle-absent path mirrors Tier 1 test). | `6 passed` standalone (43.08 s) |
+| `.github/workflows/ci.yml` | Docker job also builds `acras-dashboard:stage7` before container tests. | Local equivalent build verified |
+| `.dockerignore` | Excluded `artifacts/audit` so a local audit DB is never baked into either image. | Compose + builds re-verified after change |
+| `reports/docs/runbooks/operations.md` | Documented dashboard image + Compose path; removed pending-containerization limitation. | `git diff --check` clean |
+
+### Verification results (observed)
+
+| Check | Result |
+| --- | --- |
+| `docker build -f Dockerfile.dashboard -t acras-dashboard:stage7 .` | Clean build |
+| `docker build -t acras-tier1:stage7 .` (rebuilt) | Clean build; Dockerfile unchanged |
+| Falsification: Tier 1 `import jinja2` | `ModuleNotFoundError`, exit 1 |
+| Falsification: Tier 1 `import src.dashboard.app` | `ImportError: jinja2 must be installed...`, exit 1 |
+| Positive: dashboard `import jinja2; import src.dashboard.app` | OK (jinja2 3.1.6) |
+| `docker compose up` (both services, Tier 1 on alt host port 18000) | Both up; dashboard `/health` 200 ready with governance; root 200; presets API OK |
+| `uv run pytest tests/integration/test_container.py -v` | `6 passed in 43.08s` |
+| `uv run pytest -q --cov=src --cov-report=term` (final run) | **`659 passed, 2 skipped, 90.24%`** (175.10 s) — 656 baseline + 3 new container tests. Two earlier full runs flaked only on the pre-existing wall-clock Tier 2 latency gate (`test_tier2_in_memory_service_latency_gate`, P95 < 5.0 ms) under local machine load (Docker Desktop + unrelated containers); standalone P95 measured 2.68 ms (core engine 1.78 ms). No Tier 2 code changed in this stage. |
+| `uv run ruff check .` / `uv run pyright` / module-size | All clean (0 errors) |
+
+### Gate
+
+✅ **Passed 2026-12-19.** Dashboard image builds and `GET /health` returns 200 with governance fields; `docker compose up` starts both services; lean Tier 1 image passes existing container integration tests unchanged (Dockerfile byte-unchanged); boundary falsification passes both directions; full suite green (659 passed, 90.24%; Ruff/Pyright/module-size clean). Stage 5 authorized per execution plan.

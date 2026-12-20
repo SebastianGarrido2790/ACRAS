@@ -66,7 +66,7 @@ uv run uvicorn src.dashboard.app:app --host 127.0.0.1 --port 8080
 - Open `http://127.0.0.1:8080`. The HTML dashboard and JSON API (`/api/v1/...`) run in one FastAPI app.
 - Verify readiness: `GET http://127.0.0.1:8080/health` returns `200` when the audit store and Tier 1 scorer are ready, `503` when degraded; the payload includes `run_count` and the governance disclosure without exposing secrets.
 - The app is a single-instance demo surface with no authentication or RBAC (out of scope).
-- Full-stack `docker compose` orchestration (`tier1` + `dashboard` images) is delivered in Phase 7 Stages 3–4; until then `uv run` is the runnable path.
+- Container alternative: `docker build -f Dockerfile.dashboard -t acras-dashboard:latest .` then `docker run --rm -p 8080:8080 acras-dashboard:latest`. Full-stack `docker compose up` starts both `tier1` and `dashboard` (dashboard depends on healthy Tier 1 and persists the audit DB to `./artifacts/audit/` on the host); the dashboard scores in-process, so the Tier 1 container is a companion service rather than a runtime dependency. If host port `8000` is already bound by another project, override the Tier 1 host port (e.g. `18000:8000`) for local validation.
 
 ---
 
@@ -150,7 +150,7 @@ Every dashboard page and API summary carries these disclosures; they are not opt
 - **DVC clean-clone is unverified.** The GX data-contract non-mutation test runs offline/CI and the DVC graph is defined, but `dvc repro` from a clean clone has not been verified: the local remote (`../acras_dvc_remote`) is absent and no locked pipeline artifact/dataset is available in a clean checkout. Dataset re-acquisition (`dvc pull`) and ADR-011 checksum verification are required before any training run; the exception path is documented in [`dvc_remote_exception.md`](dvc_remote_exception.md).
 - **`main` is protected since 2026-12-18 (D7-02 Option 1).** CI requires all three status checks before merging — `Code Quality & Module Size`, `Test Suite & Adversarial Gate`, and `Docker Build Verification & Container Tests` — with `enforce_admins` enabled. Direct pushes may still be possible without a PR requirement; merges should only land after all three checks pass.
 - **Standalone CLI offline replay is defective.** Use the dashboard/API replay path (Section 4.3).
-- **Dashboard containerization / full `docker compose`** is delivered in Phase 7 Stages 3–4; the `uv run` commands above are the verified path at Stage 2.
+- **Dashboard containerization is delivered (Phase 7 Stage 4, D7-03)** via `Dockerfile.dashboard` + Compose `dashboard` service; the lean Tier 1 image (`Dockerfile`) is unchanged and still excludes `jinja2` / `src.dashboard.app` at the dependency level.
 - **Demo-scale only.** Single-instance SQLite store (single writer), no authentication/RBAC, no core-banking integration, no portfolio-level analytics. The promoted bundle is gitignored and must be present locally.
 
 ---

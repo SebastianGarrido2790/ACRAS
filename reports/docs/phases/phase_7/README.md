@@ -1,6 +1,6 @@
 # ACRAS Phase 7 — Integration & Documentation Close-Out
 
-**Status:** P7-01 complete (Stage 1 passed 2026-12-17, CLI replay gap disclosed); Stage 2 passed 2026-12-18; Stage 3 passed 2026-12-18; Stage 4 not started.
+**Status:** P7-01 complete (Stage 1 passed 2026-12-17, CLI replay gap disclosed); Stages 2–3 passed 2026-12-18; Stage 4 passed 2026-12-19; Stage 5 not started.
 
 ## Work Package Structure
 
@@ -31,7 +31,7 @@ Work package sequencing: P7-01 (acceptance validation, Stage 1) must pass its ga
 
 - Stage 3 passed 2026-12-18 — repository hygiene (P7-02 part 2); `main.py` documented placeholder prints supported entry points; `docker-compose.yaml` Tier 1 service validated healthy on alternate port (local 8000 conflict with unrelated project); `main` branch protection active with all three CI checks required (`enforce_admins=true`).
 
-- Stage 4 not started — dashboard containerization (P7-02 part 3, D7-03); produces `acras-dashboard` image, completes `docker-compose.yaml` with both services, adds container integration tests, and verifies the lean Tier 1 image boundary holds.
+- Stage 4 passed 2026-12-19 — dashboard containerization (P7-02 part 3, D7-03); separate `Dockerfile.dashboard` (`--group tier3 --group dashboard`, non-root, port 8080) with Tier 1 `Dockerfile` byte-unchanged; Compose `dashboard` service (depends on healthy Tier 1, writable `artifacts/audit` bind) validated with both services up (dashboard `/health` 200 + governance); boundary falsification both directions; 3 new container tests (6/6); full suite 659 passed / 90.24%.
 
 - Stage 5 not started — phase validation, ADR consolidation, and sign-off; full suite run, ADR three-gate assessment, PIR completion, `system_design.md` Phase 7 row update, and owner sign-off.
 

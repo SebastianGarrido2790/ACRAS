@@ -1,6 +1,6 @@
 # Phase 7 — Integration & Documentation Close-Out · Execution Plan
 
-**Status:** Stage 3 ✅ Passed (2026-12-18) — Stage 4 not started.
+**Status:** Stage 4 ✅ Passed (2026-12-19) — Stage 5 not started.
 **Planning baseline:** 2026-12-14 (all Phase 7 decisions approved/acknowledged; Phase 6 signed off).
 **Phase Implementation Plan:** [`implementation_plan.md`](implementation_plan.md)
 
@@ -39,7 +39,7 @@ P7-01 and P7-02 are work packages, not feature SDDs. No `spec.md` / `plan.md` / 
 | Work Package | Description | Stage(s) | Dependencies | Status |
 | --- | --- | --- | --- | --- |
 | **P7-01** | End-to-End Acceptance Validation | 1 | Phase 0–6 artifacts; sample presets; replay verdicts | ✅ Complete (Stage 1 passed 2026-12-17; CLI replay gap disclosed) |
-| **P7-02** | Documentation Close-Out & Repository Hygiene | 2–4 | P7-01 gate passed; D7-02 (branch protection); D7-03 (dashboard container) | In progress (Stage 2 passed 2026-12-18; Stage 3 passed 2026-12-18; Stage 4 pending) |
+| **P7-02** | Documentation Close-Out & Repository Hygiene | 2–4 | P7-01 gate passed; D7-02 (branch protection); D7-03 (dashboard container) | In progress (Stages 2–3 passed 2026-12-18; Stage 4 passed 2026-12-19) |
 
 P7-01 must pass its gate before documentation close-out begins. Stage 4 (dashboard containerization, D7-03) is an independent deliverable within P7-02 but is sequenced last because it introduces the only new build artifact and should not block the documentation stages if it encounters an unexpected issue.
 
@@ -194,7 +194,7 @@ stages_evidence.md       →  observed outcomes, actual check results, sign-off
 
 **Gate:** Dashboard image builds and `GET /health` returns `200`; `docker compose up` starts both services; lean Tier 1 image passes existing container integration tests unchanged; new boundary falsification passes; full test suite green (Ruff, Pyright, module-size, pytest).
 
-**Gate status:** ⬜ Not started.
+**Gate status:** ✅ Passed 2026-12-19 — `Dockerfile.dashboard` (separate image; Tier 1 `Dockerfile` byte-unchanged) builds clean; Compose `dashboard` service up with Tier 1 (dashboard `/health` 200 `ready:true` + governance, root 200, presets API OK; Tier 1 on alt host port locally due to unrelated 8000 occupant); boundary falsification passes both directions; container tests 6/6; full suite 659 passed / 2 skipped / 90.24%, Ruff/Pyright/module-size clean. Full evidence in [`stages_evidence.md`](stages_evidence.md).
 
 ---
 
@@ -267,5 +267,5 @@ This checklist maps each Blueprint §11 acceptance criterion to its Phase 7 evid
 | 1 | End-to-End Acceptance Validation | Per-AC evidence table; tamper falsification record | — | Both presets run; AC-1–10 evidenced; Gate 4 disclosed | ✅ Passed 2026-12-17 |
 | 2 | Documentation Reconciliation | Updated README, roadmap, runbook guide, blueprint confirmation | — | Stale artifacts corrected; `operations.md` created | ✅ Passed 2026-12-18 |
 | 3 | Repository Hygiene | `main.py` resolved; `docker-compose.yaml` Tier 1 service; branch protection confirmed | — | Placeholders resolved; branch protection active | ✅ Passed 2026-12-18 |
-| 4 | Dashboard Containerization | `acras-dashboard` image; `docker-compose.yaml` with both services; container tests | — | Both images build; lean Tier 1 boundary holds; suite green | ⬜ Not started |
+| 4 | Dashboard Containerization | `acras-dashboard` image; `docker-compose.yaml` with both services; container tests | — | Both images build; lean Tier 1 boundary holds; suite green | ✅ Passed 2026-12-19 |
 | 5 | Phase Validation & Sign-Off | PIR complete; `system_design.md` Phase 7 row; roadmap updated; owner sign-off | New ADR only if 3-gate assessment qualifies one | All stages passed; exit criteria evidenced; signed off | ⬜ Not started |

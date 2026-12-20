@@ -1,7 +1,7 @@
 # Phase 7 — Stage Evidence
 
 **Phase:** 7 — Integration & Documentation Close-Out
-**Status:** Stage 3 passed 2026-12-18 — Stage 4 ✅ Passed 2026-12-19 — Stage 5 not started.
+**Status:** Stage 5 ✅ Passed 2026-12-19 with owner sign-off — Phase 7 closed 2026-12-19.
 **Authority:** `execution_plan.md` controls the stage sequence and gates; this file records observed stage evidence and outcomes.
 
 ---
@@ -15,7 +15,7 @@
 | 2 | Documentation Reconciliation (P7-02 part 1) | ✅ Passed — 2026-12-18 | This record |
 | 3 | Repository Hygiene (P7-02 part 2) | ✅ Passed — 2026-12-18 | This record |
 | 4 | Dashboard Containerization (P7-02 part 3) | ✅ Passed — 2026-12-19 | This record |
-| 5 | Phase Validation, ADR Consolidation & Sign-Off | Not started | — |
+| 5 | Phase Validation, ADR Consolidation & Sign-Off | ✅ Passed — 2026-12-19 (owner sign-off recorded) | This record |
 
 ---
 
@@ -239,3 +239,39 @@ Disposable copy `tampered.db` created from the Stage 1 audit DB:
 ### Gate
 
 ✅ **Passed 2026-12-19.** Dashboard image builds and `GET /health` returns 200 with governance fields; `docker compose up` starts both services; lean Tier 1 image passes existing container integration tests unchanged (Dockerfile byte-unchanged); boundary falsification passes both directions; full suite green (659 passed, 90.24%; Ruff/Pyright/module-size clean). Stage 5 authorized per execution plan.
+
+---
+
+## Stage 5 — Phase Validation, ADR Consolidation & Sign-Off
+
+**Date:** 2026-12-19
+**Baseline:** Stage 4 at commit `1ac198a` (HEAD; clean working tree before edits). Documentation-only stage — no production code, config, dependency, or test changes.
+
+### Final validation (observed)
+
+| Check | Result |
+| --- | --- |
+| `uv run pytest -q --cov=src --cov-report=term` | **`659 passed, 2 skipped, 90.24%`** in 182.12 s (first attempt, clean) — 656 Phase 6 baseline + 3 Stage 4 container tests; coverage floor 70% met |
+| `uv run ruff check .` | All checks passed |
+| `uv run pyright` | 0 errors, 0 warnings, 0 informations |
+| `uv run python scripts/check_module_size.py` | PASS — all files under 1,000 lines |
+| Blueprint §11 AC-1–AC-10 | Evidenced (Stage 1 table above; AC-4/AC-6 with disclosed Gate 4 / D6-05a residuals) |
+| Scoping Doc Definition of Done | Satisfied per §8 PIR (documentation and code published; residuals explicitly accepted) |
+
+### ADR three-gate assessment
+
+Evaluated per decision in `implementation_plan.md` §8. **No Stage 1–4 decision passes all three gates** (hard to reverse + surprising without context + real trade-off); the closest candidate (D7-03 separate dashboard Dockerfile) fails hard-to-reverse. **No new ADRs created**; ledger remains ADR-001 through ADR-036.
+
+### PIR and closure records
+
+| Artifact | Update |
+| --- | --- |
+| `implementation_plan.md` §8 | PIR completed: rows for P7-01, P7-02 docs/hygiene, containerization, runbook, perf gate, and accepted residuals (Gate 4, DVC, D6-05a, CLI defect). No High-severity findings. |
+| `implementation_plan.md` §9 | All conditions `✅ Verified` except Owner sign-off (pending at time of writing). |
+| `system_design.md` §2 | Phase 7 row → **Complete** with deliverables, validation, residuals; header → Phases 0–7 complete; §4 open note updated. |
+| `implementation_roadmap.md` | Phase 7 → **Complete (closed 2026-12-19)** with close-out summary; header → Phases 0–7 complete. |
+| `README.md` | Phase 7 status → **Complete (closed 2026-12-19)**. |
+
+### Gate
+
+✅ **Passed 2026-12-19 with owner sign-off.** Full suite green on final run (659 passed / 2 skipped / 90.24%); Ruff/Pyright/module-size clean; ADR three-gate assessment recorded (no new ADRs); PIR complete with no unresolved High-severity findings; `system_design.md` Phase 7 row and roadmap updated; all Blueprint §11 criteria evidenced. **Owner sign-off recorded 2026-12-19 — Phase 7 closed.**

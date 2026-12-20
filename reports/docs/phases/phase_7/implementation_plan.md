@@ -295,11 +295,32 @@ Once all approval-required decisions are approved:
 
 ## 8. Post-Implementation Review & Remediation
 
-Findings will be recorded here as Phase 7 implementation proceeds.
+Completed 2026-12-19 (Phase 7 Stage 5). No High-severity findings. Medium/Low findings are explicitly accepted residuals owned post-phase; none blocks close-out because each was either owner-accepted during execution or is a pre-existing disclosed limitation outside Phase 7 scope.
 
 | Item | Expectation | Actual | Finding | Severity | Remediation | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| *(To be completed at Phase 7 close)* | | | | | | |
+| P7-01 acceptance validation (Stage 1) | Both presets run end-to-end with AC-1–AC-10 evidence | Both presets persisted/reconstructed byte-identically (stable `success` 0.016528; stressed `escalate` 0.666667 HITL); tamper falsification fail-closed | Standalone CLI `assess --mode offline_replay` is not wired to the replay gateway (routes via live gateway, records `incomplete` without keys). Owner approved dashboard API replay path for Stage 1 evidence. | Medium | Wire CLI `offline_replay` to `OfflineReplayGateway` in a future remediation task; defect disclosed in `operations.md` and README. Dashboard/API replay path is fully functional. | Accepted — remediation deferred post-phase |
+| P7-02 documentation reconciliation (Stage 2) | README/roadmap/runbooks current; blueprint confirmed; runbook created | All applied; 4 challenge entries `Encountered & Resolved`; blueprint §§1–12 confirmed unchanged | None | — | — | Complete |
+| Repository hygiene + branch protection (Stage 3, D7-02) | `main.py` documented; Compose Tier 1 wired; `main` protected with 3 checks | Applied and verified live (`protected:true`, `enforce_admins:true`) | Direct pushes to `main` now require checks or the temporary-bypass procedure used for Stage 3/4 pushes | Low | Documented in operations runbook; PR flow is the normal path going forward | Complete |
+| Dashboard containerization (Stage 4, D7-03) | Dashboard image + Compose both services; Tier 1 lean boundary holds; suite green | Separate `Dockerfile.dashboard`; Tier 1 `Dockerfile` byte-unchanged; Compose both services healthy; boundary falsification passes; 659 passed | Literal plan wording `import src.dashboard` fails in Tier 1 is unachievable as written (docstring-only package init; all `src/` copied) — test asserts the stricter dependency boundary (`import jinja2`, `import src.dashboard.app`) instead | Low (documentation precision) | Recorded in Stage 4 evidence; no code change needed | Complete |
+| Operational runbook (D7-04) | Covers setup, Tier 1, dashboard, replay, audit verify, disclosures, limitations | Created in Stage 2; updated in Stages 3–4 (branch protection active, Compose path) | Runbook honestly documents CLI replay defect instead of claiming unimplemented behavior | Low | CLI fix tracked above | Complete |
+| Tier 2 latency perf gate (final validation) | Full suite green | Final Stage 5 run: 659 passed first attempt. Stage 4 saw 2 flakes under local load (unrelated containers + Docker Desktop); standalone P95 2.68 ms vs 5.0 ms budget | Pre-existing wall-clock gate is load-sensitive; no Tier 2 code changed in Phase 7 | Low | Consider CI-only enforcement or load-aware margin in a future hygiene task; not a Phase 7 regression | Accepted — environmental flake, disclosed |
+| Gate 4 (Tier 3 promotion) | Disclosed, not attempted | Still **not passed** (`provisional-phase5`); offline mechanism evidence only | Pre-existing Phase 5 residual; Phase 7 scope explicitly excludes re-opening it | Medium (pre-existing) | Requires separate owner-authorized live qualification program | Accepted residual |
+| DVC clean-clone reproducibility | Disclosed as unverified | Still unverified (no local remote / locked artifact in clean checkout) | Pre-existing residual | Low | Documented in runbook with exception path | Accepted residual |
+| D6-05a live pacing | Disclosed unmeasured | Still unmeasured (`call_delay_s=0.0` retained) | Pre-existing residual (no provider keys) | Low | Measure when live credentials are available | Accepted residual |
+
+### ADR three-gate assessment (Stage 5)
+
+Each Stage 1–4 decision assessed against all three gates — (1) hard to reverse, (2) surprising without context, (3) result of a real trade-off. **A new ADR requires all three.** None qualify; no new ADRs created. ADR ledger remains ADR-001 through ADR-036.
+
+| Decision | Hard to reverse? | Surprising? | Real trade-off? | ADR? |
+| --- | --- | --- | --- | --- |
+| D7-01 offline replay only (Stage 1) | No — validation-mode choice, re-runnable live anytime | No | Weak (cost vs evidence value) | No |
+| Stage 1 owner decision: dashboard API replay path; CLI defect deferred | No — CLI fix is a small future change | Mildly (documented in evidence/PIR) | Yes (evidence path vs scope) | No — process/remediation decision, cheap to reverse |
+| D7-02 branch protection Option 1 (Stage 3) | No — one GitHub setting | No (standard practice) | Yes (merge friction vs gate honesty) | No |
+| `main.py` documented placeholder (Stage 3) | No | Mildly | No (simpler option taken) | No |
+| D7-03 separate `Dockerfile.dashboard`; in-process scorer; writable audit bind (Stage 4) | No — merging into one Dockerfile later is trivial | Mildly (separate file vs second target) | Yes (byte-unchanged lean image vs single-file convenience) | No — fails gate 1 |
+| Tier 1 boundary asserted at `src.dashboard.app` import level (Stage 4) | No | Mildly | No | No — test interpretation, recorded in evidence |
 
 ---
 
@@ -309,11 +330,11 @@ A phase cannot close until all conditions below are satisfied. States are not in
 
 | Condition | State |
 | --- | --- |
-| All approval-required decisions have a final status | ⬜ Pending |
-| Implementation stages have passed their gates | ⬜ Not started |
-| Required tests and evaluations provide evidence | ⬜ Not started |
-| Material deviations resolved or explicitly accepted | ⬜ Not started |
-| Required ADRs consolidated (if any new ones qualify) | ⬜ Not started |
-| Post-Implementation Review complete | ⬜ Not started |
-| Phase exit criteria independently verified | ⬜ Not started |
-| Owner sign-off | ⬜ Not started |
+| All approval-required decisions have a final status | ✅ Verified — D7-01, D7-02, D7-03 approved; D7-04 acknowledged |
+| Implementation stages have passed their gates | ✅ Verified — Stages 0–5 passed (2026-12-17…2026-12-19) |
+| Required tests and evaluations provide evidence | ✅ Verified — final run 659 passed, 2 skipped, 90.24% coverage; AC-1–AC-10 tabulated (Stage 1) |
+| Material deviations resolved or explicitly accepted | ✅ Verified — CLI replay defect + accepted residuals recorded in §8 PIR; no High-severity findings |
+| Required ADRs consolidated (if any new ones qualify) | ✅ Verified — three-gate assessment (§8): no new ADRs qualify; ledger ADR-001…ADR-036 unchanged |
+| Post-Implementation Review complete | ✅ Verified — §8 completed 2026-12-19 |
+| Phase exit criteria independently verified | ✅ Verified — Stages 0–4 evidence in `stages_evidence.md`; final suite/static checks clean |
+| Owner sign-off | ✅ Verified — owner signed off Phase 7 close-out 2026-12-19 |

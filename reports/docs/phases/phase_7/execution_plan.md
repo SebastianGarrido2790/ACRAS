@@ -1,6 +1,6 @@
 # Phase 7 — Integration & Documentation Close-Out · Execution Plan
 
-**Status:** Stage 4 ✅ Passed (2026-12-19) — Stage 5 not started.
+**Status:** Stage 5 ✅ Passed (2026-12-19) with owner sign-off — Phase 7 closed 2026-12-19.
 **Planning baseline:** 2026-12-14 (all Phase 7 decisions approved/acknowledged; Phase 6 signed off).
 **Phase Implementation Plan:** [`implementation_plan.md`](implementation_plan.md)
 
@@ -218,7 +218,7 @@ stages_evidence.md       →  observed outcomes, actual check results, sign-off
 
 **Gate:** Full suite green; Ruff/Pyright/module-size clean; PIR complete with no unresolved High-severity findings; ADR three-gate assessment recorded; `system_design.md` Phase 7 row updated; all Blueprint §11 acceptance criteria evidenced in `stages_evidence.md`; Scoping Doc Definition of Done items all satisfied; owner sign-off obtained.
 
-**Gate status:** ⬜ Not started.
+**Gate status:** ✅ Passed 2026-12-19 with owner sign-off — final run 659 passed / 2 skipped / 90.24% (clean first attempt); Ruff/Pyright/module-size clean; PIR complete (no High-severity findings; CLI defect + Gate 4/DVC/D6-05a residuals explicitly accepted); ADR three-gate assessment: no new ADRs qualify; `system_design.md` Phase 7 row Complete; roadmap Phase 7 Complete (closed 2026-12-19); AC-1–AC-10 evidenced. **Owner sign-off recorded 2026-12-19.** Full evidence in [`stages_evidence.md`](stages_evidence.md).
 
 ---
 
@@ -268,4 +268,4 @@ This checklist maps each Blueprint §11 acceptance criterion to its Phase 7 evid
 | 2 | Documentation Reconciliation | Updated README, roadmap, runbook guide, blueprint confirmation | — | Stale artifacts corrected; `operations.md` created | ✅ Passed 2026-12-18 |
 | 3 | Repository Hygiene | `main.py` resolved; `docker-compose.yaml` Tier 1 service; branch protection confirmed | — | Placeholders resolved; branch protection active | ✅ Passed 2026-12-18 |
 | 4 | Dashboard Containerization | `acras-dashboard` image; `docker-compose.yaml` with both services; container tests | — | Both images build; lean Tier 1 boundary holds; suite green | ✅ Passed 2026-12-19 |
-| 5 | Phase Validation & Sign-Off | PIR complete; `system_design.md` Phase 7 row; roadmap updated; owner sign-off | New ADR only if 3-gate assessment qualifies one | All stages passed; exit criteria evidenced; signed off | ⬜ Not started |
+| 5 | Phase Validation & Sign-Off | PIR complete; `system_design.md` Phase 7 row; roadmap updated; owner sign-off | New ADR only if 3-gate assessment qualifies one | All stages passed; exit criteria evidenced; signed off | ✅ Passed 2026-12-19 (owner sign-off recorded) |

@@ -14,9 +14,10 @@ Restyle the existing server-rendered dashboard so analysts can submit an assessm
 
 ## Follow-up from visual review
 
-- The app at `127.0.0.1:8080` serves the revised HTML, CSS, and JavaScript, but the supplied split-screen screenshot still shows a dark canvas and horizontal overflow around the preset selector. Split browser panes around 600–800 px wide need another visual pass.
-- Applied explicit light page-canvas colors, constrained form controls and grid children, enabled long preset text wrapping, and added a split-pane breakpoint. The stylesheet URL now has a version query for cache busting.
-- Confirmed the current source files are served at `127.0.0.1:8080`; browser visual inspection and focused tests remain pending because Docker access and `uv` are unavailable in the environment.
+- A pre-fix split-screen screenshot showed a dark canvas and horizontal overflow around the preset selector at ~600–800 px pane widths.
+- Fix applied (`54b2a2b`): explicit light page-canvas colors on `html`/`body`, constrained form controls and grid children (`min-width: 0`, `max-width: 100%`), long preset text wrapping (`white-space: normal`, `overflow-wrap: anywhere` on `#preset-select`), a split-pane breakpoint (`42.01rem–52rem`), and cache-busting version queries on `styles.css` and `app.js` (`?v=20261221-1`).
+- Verified 2026-12-21: containers rebuilt via `launch_app.bat`; in-app browser inspection at 1000 px viewport — computed `html`/`body` background `rgb(244, 247, 248)`, no horizontal overflow on `/` or `/queue`, preset select wraps, and `offline_replay` locking disables the company/profile inputs. A rendered check at split-pane width is still pending: the browser tooling offers no viewport resize and the dashboard CSP (`frame-ancestors 'none'`) blocks iframe-based width simulation; the breakpoint rules themselves are covered by source inspection.
+- Focused tests run 2026-12-21: dashboard view/app/API/security/replay suites — **54 passed**; Ruff clean.
 
 ## Interfaces and constraints
 

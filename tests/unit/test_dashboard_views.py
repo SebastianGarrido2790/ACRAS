@@ -26,6 +26,8 @@ def test_home_renders_presets_form_and_governance(build_app: BuildApp) -> None:
     assert response.status_code == 200
     text = response.text
     assert "Start an SME assessment" in text
+    assert "Agentic Credit Risk &amp; Analysis System" in text
+    assert text.index("<h1>How ACRAS works</h1>") < text.index("<h2>Who this is for</h2>")
     assert "Who this is for" in text
     assert "How ACRAS works" in text
     assert "Ana — SME Credit Analyst" in text

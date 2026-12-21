@@ -2,8 +2,19 @@
 {% import "_tips.html" as tips %}
 {% block title %}Assessments · ACRAS{% endblock %}
 {% block content %}
+<section id="how">
+  <h1>How ACRAS works</h1>
+  <div class="read-guide">
+    <ol>
+      <li><strong>Numbers first, deterministically.</strong> A scoring model estimates default probability and a simulation expands it into a range; financial ratios are computed from the financials you enter. No AI is involved in the numbers.</li>
+      <li><strong>Three independent reviewers.</strong> A risk reviewer (CRO), a growth reviewer, and a capital reviewer each read the same evidence in parallel — none sees the others' work, none can change the numbers.</li>
+      <li><strong>Agreement or human review.</strong> A fixed rule compares their verdicts: agreement produces the report; disagreement or low model confidence sends the case to the human review queue. The check is deterministic, not another AI vote.</li>
+    </ol>
+  </div>
+</section>
+
 <section id="about">
-  <h1>Who this is for</h1>
+  <h2>Who this is for</h2>
   <p class="muted">ACRAS replaces the slow choice between a fast answer and a defensible one. The same report serves three roles in the credit committee — final credit authority always stays human.</p>
   <div class="persona-grid">
     <article class="persona-card">
@@ -21,15 +32,6 @@
       <p class="role">Deal originator</p>
       <p>Gets same-day risk turnaround on new SME opportunities and, when a deal is downgraded or escalated, a specific reason tied to the evidence — so she can return to the client with an actionable path instead of a bare rejection.</p>
     </article>
-  </div>
-
-  <h2>How ACRAS works</h2>
-  <div class="read-guide">
-    <ol>
-      <li><strong>Numbers first, deterministically.</strong> A scoring model estimates default probability and a simulation expands it into a range; financial ratios are computed from the financials you enter. No AI is involved in the numbers.</li>
-      <li><strong>Three independent reviewers.</strong> A risk reviewer (CRO), a growth reviewer, and a capital reviewer each read the same evidence in parallel — none sees the others' work, none can change the numbers.</li>
-      <li><strong>Agreement or human review.</strong> A fixed rule compares their verdicts: agreement produces the report; disagreement or low model confidence sends the case to the human review queue. The check is deterministic, not another AI vote.</li>
-    </ol>
   </div>
 </section>
 

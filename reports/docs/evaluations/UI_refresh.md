@@ -15,8 +15,8 @@ Restyle the existing server-rendered dashboard so analysts can submit an assessm
 ## Follow-up from visual review
 
 - The app at `127.0.0.1:8080` serves the revised HTML, CSS, and JavaScript, but the supplied split-screen screenshot still shows a dark canvas and horizontal overflow around the preset selector. Split browser panes around 600–800 px wide need another visual pass.
-- Explicitly set the page canvas colors, constrain controls and grid children to their containers, allow long preset descriptions to wrap, and verify the layout in split-screen widths. Add a stylesheet asset version if cache inspection shows the browser is using stale CSS.
-- Browser visual inspection is still pending. The focused pytest command was attempted but could not run because `uv` is unavailable in the environment.
+- Applied explicit light page-canvas colors, constrained form controls and grid children, enabled long preset text wrapping, and added a split-pane breakpoint. The stylesheet URL now has a version query for cache busting.
+- Confirmed the current source files are served at `127.0.0.1:8080`; browser visual inspection and focused tests remain pending because Docker access and `uv` are unavailable in the environment.
 
 ## Interfaces and constraints
 

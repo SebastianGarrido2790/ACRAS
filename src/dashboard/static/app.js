@@ -71,6 +71,28 @@ function fillForm(profile) {
   element("json-payload").value = "";
 }
 
+function updateExecutionMode() {
+  const mode = element("execution-mode");
+  const locked = mode && mode.value === "offline_replay";
+  document.querySelectorAll("#company-id, .accounting-field, #covenant-flags, #revenue-growth-rate, #pipeline-value-estimate, #concentration-flag, #json-payload").forEach((input) => {
+    input.disabled = Boolean(locked);
+  });
+  const notice = element("replay-lock");
+  if (notice) {
+    notice.hidden = !locked;
+  }
+  const help = element("mode-help");
+  if (help) {
+    help.textContent = locked
+      ? "Runs a checked-in example without live LLM inference. Inputs are locked to the selected preset."
+      : "Runs the assessment with live LLM providers. You can edit the company and financial details below.";
+  }
+  const button = element("submit-assessment");
+  if (button) {
+    button.textContent = locked ? "Run sample replay" : "Run live assessment";
+  }
+}
+
 function optionalNumber(id) {
   const input = element(id);
   if (!input || input.value.trim() === "") {
@@ -217,6 +239,11 @@ document.addEventListener("DOMContentLoaded", () => {
   if (select) {
     select.addEventListener("change", () => fillForm(currentProfile()));
     fillForm(currentProfile());
+  }
+  const mode = element("execution-mode");
+  if (mode) {
+    mode.addEventListener("change", updateExecutionMode);
+    updateExecutionMode();
   }
   const form = element("assessment-form");
   if (form) {

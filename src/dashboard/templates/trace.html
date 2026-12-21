@@ -70,7 +70,7 @@
 
   <h2>Provider attempts</h2>
   {% if record.trace.provider_events %}
-  <table>
+  <div class="table-wrap"><table>
     <thead>
       <tr>
         <th>Persona</th><th>Attempt</th><th>Provider</th><th>Model</th>
@@ -91,13 +91,13 @@
       </tr>
       {% endfor %}
     </tbody>
-  </table>
+  </table></div>
   {% else %}
   <p class="muted">No provider attempts recorded.</p>
   {% endif %}
 
   <h2>Persona outcomes</h2>
-  <table>
+  <div class="table-wrap"><table>
     <thead><tr><th>Persona</th><th>Verdict</th><th>Failure</th><th>Repair used</th><th>Attempts</th></tr></thead>
     <tbody>
       {% for result in record.trace.persona_results %}
@@ -110,7 +110,7 @@
       </tr>
       {% endfor %}
     </tbody>
-  </table>
+  </table></div>
 
   <h2>Escalation reasons</h2>
   {% if record.trace.reasons %}

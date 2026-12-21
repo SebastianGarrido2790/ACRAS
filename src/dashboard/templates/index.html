@@ -3,15 +3,11 @@
 {% block content %}
 <section>
   <h1>New assessment</h1>
-  <p class="muted">
-    Select a checked-in sample preset to load its 94 Tier 1 features, then adjust
-    the 11 accounting amounts or the optional Tier 3 fields. The two blocks stay
-    independent: accounting values never generate Tier 1 features.
-  </p>
+  <p class="muted">Start with a checked-in SME example, then choose how to run it. Financial details and Tier 1 model features remain separate inputs.</p>
 
   <form id="assessment-form">
     <label>
-      Sample preset
+      Sample company
       <select id="preset-select">
         {% for preset in presets %}
         <option value="{{ preset.preset_id }}" data-profile="{{ preset.profile | tojson | forceescape }}">
@@ -21,45 +17,49 @@
       </select>
     </label>
 
+    <div class="mode-field">
+      <label for="execution-mode">Assessment mode</label>
+      <select id="execution-mode" name="execution_mode">
+        <option value="offline_replay">Offline replay</option>
+        <option value="live_gateway">Live gateway</option>
+      </select>
+      <p id="mode-help" class="help mode-help">Runs a checked-in example without live LLM inference. Inputs are locked to the selected preset.</p>
+    </div>
+
+    <p id="replay-lock" class="replay-lock">Replay uses the exact sample profile shown below. Choose Live gateway to edit company and financial details.</p>
+
     <label>
       Company ID
       <input id="company-id" name="company_id" required>
     </label>
 
-    <label>
-      Execution mode
-      <select id="execution-mode" name="execution_mode">
-        <option value="offline_replay">offline_replay</option>
-        <option value="live_gateway">live_gateway</option>
-      </select>
-    </label>
-
     <fieldset>
-      <legend>Accounting amounts (11)</legend>
+      <legend>Financial information <span class="muted">11 amounts</span></legend>
+      <p class="help">These accounting values are used for deterministic financial ratios. They do not create or change Tier 1 model features.</p>
       {% for key in accounting_keys %}
       <label class="grid-row">
-        <span>{{ key }}</span>
+        <span>{{ key.replace('_', ' ') | title }}</span>
         <input class="accounting-field" data-key="{{ key }}" type="number" step="any" required>
       </label>
       {% endfor %}
     </fieldset>
 
     <fieldset>
-      <legend>Optional Tier 3 fields</legend>
+      <legend>Additional business context <span class="muted">optional</span></legend>
       <label class="grid-row">
-        <span>covenant_flags (comma separated)</span>
+        <span>Covenant flags <small>(comma separated)</small></span>
         <input id="covenant-flags" type="text">
       </label>
       <label class="grid-row">
-        <span>revenue_growth_rate</span>
+        <span>Revenue growth rate</span>
         <input id="revenue-growth-rate" type="number" step="any">
       </label>
       <label class="grid-row">
-        <span>pipeline_value_estimate</span>
+        <span>Pipeline value estimate</span>
         <input id="pipeline-value-estimate" type="number" step="any">
       </label>
       <label class="grid-row">
-        <span>concentration_flag</span>
+        <span>Customer concentration flag</span>
         <select id="concentration-flag">
           <option value="">(not supplied)</option>
           <option value="true">true</option>
@@ -72,19 +72,20 @@
       </p>
     </fieldset>
 
-    <label>
-      Full dual-block JSON (optional; overrides the fields above)
+    <details>
+      <summary>Advanced: submit a full JSON profile</summary>
+      <label for="json-payload">Full dual-block JSON. When provided, it overrides the form fields.</label>
       <textarea id="json-payload" rows="10" placeholder='{"company_id": "...", "raw_features": {...}, "accounting_profile": {...}}'></textarea>
-    </label>
+    </details>
 
-    <button type="submit">Submit assessment</button>
+    <button id="submit-assessment" type="submit">Run assessment</button>
   </form>
 </section>
 
 <section>
-  <h2>Recent runs</h2>
+  <h2>Recent assessments</h2>
   {% if recent_runs %}
-  <table>
+  <div class="table-wrap"><table>
     <thead>
       <tr><th>Created (UTC)</th><th>Company</th><th>Status</th><th>Review</th><th>Mode</th><th></th></tr>
     </thead>
@@ -100,7 +101,7 @@
       </tr>
       {% endfor %}
     </tbody>
-  </table>
+  </table></div>
   {% else %}
   <p class="muted">No runs recorded yet.</p>
   {% endif %}

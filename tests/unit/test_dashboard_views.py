@@ -26,6 +26,10 @@ def test_home_renders_presets_form_and_governance(build_app: BuildApp) -> None:
     assert response.status_code == 200
     text = response.text
     assert "New assessment" in text
+    assert "Offline replay" in text
+    assert "Inputs are locked to the selected preset" in text
+    assert "Advanced: submit a full JSON profile" in text
+    assert "Financial information" in text
     assert "sme-manufacturing-stable" in text
     assert "sme-retail-stressed" in text
     assert "0.022884" in text
@@ -92,9 +96,9 @@ def test_report_detail_renders_every_required_field(
     text = response.text
     assert "Tier 1 PD" in text
     assert "Tier 1 credit rating" in text
-    assert "Tier 2 PD band (P10 / P50 / P90)" in text
-    assert "Divergence" in text
-    assert "Tier 1 confidence" in text
+    assert "Probability of default range (P10 / P50 / P90)" in text
+    assert "Persona divergence" in text
+    assert "Model confidence" in text
     assert "Financial ratios" in text
     assert "Provenance" in text
     assert "CRO" in text

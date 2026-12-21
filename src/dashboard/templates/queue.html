@@ -3,10 +3,7 @@
 {% block content %}
 <section>
   <h1>Escalation &amp; review queue</h1>
-  <p class="muted">
-    Read-only view. <code>escalate</code> and <code>incomplete</code> outcomes
-    always require human review; the queue records no disposition.
-  </p>
+  <p class="muted">Read-only view. Escalated and incomplete assessments need human review. ACRAS records no review decision here.</p>
 
   <nav class="filters">
     {% for option in filters %}
@@ -16,7 +13,7 @@
   </nav>
 
   {% if runs %}
-  <table>
+  <div class="table-wrap"><table>
     <thead>
       <tr>
         <th>Created (UTC)</th><th>Company</th><th>Status</th><th>Review</th>
@@ -42,7 +39,7 @@
       </tr>
       {% endfor %}
     </tbody>
-  </table>
+  </table></div>
   {% else %}
   <p class="muted">No runs match this filter.</p>
   {% endif %}

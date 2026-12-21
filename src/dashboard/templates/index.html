@@ -2,13 +2,44 @@
 {% import "_tips.html" as tips %}
 {% block title %}Assessments · ACRAS{% endblock %}
 {% block content %}
+<section id="about">
+  <h1>Who this is for</h1>
+  <p class="muted">ACRAS replaces the slow choice between a fast answer and a defensible one. The same report serves three roles in the credit committee — final credit authority always stays human.</p>
+  <div class="persona-grid">
+    <article class="persona-card">
+      <h3>Ana — SME Credit Analyst</h3>
+      <p class="role">Day-to-day operator</p>
+      <p>Submits a company's financials and gets a full risk report in minutes instead of carrying a file for a week — with every input, calculation, and model version traceable so the recommendation can be defended to a client or auditor.</p>
+    </article>
+    <article class="persona-card">
+      <h3>Rodrigo — Head of Credit Risk</h3>
+      <p class="role">Approver / oversight</p>
+      <p>Reviews the escalation queue where risk, growth, and capital perspectives materially disagree — judgment calls are flagged for a human instead of silently averaged away, with calibration and version records available for audit.</p>
+    </article>
+    <article class="persona-card">
+      <h3>Marcela — Commercial / Growth Lead</h3>
+      <p class="role">Deal originator</p>
+      <p>Gets same-day risk turnaround on new SME opportunities and, when a deal is downgraded or escalated, a specific reason tied to the evidence — so she can return to the client with an actionable path instead of a bare rejection.</p>
+    </article>
+  </div>
+
+  <h2>How ACRAS works</h2>
+  <div class="read-guide">
+    <ol>
+      <li><strong>Numbers first, deterministically.</strong> A scoring model estimates default probability and a simulation expands it into a range; financial ratios are computed from the financials you enter. No AI is involved in the numbers.</li>
+      <li><strong>Three independent reviewers.</strong> A risk reviewer (CRO), a growth reviewer, and a capital reviewer each read the same evidence in parallel — none sees the others' work, none can change the numbers.</li>
+      <li><strong>Agreement or human review.</strong> A fixed rule compares their verdicts: agreement produces the report; disagreement or low model confidence sends the case to the human review queue. The check is deterministic, not another AI vote.</li>
+    </ol>
+  </div>
+</section>
+
 <section>
-  <h1>New assessment</h1>
-  <p class="muted">Start with a checked-in SME example, then choose how to run it. Financial details and Tier 1 model features remain separate inputs.</p>
+  <h1>Start an SME assessment</h1>
+  <p class="muted">Pick a sample company to pre-fill the form, choose how to run it, then review or edit the details. The sample's model features stay separate — the form only collects financials.</p>
 
   <form id="assessment-form">
     <label>
-      Sample company
+      {{ tips.tip("Sample company", "A checked-in example company. Choosing one fills the Company ID and financial fields below; in offline replay those values are locked to the sample.") }}
       <select id="preset-select">
         {% for preset in presets %}
         <option value="{{ preset.preset_id }}" data-profile="{{ preset.profile | tojson | forceescape }}">
@@ -17,6 +48,7 @@
         {% endfor %}
       </select>
     </label>
+    <p class="help">The sample fills everything below. <strong>Company ID</strong> is just the label this assessment is stored and reported under — changing the sample changes it; in live mode you can edit it to your own reference.</p>
 
     <div class="mode-field">
       <label for="execution-mode">{{ tips.tip("Assessment mode", "Offline replay reruns a checked-in example with scripted reviewer verdicts — no live LLM calls, inputs locked. Live gateway calls real providers with tiers 1–3 as in production.") }}</label>
@@ -30,13 +62,13 @@
     <p id="replay-lock" class="replay-lock">Replay uses the exact sample profile shown below. Choose Live gateway to edit company and financial details.</p>
 
     <label>
-      Company ID
+      {{ tips.tip("Company ID", "The identifier this assessment is stored and reported under (shown in the queue and report). Pre-filled from the sample company; editable in live mode, locked in offline replay.") }}
       <input id="company-id" name="company_id" required>
     </label>
 
     <fieldset>
       <legend>Financial information <span class="muted">11 amounts</span></legend>
-      <p class="help">These accounting values are used for deterministic financial ratios. They do not create or change Tier 1 model features.</p>
+      <p class="help">These accounting values are used for deterministic financial ratios. They do not create or change the model's feature inputs.</p>
       {% for key in accounting_keys %}
       <label class="grid-row">
         <span>{{ key.replace('_', ' ') | title }}</span>
@@ -81,28 +113,6 @@
 
     <button id="submit-assessment" type="submit">Run assessment</button>
   </form>
-</section>
-
-<section id="about">
-  <h2>Who this is for</h2>
-  <p class="muted">ACRAS replaces the slow choice between a fast answer and a defensible one. The same report serves three roles in the credit committee — final credit authority always stays human.</p>
-  <div class="persona-grid">
-    <article class="persona-card">
-      <h3>Ana — SME Credit Analyst</h3>
-      <p class="role">Day-to-day operator</p>
-      <p>Submits a company's financials and gets a full risk report in minutes instead of carrying a file for a week — with every input, calculation, and model version traceable so the recommendation can be defended to a client or auditor.</p>
-    </article>
-    <article class="persona-card">
-      <h3>Rodrigo — Head of Credit Risk</h3>
-      <p class="role">Approver / oversight</p>
-      <p>Reviews the escalation queue where risk, growth, and capital perspectives materially disagree — judgment calls are flagged for a human instead of silently averaged away, with calibration and version records available for audit.</p>
-    </article>
-    <article class="persona-card">
-      <h3>Marcela — Commercial / Growth Lead</h3>
-      <p class="role">Deal originator</p>
-      <p>Gets same-day risk turnaround on new SME opportunities and, when a deal is downgraded or escalated, a specific reason tied to the evidence — so she can return to the client with an actionable path instead of a bare rejection.</p>
-    </article>
-  </div>
 </section>
 
 <section>

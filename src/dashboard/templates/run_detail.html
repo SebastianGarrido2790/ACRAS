@@ -31,7 +31,7 @@
   <div class="read-guide">
     <strong>How to read this report</strong>
     <ol>
-      <li>Start with the Tier 1 PD band (P10/P50/P90) — the simulated range, not just a point estimate.</li>
+      <li>Start with the PD band (P10/P50/P90) — the simulated range, not just a point estimate.</li>
       <li>Check divergence: how far the three personas are apart, and whether human review is required.</li>
       <li>Read each persona's rationale and limitations — they saw the same evidence and may still disagree.</li>
       <li>Confirm provenance: <code>synthetic</code> values were assumed, not supplied (see tip).</li>
@@ -40,9 +40,9 @@
 
   <h2>Risk summary</h2>
   <dl class="facts summary-facts">
-    <dt>{{ tips.tip("Tier 1 PD", "Calibrated probability of default from the frozen Tier 1 model. An estimate of risk, never a lending decision by itself.") }}</dt>
+    <dt>{{ tips.tip("PD — probability of default", "Calibrated default probability from the deterministic scoring model. An estimate of risk, never a lending decision by itself.") }}</dt>
     <dd>{{ '%.6f'|format(report.pd) if report.pd is not none else 'n/a' }}</dd>
-    <dt>Tier 1 credit rating</dt>
+    <dt>Credit rating</dt>
     <dd>{{ report.credit_rating or 'n/a' }}</dd>
     <dt>{{ tips.tip("Probability of default range (P10 / P50 / P90)", "Tier 2 Monte Carlo range around the PD. The P90 tail is where underwriting surprises live — check it before trusting the midpoint.") }}</dt>
     <dd>
@@ -52,12 +52,12 @@
       /
       {{ '%.6f'|format(report.pd_band_p90) if report.pd_band_p90 is not none else 'n/a' }}
     </dd>
-    <dt>{{ tips.tip("Persona divergence", "Deterministic disagreement score across the three Tier 3 personas (0 = full agreement). At or above the threshold the case escalates to human review by design.") }}</dt>
+    <dt>{{ tips.tip("Persona divergence", "Deterministic disagreement score across the three reviewers (0 = full agreement). At or above the threshold the case escalates to human review by design.") }}</dt>
     <dd>
       {{ '%.6f'|format(report.divergence) }} (threshold
       {{ '%.6f'|format(report.divergence_threshold) }})
     </dd>
-    <dt>{{ tips.tip("Model confidence (" + report.tier1_confidence_proxy + ")", "Tier 1's own confidence in its PD estimate. Below the configured floor the case escalates instead of forcing a rating.") }}</dt>
+    <dt>{{ tips.tip("Model confidence (" + report.tier1_confidence_proxy + ")", "The scoring model's own confidence in its PD estimate. Below the configured floor the case escalates instead of forcing a rating.") }}</dt>
     <dd>{{ '%.6f'|format(report.tier1_confidence) }}</dd>
   </dl>
 

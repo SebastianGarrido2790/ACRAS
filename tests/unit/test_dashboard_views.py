@@ -25,15 +25,19 @@ def test_home_renders_presets_form_and_governance(build_app: BuildApp) -> None:
 
     assert response.status_code == 200
     text = response.text
-    assert "New assessment" in text
+    assert "Start an SME assessment" in text
+    assert "Who this is for" in text
+    assert "How ACRAS works" in text
+    assert "Ana — SME Credit Analyst" in text
     assert "Offline replay" in text
     assert "Inputs are locked to the selected preset" in text
     assert "Advanced: submit a full JSON profile" in text
     assert "Financial information" in text
     assert "sme-manufacturing-stable" in text
     assert "sme-retail-stressed" in text
-    assert "0.022884" in text
-    assert "provisional-phase5" in text
+    # Footer is end-user copy: technical calibration metrics live in the trace/API.
+    assert "0.022884" not in text
+    assert "provisional-phase5" not in text
     assert "does not approve loans" in text
     assert response.headers["x-content-type-options"] == "nosniff"
     assert response.headers["x-frame-options"] == "DENY"
@@ -94,8 +98,8 @@ def test_report_detail_renders_every_required_field(
 
     assert response.status_code == 200
     text = response.text
-    assert "Tier 1 PD" in text
-    assert "Tier 1 credit rating" in text
+    assert "PD — probability of default" in text
+    assert "Credit rating" in text
     assert "Probability of default range (P10 / P50 / P90)" in text
     assert "Persona divergence" in text
     assert "Model confidence" in text
@@ -108,8 +112,6 @@ def test_report_detail_renders_every_required_field(
     assert "LIMITATION-CRO" in text
     assert "divergence_threshold" in text
     assert "HUMAN REVIEW REQUIRED" in text
-    assert "0.022884" in text
-    assert "Gate 4 not passed" in text
     assert "does not approve loans" in text
     assert "OFFLINE REPLAY - NOT LIVE LLM INFERENCE" in text
     assert 'class="alert alert-replay"' in text
@@ -143,8 +145,8 @@ def test_trace_view_renders_manifest_bounds_and_verify_action(
     assert response.status_code == 200
     text = response.text
     assert "Version manifest" in text
-    assert "Tier 3 prompt version" in text
-    assert "Tier 1 conservative CV Brier" in text
+    assert "Reviewer prompt version" in text
+    assert "Conservative CV Brier (audit)" in text
     assert "Bounds" in text
     assert "Gateway calls" in text
     assert "Provider attempts" in text
@@ -175,7 +177,7 @@ def test_error_page_has_no_replay_disclaimer(build_app: BuildApp) -> None:
 
     assert response.status_code == 404
     assert "OFFLINE REPLAY" not in response.text
-    assert "0.022884" in response.text
+    assert "0.022884" not in response.text
 
 
 def test_unknown_run_renders_404_page(build_app: BuildApp) -> None:

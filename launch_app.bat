@@ -56,6 +56,16 @@ echo [ACRAS] Docker daemon ready.
 rem --- Audit DB directory must exist on the host (bind-mounted, writable) ---
 if not exist "%~dp0artifacts\audit" mkdir "%~dp0artifacts\audit"
 
+rem --- Already running? If ACRAS itself answers on 8080, just open it ---
+curl.exe -fs --max-time 3 http://127.0.0.1:8080/health 2>nul | findstr /C:"governance" >nul
+if not errorlevel 1 (
+    echo [ACRAS] Already running - opening http://127.0.0.1:8080
+    echo         Stop it with: docker compose down
+    start "" "http://127.0.0.1:8080"
+    endlocal
+    exit /b 0
+)
+
 rem --- Host ports: 8080 (Dashboard) must be free; 8000 (Tier 1) falls back to
 rem     18000 via a temp Compose override when another project holds 8000.
 rem     The dashboard scores in-process, so the Tier 1 host port is cosmetic.

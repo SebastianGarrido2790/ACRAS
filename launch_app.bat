@@ -56,14 +56,14 @@ echo [ACRAS] Docker daemon ready.
 rem --- Audit DB directory must exist on the host (bind-mounted, writable) ---
 if not exist "%~dp0artifacts\audit" mkdir "%~dp0artifacts\audit"
 
-rem --- Already running? If ACRAS itself answers on 8080, just open it ---
+rem --- Already running? If ACRAS itself answers on 8080, skip the free-port
+rem     check (our own container holds it) but STILL rebuild below so the
+rem     page serves the latest source, not the previously built image. ---
+set "ALREADY_RUNNING=0"
 curl.exe -fs --max-time 3 http://127.0.0.1:8080/health 2>nul | findstr /C:"governance" >nul
 if not errorlevel 1 (
-    echo [ACRAS] Already running - opening http://127.0.0.1:8080
-    echo         Stop it with: docker compose down
-    start "" "http://127.0.0.1:8080"
-    endlocal
-    exit /b 0
+    set "ALREADY_RUNNING=1"
+    echo [ACRAS] Already running - rebuilding with the latest source...
 )
 
 rem --- Host ports: 8080 (Dashboard) must be free; 8000 (Tier 1) falls back to
@@ -71,20 +71,24 @@ rem     18000 via a temp Compose override when another project holds 8000.
 rem     The dashboard scores in-process, so the Tier 1 host port is cosmetic.
 set "COMPOSE=docker compose -f docker-compose.yaml"
 set "TIER1_URL=http://127.0.0.1:8000/health"
+if "!ALREADY_RUNNING!"=="1" goto :port8080_ok
 powershell -NoProfile -Command "if (Get-NetTCPConnection -LocalPort 8080 -State Listen -ErrorAction SilentlyContinue) { exit 1 } else { exit 0 }" >nul 2>&1
 if errorlevel 1 (
     echo [ACRAS] ERROR: Port 8080 ^(Dashboard^) is already in use by another process.
     echo         Stop that process ^(or its container^) and re-run this launcher.
     goto :fail
 )
+:port8080_ok
 powershell -NoProfile -Command "if (Get-NetTCPConnection -LocalPort 8000 -State Listen -ErrorAction SilentlyContinue) { exit 1 } else { exit 0 }" >nul 2>&1
 if not errorlevel 1 goto :ports_ready
 echo [ACRAS] Port 8000 is busy - falling back to Tier 1 host port 18000 for this launch.
+if "!ALREADY_RUNNING!"=="1" goto :write_override
 powershell -NoProfile -Command "if (Get-NetTCPConnection -LocalPort 18000 -State Listen -ErrorAction SilentlyContinue) { exit 1 } else { exit 0 }" >nul 2>&1
 if errorlevel 1 (
     echo [ACRAS] ERROR: Fallback port 18000 is also in use. Free 8000 or 18000 and re-run.
     goto :fail
 )
+:write_override
 set "OVERRIDE=%TEMP%\acras-launch-override.yaml"
 setlocal DisableDelayedExpansion
 > "%OVERRIDE%" echo services:

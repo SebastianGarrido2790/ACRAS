@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% import "_tips.html" as tips %}
 {% block title %}{{ summary.company_id }} · ACRAS{% endblock %}
 {% block content %}
 <section>
@@ -21,19 +22,29 @@
     <strong>INCOMPLETE — HUMAN REVIEW REQUIRED.</strong>
     <p>No report generated. No partial verdicts are synthesized.</p>
     <ul class="reasons">
-      {% for reason in summary.reasons %}<li><code>{{ reason }}</code></li>{% endfor %}
+      {% for reason in summary.reasons %}<li><code>{{ reason }}</code>{{ tips.reason_help(reason) }}</li>{% endfor %}
     </ul>
   </div>
   {% endif %}
 
   {% if report %}
+  <div class="read-guide">
+    <strong>How to read this report</strong>
+    <ol>
+      <li>Start with the Tier 1 PD band (P10/P50/P90) — the simulated range, not just a point estimate.</li>
+      <li>Check divergence: how far the three personas are apart, and whether human review is required.</li>
+      <li>Read each persona's rationale and limitations — they saw the same evidence and may still disagree.</li>
+      <li>Confirm provenance: <code>synthetic</code> values were assumed, not supplied (see tip).</li>
+    </ol>
+  </div>
+
   <h2>Risk summary</h2>
   <dl class="facts summary-facts">
-    <dt>Tier 1 PD</dt>
+    <dt>{{ tips.tip("Tier 1 PD", "Calibrated probability of default from the frozen Tier 1 model. An estimate of risk, never a lending decision by itself.") }}</dt>
     <dd>{{ '%.6f'|format(report.pd) if report.pd is not none else 'n/a' }}</dd>
     <dt>Tier 1 credit rating</dt>
     <dd>{{ report.credit_rating or 'n/a' }}</dd>
-    <dt>Probability of default range (P10 / P50 / P90)</dt>
+    <dt>{{ tips.tip("Probability of default range (P10 / P50 / P90)", "Tier 2 Monte Carlo range around the PD. The P90 tail is where underwriting surprises live — check it before trusting the midpoint.") }}</dt>
     <dd>
       {{ '%.6f'|format(report.pd_band_p10) if report.pd_band_p10 is not none else 'n/a' }}
       /
@@ -41,12 +52,12 @@
       /
       {{ '%.6f'|format(report.pd_band_p90) if report.pd_band_p90 is not none else 'n/a' }}
     </dd>
-    <dt>Persona divergence</dt>
+    <dt>{{ tips.tip("Persona divergence", "Deterministic disagreement score across the three Tier 3 personas (0 = full agreement). At or above the threshold the case escalates to human review by design.") }}</dt>
     <dd>
       {{ '%.6f'|format(report.divergence) }} (threshold
       {{ '%.6f'|format(report.divergence_threshold) }})
     </dd>
-    <dt>Model confidence ({{ report.tier1_confidence_proxy }})</dt>
+    <dt>{{ tips.tip("Model confidence (" + report.tier1_confidence_proxy + ")", "Tier 1's own confidence in its PD estimate. Below the configured floor the case escalates instead of forcing a rating.") }}</dt>
     <dd>{{ '%.6f'|format(report.tier1_confidence) }}</dd>
   </dl>
 
@@ -88,7 +99,7 @@
   <h2>Escalation reasons</h2>
   {% if report.reasons %}
   <ul class="reasons">
-    {% for reason in report.reasons %}<li><code>{{ reason }}</code></li>{% endfor %}
+    {% for reason in report.reasons %}<li><code>{{ reason }}</code>{{ tips.reason_help(reason) }}</li>{% endfor %}
   </ul>
   {% else %}
   <p class="muted">No escalation reasons. This is a convergence state, not loan approval.</p>

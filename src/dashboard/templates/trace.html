@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% import "_tips.html" as tips %}
 {% block title %}Trace · {{ summary.company_id }}{% endblock %}
 {% block content %}
 <section>
@@ -115,7 +116,7 @@
   <h2>Escalation reasons</h2>
   {% if record.trace.reasons %}
   <ul class="reasons">
-    {% for reason in record.trace.reasons %}<li><code>{{ reason }}</code></li>{% endfor %}
+    {% for reason in record.trace.reasons %}<li><code>{{ reason }}</code>{{ tips.reason_help(reason) }}</li>{% endfor %}
   </ul>
   {% else %}
   <p class="muted">No escalation reasons.</p>

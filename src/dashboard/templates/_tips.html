@@ -1,0 +1,26 @@
+{# Presentation-only helpers: accessible term tooltips and plain-language
+   escalation-reason explanations. Hover/focus shows the same text that
+   aria-label exposes to assistive technology. #}
+{% macro tip(term, definition) -%}
+<span class="tip" tabindex="0" data-tip="{{ definition }}" aria-label="{{ term }}: {{ definition }}">{{ term }}</span>
+{%- endmacro %}
+
+{% macro reason_help(code) -%}
+{%- if code == "divergence_threshold" -%}
+<span class="muted"> — the three reviewers disagree beyond the allowed spread. Read each persona's rationale and make the risk-vs-growth trade-off deliberately.</span>
+{%- elif code == "tier1_confidence_below_threshold" -%}
+<span class="muted"> — Tier 1's own confidence in its PD estimate is low. Treat the rating as indicative and corroborate with financials or collateral.</span>
+{%- elif code == "persona_invalid_after_repair" -%}
+<span class="muted"> — a reviewer response failed validation even after repair. No verdict was invented; re-run the assessment or review manually.</span>
+{%- elif code == "gateway_failure" -%}
+<span class="muted"> — the LLM gateway failed, so no reviewer verdicts were produced. Retry the assessment.</span>
+{%- elif code == "gateway_timeout" -%}
+<span class="muted"> — a reviewer call exceeded its time bound. Retry the assessment.</span>
+{%- elif code == "bound_exceeded" -%}
+<span class="muted"> — a safety bound (time, calls, or cost) was exceeded. Check the trace totals before retrying.</span>
+{%- elif code == "fallback_provider" -%}
+<span class="muted"> — the primary provider failed and the fallback answered. Usable, but note the reduced provider confidence.</span>
+{%- elif code == "cost_unknown" -%}
+<span class="muted"> — provider cost was not reported, so the cost cap could not be verified from usage data.</span>
+{%- endif -%}
+{%- endmacro %}

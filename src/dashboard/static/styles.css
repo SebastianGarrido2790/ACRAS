@@ -147,6 +147,29 @@ code { overflow-wrap: anywhere; color: #284758; }
 .governance p:last-child { margin-bottom: 0; }
 [hidden] { display: none !important; }
 
+/* Accessible term tooltips: dotted term, hover/focus pop-up. */
+.tip { position: relative; border-bottom: 1px dotted currentColor; cursor: help; }
+.tip::after {
+  content: attr(data-tip);
+  position: absolute; left: 50%; bottom: calc(100% + 0.45rem); transform: translateX(-50%);
+  width: max-content; max-width: 16rem; padding: 0.45rem 0.6rem;
+  border-radius: 0.4rem; background: #284758; color: #ffffff; font-size: 0.8rem; line-height: 1.35;
+  text-align: left; white-space: normal; pointer-events: none; opacity: 0; visibility: hidden;
+  transition: opacity 0.12s ease; z-index: 20;
+}
+.tip:hover::after, .tip:focus-visible::after { opacity: 1; visibility: visible; }
+
+/* Who-this-is-for persona cards */
+.persona-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr)); gap: 0.8rem; }
+.persona-card { padding: 0.9rem 1rem; border: 1px solid var(--line); border-radius: 0.55rem; background: var(--surface); }
+.persona-card h3 { margin: 0 0 0.2rem; font-size: 1rem; }
+.persona-card .role { margin: 0 0 0.5rem; color: var(--muted, #5b6b76); font-size: 0.85rem; }
+.persona-card p:last-child { margin-bottom: 0; }
+
+.read-guide { padding: 0.8rem 1rem; border: 1px solid var(--line); border-radius: 0.55rem; background: var(--surface); }
+.read-guide ol { margin: 0.3rem 0 0; padding-left: 1.3rem; }
+.read-guide li { margin: 0.25rem 0; }
+
 @media (max-width: 42rem) {
   body { padding: 0 1rem 2rem; }
   header { align-items: flex-start; padding: 0.8rem 0; }

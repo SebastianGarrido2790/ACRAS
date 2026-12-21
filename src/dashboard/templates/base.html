@@ -1,10 +1,11 @@
+{% import "_tips.html" as tips %}
 <!doctype html>
 <html lang="en">
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{% block title %}ACRAS Risk Dashboard{% endblock %}</title>
-    <link rel="stylesheet" href="/static/styles.css?v=20261221-1">
+    <link rel="stylesheet" href="/static/styles.css?v=20261221-2">
     <script src="/static/app.js?v=20261221-1" defer></script>
   </head>
   <body>
@@ -12,6 +13,7 @@
       <p class="badge">Decision support only</p>
       <nav>
         <a href="/">Dashboard</a>
+        <a href="/#about">Who this is for</a>
         <a href="/queue">Escalation queue</a>
       </nav>
     </header>
@@ -29,13 +31,14 @@
     <footer class="governance">
       <h2>Governance disclosures</h2>
       <p>
-        Tier 1 conservative CV Brier <strong>{{ '%.6f'|format(governance.tier1_cv_brier) }}</strong>
+        Tier 1 conservative {{ tips.tip("CV Brier", "Brier score measures how close predicted default probabilities are to actual outcomes — lower is better. The cross-validated (CV) figure is the conservative one to quote (A-04).") }}
+        <strong>{{ '%.6f'|format(governance.tier1_cv_brier) }}</strong>
         (selection-optimistic test {{ '%.6f'|format(governance.tier1_test_brier) }}, A-04).
       </p>
       <p>{{ governance.tier1_cv_brier_caveat }}</p>
       <p>
         Tier 3 calibration: <strong>{{ governance.tier3_calibration }}</strong>;
-        <strong>{{ governance.gate4_label }}</strong>.
+        {{ tips.tip("Gate 4 not passed", "Gate 4 is the Tier 3 promotion gate. It has not passed: these thresholds are provisional and the live candidate is not promotion-ready — the divergence mechanism is evidence, not a validated gate.") }}.
       </p>
       <p>{{ governance.inv10_notice }}</p>
     </footer>

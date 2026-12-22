@@ -37,7 +37,7 @@ GATE4_LABEL: Final[str] = "Gate 4 not passed"
 
 #: INV-10 disclosure: success is a convergence state, never loan approval.
 INV10_NOTICE: Final[str] = (
-    "Decision support only. ACRAS does not approve loans; a human credit "
+    "ACRAS does not approve loans; a human credit "
     "authority reviews every outcome and retains the final decision."
 )
 

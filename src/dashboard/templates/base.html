@@ -4,8 +4,8 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{% block title %}ACRAS Risk Dashboard{% endblock %}</title>
-    <link rel="stylesheet" href="/static/styles.css?v=20261221-5">
-    <script src="/static/app.js?v=20261221-1" defer></script>
+    <link rel="stylesheet" href="/static/styles.css?v=20261221-6">
+    <script src="/static/app.js?v=20261221-3" defer></script>
   </head>
   <body>
     <header>
@@ -27,7 +27,6 @@
         <strong>{{ replay_notice }}</strong>
       </div>
       {% endif %}
-      <div id="flash" class="flash" role="alert" hidden></div>
       {% block content %}{% endblock %}
     </main>
 

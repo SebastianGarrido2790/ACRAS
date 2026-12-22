@@ -4,20 +4,40 @@ function element(id) {
   return document.getElementById(id);
 }
 
-function showFlash(message) {
+let flashTimer = null;
+
+function showFlash(message, timeoutSeconds) {
   const flash = element("flash");
   if (!flash) {
     return;
   }
-  flash.textContent = message;
+  const text = element("flash-text") || flash;
+  text.textContent = message;
   flash.hidden = false;
+  if (flashTimer) {
+    clearTimeout(flashTimer);
+  }
+  if (timeoutSeconds) {
+    flashTimer = setTimeout(() => {
+      if ((element("flash-text") || flash).textContent === message) {
+        clearFlash();
+      }
+    }, timeoutSeconds * 1000);
+  }
 }
 
 function clearFlash() {
   const flash = element("flash");
+  if (flashTimer) {
+    clearTimeout(flashTimer);
+    flashTimer = null;
+  }
   if (flash) {
     flash.hidden = true;
-    flash.textContent = "";
+    const text = element("flash-text");
+    if (text) {
+      text.textContent = "";
+    }
   }
 }
 
@@ -71,7 +91,7 @@ function fillForm(profile) {
   element("json-payload").value = "";
 }
 
-function updateExecutionMode() {
+function updateExecutionMode(announce) {
   const mode = element("execution-mode");
   const locked = mode && mode.value === "offline_replay";
   document.querySelectorAll("#company-id, .accounting-field, #covenant-flags, #revenue-growth-rate, #pipeline-value-estimate, #concentration-flag, #json-payload").forEach((input) => {
@@ -90,6 +110,11 @@ function updateExecutionMode() {
   const button = element("submit-assessment");
   if (button) {
     button.textContent = locked ? "Run sample replay" : "Run live assessment";
+  }
+  if (announce && locked) {
+    showFlash("Offline replay accepts only unmodified checked-in sample presets.", 6);
+  } else if (announce && !locked) {
+    clearFlash();
   }
 }
 
@@ -156,6 +181,9 @@ function buildFromFields(profile) {
 function submitAssessment(event) {
   event.preventDefault();
   clearFlash();
+  if (element("execution-mode") && element("execution-mode").value === "offline_replay") {
+    showFlash("Offline replay accepts only unmodified checked-in sample presets.", 6);
+  }
 
   let payload;
   try {
@@ -235,6 +263,10 @@ function verifyReconstruction(event) {
 }
 
 document.addEventListener("DOMContentLoaded", () => {
+  const dismiss = element("flash-dismiss");
+  if (dismiss) {
+    dismiss.addEventListener("click", clearFlash);
+  }
   const select = element("preset-select");
   if (select) {
     select.addEventListener("change", () => fillForm(currentProfile()));
@@ -242,7 +274,7 @@ document.addEventListener("DOMContentLoaded", () => {
   }
   const mode = element("execution-mode");
   if (mode) {
-    mode.addEventListener("change", updateExecutionMode);
+    mode.addEventListener("change", () => updateExecutionMode(true));
     updateExecutionMode();
   }
   const form = element("assessment-form");

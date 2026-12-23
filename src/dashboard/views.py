@@ -175,7 +175,7 @@ def run_pdf(run_id: str, request: Request) -> HTMLResponse:
     else:
         panel_class = "panel-high"
         gauge_bucket = 9
-    return _templates(request).TemplateResponse(
+    response = _templates(request).TemplateResponse(
         request=request,
         name="report_print.html",
         context={
@@ -192,8 +192,19 @@ def run_pdf(run_id: str, request: Request) -> HTMLResponse:
             "issued_date": str(record.created_at)[:10],
             "panel_class": panel_class,
             "gauge_bucket": gauge_bucket,
+            "preview": request.query_params.get("preview") == "1",
         },
     )
+    # Allow same-origin embedding only (report preview iframe on the detail
+    # page); the global DENY/`frame-ancestors 'none'` defaults stay for all
+    # other pages. Middleware uses setdefault, so these route headers win.
+    response.headers["X-Frame-Options"] = "SAMEORIGIN"
+    response.headers["Content-Security-Policy"] = (
+        "default-src 'self'; script-src 'self'; style-src 'self'; "
+        "img-src 'self' data:; connect-src 'self'; object-src 'none'; "
+        "base-uri 'none'; frame-ancestors 'self'; form-action 'self'"
+    )
+    return response
 
 
 @router.get("/runs/{run_id}/trace", response_class=HTMLResponse)

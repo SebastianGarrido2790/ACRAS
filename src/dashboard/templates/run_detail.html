@@ -125,9 +125,15 @@
   <h2>Deterministic report</h2>
   <p class="muted">
     Reconstructed from the stored record and verified against
-    <code>{{ summary.report_sha256 }}</code>.
+    <code>{{ summary.report_sha256 }}</code>. Preview below is the printable
+    PDF layout — use <strong>Download PDF report</strong> above to save it.
   </p>
-  <pre class="markdown">{{ report.markdown }}</pre>
+  <iframe class="report-preview" src="/runs/{{ summary.run_id }}/pdf?preview=1"
+          title="PDF preview of credit risk report for {{ summary.company_id }}"></iframe>
+  <details class="raw-markdown">
+    <summary>View raw Markdown (audit copy)</summary>
+    <pre class="markdown">{{ report.markdown }}</pre>
+  </details>
   {% elif summary.status != "incomplete" %}
   <p class="muted">No report available.</p>
   {% endif %}

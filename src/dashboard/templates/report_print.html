@@ -10,10 +10,12 @@
   </head>
   <body>
     <main class="sheet">
+      {% if not preview %}
       <div class="no-print-bar no-print">
         <p class="hint">Use your browser&rsquo;s &ldquo;Save as PDF&rdquo; destination to download this report.</p>
         <button type="button" id="print-report">Print / Save as PDF</button>
       </div>
+      {% endif %}
 
       <header class="report-head">
         <div>

@@ -12,7 +12,6 @@
       {{ "HUMAN REVIEW REQUIRED" if summary.human_review_required else "No escalation triggered" }}
     </span>
   </p>
-  <p><a class="button-link" href="/runs/{{ summary.run_id }}/pdf?auto=1" target="_blank" rel="noopener">Download PDF report</a></p>
   <p class="muted">
     Run <code>{{ summary.run_id }}</code> · {{ summary.created_at }} ·
     <a href="/runs/{{ summary.run_id }}/trace">Inspect trace &amp; verify reconstruction</a>
@@ -126,13 +125,15 @@
   <p class="muted">
     Reconstructed from the stored record and verified against
     <code>{{ summary.report_sha256 }}</code>. Preview below is the printable
-    PDF layout — use <strong>Download PDF report</strong> above to save it.
+    PDF layout — use <strong>Download PDF report</strong> below to save it.
   </p>
+  <p><a class="button-link" href="/runs/{{ summary.run_id }}/pdf?auto=1" target="_blank" rel="noopener">Download PDF report</a></p>
   <iframe class="report-preview" src="/runs/{{ summary.run_id }}/pdf?preview=1"
           title="PDF preview of credit risk report for {{ summary.company_id }}"></iframe>
   <details class="raw-markdown">
     <summary>View raw Markdown (audit copy)</summary>
-    <pre class="markdown">{{ report.markdown }}</pre>
+    <p><button type="button" id="copy-markdown" class="button-link">Copy raw Markdown</button></p>
+    <pre class="markdown" id="raw-markdown">{{ report.markdown }}</pre>
   </details>
   {% elif summary.status != "incomplete" %}
   <p class="muted">No report available.</p>

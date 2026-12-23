@@ -272,6 +272,56 @@ function verifyReconstruction(event) {
     });
 }
 
+function copyRawMarkdown() {
+  const pre = element("raw-markdown");
+  const button = element("copy-markdown");
+  if (!pre) {
+    return;
+  }
+  const text = pre.textContent || "";
+  const done = () => {
+    if (!button) {
+      return;
+    }
+    const original = "Copy raw Markdown";
+    button.textContent = "Copied!";
+    setTimeout(() => {
+      button.textContent = original;
+    }, 2000);
+  };
+  const fallbackCopy = () => {
+    const area = document.createElement("textarea");
+    area.value = text;
+    document.body.appendChild(area);
+    area.select();
+    let ok = false;
+    try {
+      ok = document.execCommand("copy");
+    } catch (error) {
+      ok = false;
+    }
+    area.remove();
+    if (ok) {
+      done();
+    } else if (button) {
+      const original = "Copy raw Markdown";
+      button.textContent = "Copy failed";
+      setTimeout(() => {
+        button.textContent = original;
+      }, 2500);
+    }
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    const write = navigator.clipboard.writeText(text);
+    const timeout = new Promise((_, reject) =>
+      setTimeout(() => reject(new Error("clipboard timeout")), 1500)
+    );
+    Promise.race([write, timeout]).then(done, fallbackCopy);
+  } else {
+    fallbackCopy();
+  }
+}
+
 document.addEventListener("DOMContentLoaded", () => {
   const dismiss = element("flash-dismiss");
   if (dismiss) {
@@ -294,5 +344,9 @@ document.addEventListener("DOMContentLoaded", () => {
   const verify = element("verify-button");
   if (verify) {
     verify.addEventListener("click", verifyReconstruction);
+  }
+  const copyMarkdown = element("copy-markdown");
+  if (copyMarkdown) {
+    copyMarkdown.addEventListener("click", copyRawMarkdown);
   }
 });

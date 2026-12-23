@@ -214,6 +214,10 @@ def test_pdf_report_renders_decision_layout(
     assert f"/runs/{run_id}/pdf?preview=1" in detail.text
     assert 'class="report-preview"' in detail.text
     assert "View raw Markdown (audit copy)" in detail.text
+    assert 'id="copy-markdown"' in detail.text
+    assert 'id="raw-markdown"' in detail.text
+    # Download action sits in the Deterministic report section, after its heading.
+    assert detail.text.index("Deterministic report") < detail.text.index("Download PDF report")
     # PDF route allows same-origin embedding for that preview (only there).
     assert pdf_page.headers["x-frame-options"] == "SAMEORIGIN"
     assert "frame-ancestors 'self'" in pdf_page.headers["content-security-policy"]

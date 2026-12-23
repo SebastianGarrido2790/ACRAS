@@ -191,6 +191,16 @@ function submitAssessment(event) {
     if (raw) {
       payload = JSON.parse(raw);
       payload.execution_mode = element("execution-mode").value;
+    } else if (element("execution-mode").value === "offline_replay") {
+      // Submit the checked-in preset verbatim: the backend requires an exact
+      // match (ReplayLibrary.preset_id_for). Rebuilding from form fields
+      // would alter provenance/tags and be rejected with 422.
+      const profile = currentProfile();
+      if (!profile) {
+        showFlash("Select a sample preset or paste a full JSON payload.");
+        return;
+      }
+      payload = Object.assign({}, profile, { execution_mode: "offline_replay" });
     } else {
       const profile = currentProfile();
       if (!profile) {

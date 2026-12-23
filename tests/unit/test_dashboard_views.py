@@ -189,3 +189,37 @@ def test_unknown_run_renders_404_page(build_app: BuildApp) -> None:
     assert response.status_code == 404
     assert "Audit record not found" in response.text
     assert "does not approve loans" in response.text
+
+
+def test_pdf_report_renders_decision_layout(
+    build_app: BuildApp, seed_run: SeedRun
+) -> None:
+    run_id = seed_run("escalate")
+
+    with TestClient(build_app()) as client:
+        pdf_page = client.get(f"/runs/{run_id}/pdf")
+        detail = client.get(f"/runs/{run_id}")
+
+    assert pdf_page.status_code == 200
+    text = pdf_page.text
+    assert "CREDIT RISK REPORT" in text
+    assert "Executive summary" in text
+    assert "Strengths" in text
+    assert "Weaknesses &amp; alerts" in text
+    assert "HUMAN REVIEW REQUIRED" in text or "Human review required" in text
+    assert "OFFLINE REPLAY - NOT LIVE LLM INFERENCE" in text
+    assert "Download PDF report" in detail.text
+    assert f"/runs/{run_id}/pdf?auto=1" in detail.text
+
+
+def test_pdf_report_handles_incomplete_without_report(
+    build_app: BuildApp, seed_run: SeedRun
+) -> None:
+    run_id = seed_run("incomplete")
+
+    with TestClient(build_app()) as client:
+        response = client.get(f"/runs/{run_id}/pdf")
+
+    assert response.status_code == 200
+    assert "INCOMPLETE — HUMAN REVIEW REQUIRED" in response.text
+    assert "gateway_failure" in response.text

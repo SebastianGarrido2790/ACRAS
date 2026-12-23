@@ -210,6 +210,13 @@ def test_pdf_report_renders_decision_layout(
     assert "OFFLINE REPLAY - NOT LIVE LLM INFERENCE" in text
     assert "Download PDF report" in detail.text
     assert f"/runs/{run_id}/pdf?auto=1" in detail.text
+    # Detail page embeds a live preview instead of defaulting to raw Markdown.
+    assert f"/runs/{run_id}/pdf?preview=1" in detail.text
+    assert 'class="report-preview"' in detail.text
+    assert "View raw Markdown (audit copy)" in detail.text
+    # PDF route allows same-origin embedding for that preview (only there).
+    assert pdf_page.headers["x-frame-options"] == "SAMEORIGIN"
+    assert "frame-ancestors 'self'" in pdf_page.headers["content-security-policy"]
 
 
 def test_pdf_report_handles_incomplete_without_report(

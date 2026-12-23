@@ -1,5 +1,47 @@
 "use strict";
 
+// JS tooltip mode: viewport-fixed popup instead of the CSS ::after bubble,
+// so scrollable containers (table wrappers) cannot clip it.
+document.documentElement.classList.add("js-tips");
+
+function hideTip() {
+  const popup = element("tip-popup");
+  if (popup) {
+    popup.hidden = true;
+  }
+}
+
+function showTip(term) {
+  const popup = element("tip-popup");
+  if (!popup || !term.dataset.tip) {
+    return;
+  }
+  popup.textContent = term.dataset.tip;
+  popup.hidden = false;
+  const rect = term.getBoundingClientRect();
+  const pw = popup.offsetWidth;
+  const ph = popup.offsetHeight;
+  let left = Math.max(8, Math.min(rect.left, window.innerWidth - pw - 8));
+  let top = rect.top - ph - 8;
+  if (top < 8) {
+    top = rect.bottom + 8;
+  }
+  top = Math.max(8, Math.min(top, window.innerHeight - ph - 8));
+  popup.style.left = `${left}px`;
+  popup.style.top = `${top}px`;
+}
+
+function wireTips() {
+  document.querySelectorAll(".tip").forEach((term) => {
+    term.addEventListener("mouseenter", () => showTip(term));
+    term.addEventListener("mouseleave", hideTip);
+    term.addEventListener("focus", () => showTip(term));
+    term.addEventListener("blur", hideTip);
+  });
+  window.addEventListener("scroll", hideTip, { capture: true, passive: true });
+  window.addEventListener("resize", hideTip);
+}
+
 function element(id) {
   return document.getElementById(id);
 }
@@ -323,6 +365,7 @@ function copyRawMarkdown() {
 }
 
 document.addEventListener("DOMContentLoaded", () => {
+  wireTips();
   const dismiss = element("flash-dismiss");
   if (dismiss) {
     dismiss.addEventListener("click", clearFlash);

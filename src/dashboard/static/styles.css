@@ -164,13 +164,21 @@ code { overflow-wrap: anywhere; color: #284758; }
 .tip { position: relative; border-bottom: 1px dotted currentColor; cursor: help; }
 .tip::after {
   content: attr(data-tip);
-  position: absolute; left: 50%; bottom: calc(100% + 0.45rem); transform: translateX(-50%);
+  position: absolute; left: 0; bottom: calc(100% + 0.45rem); transform: none;
   width: max-content; max-width: 16rem; padding: 0.45rem 0.6rem;
   border-radius: 0.4rem; background: #284758; color: #ffffff; font-size: 0.8rem; line-height: 1.35;
   text-align: left; white-space: normal; pointer-events: none; opacity: 0; visibility: hidden;
   transition: opacity 0.12s ease; z-index: 20;
 }
 .tip:hover::after, .tip:focus-visible::after { opacity: 1; visibility: visible; }
+/* JS-positioned popup (app.js) replaces the CSS bubble when JS is active:
+   it is viewport-fixed, so scrollable table wrappers cannot clip it. */
+.js-tips .tip::after { display: none; }
+.tip-popup {
+  position: fixed; z-index: 50; max-width: 16rem; padding: 0.45rem 0.6rem;
+  border-radius: 0.4rem; background: #284758; color: #ffffff; font-size: 0.8rem; line-height: 1.35;
+  pointer-events: none;
+}
 
 /* Who-this-is-for persona cards */
 .persona-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr)); gap: 0.8rem; }

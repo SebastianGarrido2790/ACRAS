@@ -176,6 +176,9 @@ code { overflow-wrap: anywhere; color: #284758; }
 .persona-card .role { margin: 0 0 0.5rem; color: var(--muted, #5b6b76); font-size: 0.85rem; }
 .persona-card p:last-child { margin-bottom: 0; }
 
+.button-link { display: inline-block; background: #0b6b7a; color: #fff; border-radius: 0.45rem; padding: 0.5rem 1rem; font-weight: 700; text-decoration: none; }
+.button-link:hover { background: #095a68; color: #fff; }
+
 .read-guide { padding: 0.8rem 1rem; border: 1px solid var(--line); border-radius: 0.55rem; background: var(--surface); }
 .read-guide ol { margin: 0.3rem 0 0; padding-left: 1.3rem; }
 .read-guide li { margin: 0.25rem 0; }

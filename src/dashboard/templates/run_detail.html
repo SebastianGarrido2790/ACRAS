@@ -12,6 +12,7 @@
       {{ "HUMAN REVIEW REQUIRED" if summary.human_review_required else "No escalation triggered" }}
     </span>
   </p>
+  <p><a class="button-link" href="/runs/{{ summary.run_id }}/pdf?auto=1" target="_blank" rel="noopener">Download PDF report</a></p>
   <p class="muted">
     Run <code>{{ summary.run_id }}</code> · {{ summary.created_at }} ·
     <a href="/runs/{{ summary.run_id }}/trace">Inspect trace &amp; verify reconstruction</a>

@@ -1,0 +1,176 @@
+{% import "_tips.html" as tips %}
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Credit Risk Report · {{ summary.company_id }} · ACRAS</title>
+    <link rel="stylesheet" href="/static/report.css?v=20261223-1">
+    <script src="/static/print.js" defer></script>
+  </head>
+  <body>
+    <main class="sheet">
+      <div class="no-print-bar no-print">
+        <p class="hint">Use your browser&rsquo;s &ldquo;Save as PDF&rdquo; destination to download this report.</p>
+        <button type="button" id="print-report">Print / Save as PDF</button>
+      </div>
+
+      <header class="report-head">
+        <div>
+          <div class="brand-name">ACRAS</div>
+          <div class="brand-sub">Agentic Credit Risk &amp; Analysis System</div>
+        </div>
+        <div class="report-title">
+          <h1>CREDIT RISK REPORT</h1>
+          <p>Company: <strong>{{ summary.company_id }}</strong></p>
+          <p>Issued: {{ issued_date }}</p>
+          <p>Run: <code>{{ summary.run_id[:8] }}</code></p>
+        </div>
+      </header>
+
+      {% if replay_notice %}
+      <p class="badge-row"><span class="badge">{{ replay_notice }}</span></p>
+      {% endif %}
+
+      <div class="layout">
+        <div class="main-col">
+          <h2>Executive summary</h2>
+          {% if report %}
+          <p>
+            {{ summary.company_id }} presents a
+            {% if panel_class == "panel-low" %}low{% elif panel_class == "panel-moderate" %}moderate{% else %}elevated{% endif %}
+            credit risk profile: an estimated 12-month probability of default of
+            <strong>{{ '%.2f%%'|format(report.pd * 100) }}</strong>, placing it in rating band
+            <strong>{{ report.credit_rating }}</strong>
+            (simulated range P10 {{ '%.2f%%'|format(report.pd_band_p10 * 100) }} – P90 {{ '%.2f%%'|format(report.pd_band_p90 * 100) }}).
+          </p>
+          <p>
+            {% if strengths %}Key strengths: {{ strengths | join('; ') }}.{% endif %}
+            {% if alerts %}Key alerts: {{ alerts | join('; ') }}.{% endif %}
+            {% if not strengths and not alerts %}No ratio crossed the strong or weak thresholds for this case.{% endif %}
+          </p>
+          <p>
+            The three independent reviewers (risk, growth, capital) converged with a divergence of
+            {{ '%.3f'|format(report.divergence) }} against the {{ '%.2f'|format(report.divergence_threshold) }} threshold.
+            {% if summary.human_review_required %}
+            <strong>Human review is required before any credit decision</strong> — see the escalation reasons below.
+            {% else %}
+            The case is decision-ready for the human credit authority; this report is decision support, not approval.
+            {% endif %}
+          </p>
+          {% else %}
+          <p>
+            <strong>INCOMPLETE — HUMAN REVIEW REQUIRED.</strong> No report was generated for this run.
+            No partial verdicts are synthesized. Escalation reasons:
+          </p>
+          <ul>
+            {% for reason in summary.reasons %}<li><code>{{ reason }}</code>{{ tips.reason_help(reason) }}</li>{% endfor %}
+          </ul>
+          {% endif %}
+        </div>
+
+        <aside class="side-col">
+          <div class="score-panel {{ panel_class }}">
+            <div class="score-label">Credit rating</div>
+            <div class="score-rating">{{ report.credit_rating if report else "—" }}</div>
+            <div class="gauge"><span class="gauge-marker gauge-pos-{{ gauge_bucket }}"></span></div>
+            <div class="gauge-ends"><span>Low risk</span><span>High risk</span></div>
+            <div class="pd-box">
+              <div class="pd-value">{% if report %}{{ '%.2f%%'|format(report.pd * 100) }}{% else %}n/a{% endif %}</div>
+              <div class="pd-caption">Probability of default (12m)</div>
+            </div>
+            <div class="verdict-box {{ 'verdict-review' if summary.human_review_required else 'verdict-clear' }}">
+              {% if summary.human_review_required %}Human review required{% else %}No escalation triggered{% endif %}
+            </div>
+          </div>
+        </aside>
+      </div>
+
+      <h2>Financial snapshot</h2>
+      <div class="snap-grid">
+        <div class="main-col">
+          {% if ratio_rows %}
+          <table>
+            <thead><tr><th>Key indicator</th><th>Value</th><th>Diagnosis</th></tr></thead>
+            <tbody>
+              {% for label, value, diagnosis in ratio_rows %}
+              <tr>
+                <td>{{ label }}</td>
+                <td><strong>{{ '%.2f'|format(value) }}</strong></td>
+                <td><span class="pill pill-{{ diagnosis | lower }}">{{ diagnosis }}</span></td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+          {% else %}
+          <p class="empty-note">No financial ratios recorded for this run.</p>
+          {% endif %}
+        </div>
+        {% if revenue_growth_rate is not none %}
+        <aside class="side-col">
+          <div class="growth-card">
+            <div>Revenue growth (YoY)</div>
+            <div class="growth-value">{{ '%+.2f%%'|format(revenue_growth_rate * 100) }}</div>
+          </div>
+        </aside>
+        {% endif %}
+      </div>
+
+      <div class="two-col">
+        <div>
+          <h2>Strengths</h2>
+          {% if strengths %}
+          <ul>{% for item in strengths %}<li>{{ item }}</li>{% endfor %}</ul>
+          {% else %}
+          <p class="empty-note">No ratio reached the strong threshold.</p>
+          {% endif %}
+        </div>
+        <div>
+          <h2>Weaknesses &amp; alerts</h2>
+          {% if alerts %}
+          <ul>{% for item in alerts %}<li>{{ item }}</li>{% endfor %}</ul>
+          {% else %}
+          <p class="empty-note">No ratio fell into the weak range and no covenant flags were recorded.</p>
+          {% endif %}
+        </div>
+      </div>
+
+      {% if report %}
+      <h2>Reviewer perspectives</h2>
+      {% for block in report.personas %}
+      <article class="persona">
+        <h3>{{ block.label }} — {{ block.recommendation }} <span class="empty-note">(lean {{ '%.2f'|format(block.lean) }} · confidence {{ '%.2f'|format(block.confidence) }})</span></h3>
+        <blockquote>{{ block.rationale }}</blockquote>
+        <p class="limitations"><strong>Limitations:</strong> {% if block.limitations %}{{ block.limitations | join('; ') }}{% else %}none stated{% endif %}</p>
+      </article>
+      {% endfor %}
+
+      <h2>Convergence</h2>
+      <p>
+        Outcome: <strong>{{ report.status }}</strong> · Divergence {{ '%.6f'|format(report.divergence) }} (threshold {{ '%.2f'|format(report.divergence_threshold) }})
+        · Mode confidence {{ '%.6f'|format(report.tier1_confidence) }} ({{ report.tier1_confidence_proxy }})
+      </p>
+      {% if report.reasons %}
+      <ul>
+        {% for reason in report.reasons %}<li><code>{{ reason }}</code>{{ tips.reason_help(reason) }}</li>{% endfor %}
+      </ul>
+      {% else %}
+      <p class="empty-note">No escalation reasons. This is a convergence state, not loan approval.</p>
+      {% endif %}
+      {% endif %}
+
+      <div class="analyst-note">
+        <strong>Note for the analyst:</strong> this report combines the model&rsquo;s default-probability
+        estimate with deterministic financial ratios and independent reviewer interpretations of the same
+        evidence. Before deciding, verify coherence with qualitative information (sector, management,
+        guarantees/collateral) and request any additional evidence the alerts above identify. Final credit
+        authority always remains human.
+      </div>
+
+      <footer class="report-foot">
+        <span>ACRAS · {{ mode_badge }} · Decision support only — does not approve loans</span>
+        <span>Report SHA-256 {{ (summary.report_sha256 or 'n/a')[:12] }} · Run {{ summary.run_id[:8] }}</span>
+      </footer>
+    </main>
+  </body>
+</html>

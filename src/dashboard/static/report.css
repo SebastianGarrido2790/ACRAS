@@ -1,0 +1,83 @@
+/* Printable credit risk report (report_print.html). Screen shows a light
+   sheet with a print button; print output hides chrome and keeps colors. */
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; background-color: #e8eef0; color: #1d2f3a; }
+body { font-family: "Segoe UI", Arial, Helvetica, sans-serif; font-size: 10.5pt; line-height: 1.45; }
+.sheet { max-width: 52rem; margin: 1.5rem auto; background: #ffffff; padding: 2rem 2.4rem; box-shadow: 0 2px 18px rgba(20, 41, 56, 0.15); }
+.no-print-bar { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 1.2rem; }
+.no-print-bar .hint { color: #5b6b76; font-size: 0.85rem; margin: 0; }
+#print-report { background: #0b6b7a; color: #fff; border: 0; border-radius: 0.45rem; padding: 0.55rem 1.1rem; font-size: 0.95rem; font-weight: 700; cursor: pointer; }
+#print-report:hover { background: #095a68; }
+
+.report-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 2rem; border-bottom: 3px solid #0b6b7a; padding-bottom: 0.8rem; }
+.brand-name { font-size: 1.9rem; font-weight: 900; color: #0b6b7a; background: linear-gradient(90deg, #0b6b7a, #15917b); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; line-height: 1.1; }
+.brand-sub { font-size: 0.8rem; font-weight: 600; letter-spacing: 0.03em; color: #4a7d8c; }
+.report-title { text-align: right; }
+.report-title h1 { margin: 0; font-size: 1.45rem; letter-spacing: 0.02em; color: #142938; }
+.report-title p { margin: 0.15rem 0; font-size: 0.85rem; color: #41565f; }
+
+.layout { display: flex; gap: 1.6rem; margin-top: 1.2rem; align-items: flex-start; }
+.main-col { flex: 1 1 auto; min-width: 0; }
+.side-col { flex: 0 0 15rem; }
+h2 { font-size: 1rem; letter-spacing: 0.04em; color: #0b4f63; border-left: 4px solid #0b6b7a; padding-left: 0.55rem; margin: 1.4rem 0 0.6rem; text-transform: uppercase; }
+h2:first-child { margin-top: 0; }
+p { margin: 0.55rem 0; }
+
+.score-panel { border-radius: 0.6rem; padding: 1rem 1.1rem; text-align: center; }
+.panel-low { background: #e8f5ed; }
+.panel-moderate { background: #fff6e0; }
+.panel-high { background: #fdecec; }
+.panel-neutral { background: #eef2f3; }
+.score-label { font-size: 0.75rem; letter-spacing: 0.12em; text-transform: uppercase; color: #41565f; }
+.score-rating { font-size: 2.6rem; font-weight: 900; line-height: 1.15; color: #142938; }
+.gauge { position: relative; height: 0.55rem; border-radius: 999px; margin: 0.5rem 0 0.2rem; background: linear-gradient(90deg, #2e9e62, #e8c33c 55%, #d33a2c); }
+.gauge-marker { position: absolute; top: -0.3rem; width: 3px; height: 1.15rem; background: #142938; }
+.gauge-pos-0 { left: 2%; } .gauge-pos-1 { left: 12%; } .gauge-pos-2 { left: 22%; }
+.gauge-pos-3 { left: 32%; } .gauge-pos-4 { left: 42%; } .gauge-pos-5 { left: 52%; }
+.gauge-pos-6 { left: 62%; } .gauge-pos-7 { left: 72%; } .gauge-pos-8 { left: 82%; }
+.gauge-pos-9 { left: 92%; }
+.gauge-ends { display: flex; justify-content: space-between; font-size: 0.72rem; color: #5b6b76; }
+.pd-box { background: #ffffff; border-radius: 0.45rem; padding: 0.55rem; margin-top: 0.8rem; }
+.pd-box .pd-value { font-size: 1.3rem; font-weight: 800; color: #142938; }
+.pd-box .pd-caption { font-size: 0.75rem; color: #5b6b76; }
+.verdict-box { border-radius: 0.45rem; padding: 0.6rem 0.8rem; margin-top: 0.8rem; font-weight: 700; font-size: 0.9rem; }
+.verdict-review { background: #ffffff; color: #81242d; border: 1px solid #dfb0b2; }
+.verdict-clear { background: #ffffff; color: #1e6b3a; border: 1px solid #acd8bc; }
+
+table { border-collapse: collapse; width: 100%; font-size: 0.95rem; }
+th, td { text-align: left; padding: 0.45rem 0.6rem; border-bottom: 1px solid #d9e2e6; }
+th { background: #eef3f5; color: #41565f; font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.03em; }
+.pill { display: inline-block; border-radius: 999px; padding: 0.12rem 0.6rem; font-size: 0.78rem; font-weight: 700; color: #fff; }
+.pill-strong { background: #2e9e62; }
+.pill-moderate { background: #d9a514; }
+.pill-weak { background: #d33a2c; }
+
+.growth-card { background: #f2f7f8; border-radius: 0.6rem; padding: 1rem 1.2rem; text-align: center; }
+.growth-card .growth-value { font-size: 1.9rem; font-weight: 800; color: #0b6b7a; }
+.snap-grid { display: flex; gap: 1.4rem; align-items: flex-start; }
+.snap-grid .main-col { flex: 1 1 auto; }
+.snap-grid .side-col { flex-basis: 13rem; }
+
+.two-col { display: flex; gap: 1.6rem; }
+.two-col > div { flex: 1 1 0; min-width: 0; }
+.two-col ul { margin: 0.3rem 0; padding-left: 1.1rem; }
+.two-col li { margin: 0.3rem 0; }
+.empty-note { color: #5b6b76; font-style: italic; }
+
+.analyst-note { background: #fff8e6; border-left: 4px solid #d9a514; border-radius: 0.35rem; padding: 0.8rem 1rem; margin-top: 1.4rem; font-size: 0.9rem; }
+.report-foot { display: flex; justify-content: space-between; gap: 1rem; margin-top: 1.2rem; padding-top: 0.6rem; border-top: 1px dashed #b9c8cf; font-size: 0.78rem; color: #5b6b76; }
+.badge-row { margin-top: 0.7rem; }
+.badge { display: inline-block; border: 1px solid #dfb0b2; background: #fff1f1; color: #81242d; border-radius: 999px; padding: 0.15rem 0.65rem; font-size: 0.78rem; font-weight: 700; }
+.persona { border: 1px solid #d9e2e6; border-left: 4px solid #5b9e96; border-radius: 0.45rem; padding: 0.7rem 0.9rem; margin: 0.6rem 0; }
+.persona h3 { margin: 0 0 0.3rem; font-size: 0.98rem; }
+.persona blockquote { margin: 0.4rem 0; color: #263e4d; }
+.persona .limitations { font-size: 0.88rem; color: #41565f; }
+
+@page { size: A4; margin: 12mm; }
+@media print {
+  html, body { background: #ffffff; }
+  .sheet { box-shadow: none; margin: 0; padding: 0; max-width: none; }
+  .no-print, .no-print-bar { display: none !important; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  h2, .persona, .analyst-note, table { break-inside: avoid; }
+}

@@ -28,6 +28,7 @@ from src.assessment.reconstruct import reconstruct_report
 from src.dashboard.dependencies import DashboardDependencies
 from src.dashboard.governance import OFFLINE_REPLAY_BADGE, mode_badge
 from src.dashboard.records import RUN_FILTERS, RunFilter, list_records, record_summary
+from src.dashboard.report_analysis import diagnose_ratios, strengths_and_alerts
 from src.schemas.evidence_bundle import ACCOUNTING_PROFILE_KEYS
 
 router = APIRouter(tags=["views"])
@@ -143,6 +144,54 @@ def run_detail(run_id: str, request: Request) -> HTMLResponse:
             "report": report,
             "mode_badge": mode_badge(record.execution_mode),
             "replay_notice": _replay_notice([record]),
+        },
+    )
+
+
+@router.get("/runs/{run_id}/pdf", response_class=HTMLResponse)
+def run_pdf(run_id: str, request: Request) -> HTMLResponse:
+    """Print-ready credit risk report (browser Save-as-PDF target).
+
+    Presentation-only rendering of the same stored record and reconstructed
+    report as the detail view; strengths/alerts are derived deterministically
+    from the stored ratios by `report_analysis`. No new computations of
+    credit outcomes happen here.
+    """
+    dependencies = _dependencies(request)
+    record = _store(dependencies).get(run_id)
+    report = reconstruct_report(record)
+    ratios = record.bundle.financial_ratios or {}
+    strengths, alerts = strengths_and_alerts(ratios, record.bundle.covenant_flags or ())
+    pd_value = report.pd if report is not None else None
+    if pd_value is None:
+        panel_class = "panel-neutral"
+        gauge_bucket = 0
+    elif pd_value < 0.02:
+        panel_class = "panel-low"
+        gauge_bucket = min(9, int(pd_value * 100))
+    elif pd_value < 0.10:
+        panel_class = "panel-moderate"
+        gauge_bucket = min(9, int(pd_value * 100))
+    else:
+        panel_class = "panel-high"
+        gauge_bucket = 9
+    return _templates(request).TemplateResponse(
+        request=request,
+        name="report_print.html",
+        context={
+            "request": request,
+            "record": record,
+            "summary": record_summary(record),
+            "report": report,
+            "mode_badge": mode_badge(record.execution_mode),
+            "replay_notice": _replay_notice([record]),
+            "ratio_rows": diagnose_ratios(ratios),
+            "strengths": strengths,
+            "alerts": alerts,
+            "revenue_growth_rate": record.bundle.revenue_growth_rate,
+            "issued_date": str(record.created_at)[:10],
+            "panel_class": panel_class,
+            "gauge_bucket": gauge_bucket,
         },
     )
 

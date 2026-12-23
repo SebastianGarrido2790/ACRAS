@@ -42,9 +42,9 @@
   <dl class="facts summary-facts">
     <dt>{{ tips.tip("PD — probability of default", "Calibrated default probability from the deterministic scoring model. An estimate of risk, never a lending decision by itself.") }}</dt>
     <dd>{{ '%.6f'|format(report.pd) if report.pd is not none else 'n/a' }}</dd>
-    <dt>Credit rating</dt>
+    <dt>{{ tips.tip("Credit rating", "Letter band derived from the PD by a fixed mapping (AAA strongest, CCC/C weakest). A summary grade for orientation — never a lending decision by itself.") }}</dt>
     <dd>{{ report.credit_rating or 'n/a' }}</dd>
-    <dt>{{ tips.tip("Probability of default range (P10 / P50 / P90)", "Tier 2 Monte Carlo range around the PD. The P90 tail is where underwriting surprises live — check it before trusting the midpoint.") }}</dt>
+    <dt>{{ tips.tip("Probability of default range (P10 / P50 / P90)", "Simulated range around the PD. The P90 tail is where underwriting surprises live — check it before trusting the midpoint.") }}</dt>
     <dd>
       {{ '%.6f'|format(report.pd_band_p10) if report.pd_band_p10 is not none else 'n/a' }}
       /
@@ -62,12 +62,22 @@
   </dl>
 
   <h2>Financial ratios</h2>
+  {% set ratio_help = {
+    "asset_turnover": ("Asset turnover", "Revenue generated per unit of assets. Higher means the asset base works harder to produce sales."),
+    "current_ratio": ("Current ratio", "Current assets ÷ current liabilities. Above about 1.5× is comfortable short-term liquidity; below 1.0× current assets do not cover current liabilities."),
+    "debt_to_equity": ("Debt to equity", "Total debt ÷ equity. Lower is safer: the equity cushion absorbs losses before lenders do."),
+    "ebitda_margin": ("EBITDA margin", "Operating profit ÷ revenue. How much of each sales dollar remains before interest, tax, depreciation and amortisation."),
+    "interest_coverage": ("Interest coverage", "EBIT ÷ interest expense. How many times earnings cover interest; below about 1.5× debt service is fragile."),
+    "net_profit_margin": ("Net profit margin", "Net income ÷ revenue. Bottom-line profit kept from each sales dollar after all costs."),
+    "quick_ratio": ("Quick ratio", "Quick assets (excluding inventory) ÷ current liabilities. A stricter short-term liquidity test than the current ratio."),
+  } %}
   {% if record.bundle.financial_ratios %}
   <div class="table-wrap"><table>
     <thead><tr><th>Ratio</th><th>Value</th></tr></thead>
     <tbody>
       {% for name, value in record.bundle.financial_ratios | dictsort %}
-      <tr><td>{{ name }}</td><td>{{ '%.6f'|format(value) }}</td></tr>
+      {% set help = ratio_help.get(name) %}
+      <tr><td>{% if help %}{{ tips.tip(help[0], help[1]) }}{% else %}{{ tips.tip(name, "Deterministic ratio computed from the financial inputs.") }}{% endif %}</td><td>{{ '%.6f'|format(value) }}</td></tr>
       {% endfor %}
     </tbody>
   </table></div>
@@ -76,14 +86,28 @@
   {% endif %}
 
   <h2>Provenance</h2>
+  {% set field_help = {
+    "concentration_flag": ("concentration_flag", "Whether revenue depends heavily on one customer. Absent input is assumed no concentration (synthetic)."),
+    "covenant_flags": ("covenant_flags", "Borrowing terms the company must meet (e.g. minimum interest coverage). An empty list is assumed when no covenant schedule was supplied."),
+    "financial_ratios": ("financial_ratios", "Ratios computed deterministically from the accounting inputs — derived by calculation, never invented by a model."),
+    "p90_pd": ("p90_pd", "90th-percentile PD from the simulation — the adverse case the risk reviewer weighs most."),
+    "pipeline_value_estimate": ("pipeline_value_estimate", "Expected value of the sales pipeline. A management estimate, assumed when not supplied."),
+    "revenue_growth_rate": ("revenue_growth_rate", "Year-over-year revenue growth assumption for this case."),
+  } %}
+  {% set tag_help = {
+    "synthetic": "Assumed by the system because the value was not supplied — flagged explicitly so a reviewer never mistakes it for observed data.",
+    "observed": "You provided this value in the form or JSON.",
+    "derived": "Computed deterministically from other inputs by ACRAS (not supplied, not invented).",
+  } %}
   {% if record.bundle.provenance %}
   <div class="table-wrap"><table>
     <thead><tr><th>Field</th><th>Tag</th><th>Synthetic assumption</th></tr></thead>
     <tbody>
       {% for field, tag in record.bundle.provenance | dictsort %}
+      {% set fhelp = field_help.get(field) %}
       <tr>
-        <td>{{ field }}</td>
-        <td><code>{{ tag }}</code></td>
+        <td>{% if fhelp %}{{ tips.tip(fhelp[0], fhelp[1]) }}{% else %}{{ tips.tip(field, "Evidence-bundle field. The tag shows whether the value was observed, assumed (synthetic), or computed (derived).") }}{% endif %}</td>
+        <td>{% if tag in tag_help %}{{ tips.tip(tag, tag_help[tag]) }}{% else %}<code>{{ tag }}</code>{% endif %}</td>
         <td>
           {% set assumption = (record.bundle.synthetic_assumptions or {}).get(field) %}
           {{ assumption if assumption else '—' }}
@@ -110,7 +134,7 @@
   <article class="persona">
     <h3>{{ block.label }} — {{ block.recommendation }}</h3>
     <p class="muted">
-      lean {{ '%.6f'|format(block.lean) }} · confidence
+      {{ tips.tip("lean", "Overall tilt of this reviewer's verdict: -1 leans reject, 0 is neutral, +1 leans approve. Divergence compares these leans across reviewers.") }} {{ '%.6f'|format(block.lean) }} · {{ tips.tip("confidence", "This reviewer's self-reported confidence in its verdict (0–1). Persistent low confidence is an escalation signal, not a number to tune away.") }}
       {{ '%.6f'|format(block.confidence) }}
     </p>
     <blockquote>{{ block.rationale }}</blockquote>

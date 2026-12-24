@@ -52,6 +52,33 @@ Sequential stages. A stage starts only after the previous gate passes. Phase A (
 
 ---
 
+## Observability — Execution Monitoring (inserted between Phase A and B)
+
+Added 2026-12-23 (D8-06/D8-07): observe the deterministic stages and the three personas without fabricating activity. The Data Scientist / Financial Analyst stages are deterministic functions (scoring, simulation), not chatty tool-using agents; the monitor shows truthful stage/attempt events only.
+
+### Stage M1 — Post-Hoc Execution Replay
+
+**Actions:**
+1. Engine: expose scenario PD samples via a shared internal draw (`monte_carlo_scenario_pds`) with identical RNG sequence/numerics; existing band tests must pass unchanged (falsification: stored band reproduced exactly).
+2. Trace page: “Recorded execution trace” — deterministic stages (scoring model/version, simulation config) + three parallel persona lanes built from stored attempt latencies (repair/fallback markers, provider/model per attempt), convergence outcome; explicit note that personas ran in parallel and lanes are durations, not a shared wall-clock origin (attempt start times are not recorded).
+3. Monte Carlo distribution chart (trace + report + PDF): recomputed at read time from the stored PD and the manifest’s simulation-config snapshot (seed-pinned); histogram with P10/P50/P90 markers; recomputed percentiles cross-checked against the stored band and the match state displayed.
+4. Report/PDF: same chart in the financial section, labeled “Distribution recomputed from stored PD + seed”.
+
+**Falsification:** recomputed band ≠ stored band fails loudly in tests; monitoring on/off produces identical audit records (read-time only); offline-replay runs render the same replay (durations are scripted attempts, labeled as recorded).
+
+**Gate:** chart + timeline visible on trace/report/PDF; numerics unchanged; full suite green. ✅ Passed 2026-12-24 (ahead of A1-A3 per owner direction; see stages_evidence.md).
+
+### Stage M2 — Live SSE Streaming (after Phase B plumbing stabilizes)
+
+**Actions:**
+1. Background execution for live-gateway submissions with stage-boundary events only (scoring → simulation → persona started/finished per attempt incl. repair/fallback → convergence → persisted). No token streaming (personas are single-shot structured output); no event may influence outcomes.
+2. SSE endpoint with reconnect by run id; UI “live” view swaps to the persisted report/trace on completion; offline replay stays synchronous (too fast to observe).
+3. Falsification: identical request with streaming on vs off → byte-identical audit record; disconnect/reconnect mid-run loses no state; audit persistence remains the source of truth.
+
+**Gate:** streaming proven outcome-neutral; latency to first event measured; rollback = disable flag, sync path unchanged. ⬜ Not started — scheduled after B4 by design (orchestrator changes in B2 land first).
+
+---
+
 ## Phase B — Governed Execution Profiles (real-portfolio controls)
 
 ### Stage B1 — Profile Registry & Configuration
@@ -117,7 +144,9 @@ Sequential stages. A stage starts only after the previous gate passes. Phase A (
 | B2 | Request/audit plumbing | B1 | ⬜ Not started |
 | B3 | Operator UI & transparency banners | B2 | ⬜ Not started |
 | B4 | Falsification & acceptance | B3 | ⬜ Not started |
-| C | Validation, PIR & sign-off | B4 | ⬜ Not started |
+| M1 | Post-hoc execution replay (trace timeline + Monte Carlo chart) | 0 (ahead of A per owner direction) | ⬜ Not started |
+| M2 | Live SSE streaming (stage-boundary events) | B4 | ⬜ Not started |
+| C | Validation, PIR & sign-off | M2 | ⬜ Not started |
 
 ## Global controls
 

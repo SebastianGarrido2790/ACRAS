@@ -1,7 +1,7 @@
 # Phase 8 — Stage Evidence
 
 **Phase:** 8 — Governed Customization & User Preferences
-**Status:** Stage 0 passed 2026-12-23 — Stage A1 not started.
+**Status:** Stage 0 passed 2026-12-23; M1 (post-hoc replay) passed 2026-12-24 ahead of A1–A3 per owner direction — A1 next.
 **Authority:** `execution_plan.md` controls the stage sequence and gates; this file records observed stage evidence and outcomes.
 
 ---
@@ -18,7 +18,9 @@
 | B2 | Request & Audit Plumbing | Not started | — |
 | B3 | Operator UI & Transparency Banners | Not started | — |
 | B4 | Falsification & Acceptance | Not started | — |
-| C | Phase Validation & Sign-Off | Not started | — |
+| C | Phase Validation & Sign-Off | Not started | - |
+| M1 | Post-hoc execution replay (trace timeline + Monte Carlo chart) | Passed - 2026-12-24 (ahead of A1-A3 per owner direction) | This record |
+| M2 | Live SSE streaming (stage-boundary events) | Not started - scheduled after B4 | - |
 
 ---
 
@@ -54,3 +56,23 @@
 ### Gate
 
 ✅ **Passed 2026-12-23.** Baseline green (664 passed / 2 skipped / 90.16%; Ruff/Pyright/module-size clean), anchors confirmed without material drift, Phase 8 enrolled in the roadmap. Stage A1 authorized per execution plan.
+
+---
+
+## Stage M1 - Post-Hoc Execution Replay (implemented ahead of A1-A3 per owner direction 2026-12-24)
+
+**Baseline:** Phase 8 Stage 0 at commit `39e420e` plus already-pushed UI/report work through `2f83e7b`.
+
+### Changes
+
+| Area | Change | Evidence |
+| --- | --- | --- |
+| `src/tier2_simulation/engine.py` | Extracted `_scenario_pds` shared draw; added public `monte_carlo_scenario_pds`. Band computation unchanged. | Manual equivalence check PD 0.0/0.032/0.25/1.0: recomputed percentiles == band exactly; simulation + sensitivity + perf tests pass (20) |
+| `src/dashboard/report_analysis.py` | `distribution_histogram` bins scenario PDs (degenerate single low bar at 35% height). | Unit tests incl. degenerate case |
+| `src/dashboard/views.py` | `_distribution_context` recomputes from stored PD + manifest simulation snapshot; cross-checks recomputed band vs stored (`band_matches`). `_timeline_context` builds parallel persona lanes from recorded attempt latencies. | View tests assert match note on trace page |
+| Templates | `_distribution.html` SVG chart macro used on trace, report detail, and PDF print page. Trace gains "Recorded execution trace" lanes + attempt list (provider/model/ms/repair/fallback) with explicit no-wall-clock-origin label. | Live browser: trace lanes (CRO/Growth/Capital), chart on report + PDF, match note true |
+| Docs | Execution plan M1/M2 inserted (D8-06/D8-07); M2 (live SSE) scheduled after B4. | This record |
+
+### Gate
+
+Passed 2026-12-24. Numerics unchanged (band equivalence falsified in tests); monitoring is read-time only (audit records untouched); dashboard/simulation tests green (59 combined in focused runs across views/analysis/app/api/security/replay/simulation suites during development; final counts in commit message). A1-A3 remain pending; M2 not started.

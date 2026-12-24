@@ -149,6 +149,8 @@ def test_trace_view_renders_manifest_bounds_and_verify_action(
     assert "Version manifest" in text
     assert "Recorded execution trace" in text
     assert "Monte Carlo risk distribution" in text
+    assert "What the Monte Carlo engine does" in text
+    assert "How to read it" in text
     assert "Recomputed P10/P50/P90 match the stored band" in text
     assert "Reviewer prompt version" in text
     assert "Conservative CV Brier (audit)" in text
@@ -211,6 +213,9 @@ def test_pdf_report_renders_decision_layout(
     assert "Weaknesses &amp; alerts" in text
     assert "HUMAN REVIEW REQUIRED" in text or "Human review required" in text
     assert "OFFLINE REPLAY - NOT LIVE LLM INFERENCE" in text
+    # Distribution chart is trace-only (owner direction 2026-12-24).
+    assert "Monte Carlo risk distribution" not in text
+    assert "Monte Carlo risk distribution" not in detail.text
     assert "Download PDF report" in detail.text
     assert f"/runs/{run_id}/pdf?auto=1" in detail.text
     # Detail page embeds a live preview instead of defaulting to raw Markdown.

@@ -1,6 +1,6 @@
 # Phase 8 — Execution Plan: Governed Customization & User Preferences
 
-**Status:** Approved 2026-12-23 (D8-01…D8-05) — Stage 0 not started. **Decisions:** D8-01 real-portfolio use ✅, D8-02 auditor transparency ✅ (see `implementation_plan.md`).
+**Status:** Approved 2026-12-23 (D8-01…D8-05) — Stage 0 ✅ Passed 2026-12-23; Stage A1 not started. **Decisions:** D8-01 real-portfolio use ✅, D8-02 auditor transparency ✅ (see `implementation_plan.md`).
 **Phase Implementation Plan:** [`implementation_plan.md`](implementation_plan.md)
 
 Sequential stages. A stage starts only after the previous gate passes. Phase A (presentation) and Phase B (governed profiles) are strictly ordered: B builds on A’s preference plumbing but never depends on A’s features semantically.
@@ -14,7 +14,9 @@ Sequential stages. A stage starts only after the previous gate passes. Phase A (
 2. Confirm anchors in `implementation_plan.md` §3 against current code; record any drift.
 3. Add Phase 8 section to `implementation_roadmap.md` (planned, dependencies: Phase 7 complete).
 
-**Gate:** baseline green and recorded in `stages_evidence.md` (to be created). ⬜ Not started.
+**Gate:** baseline green and recorded in `stages_evidence.md` (to be created).
+
+**Gate status:** ✅ Passed 2026-12-23 — 664 passed / 2 skipped / 90.16%; Ruff/Pyright/module-size clean; anchors confirmed, no material drift; Phase 8 enrolled in roadmap. Full evidence in [`stages_evidence.md`](stages_evidence.md).
 
 ---
 
@@ -107,7 +109,7 @@ Sequential stages. A stage starts only after the previous gate passes. Phase A (
 
 | Stage | Name | Depends on | Gate |
 | --- | --- | --- | --- |
-| 0 | Baseline & enrollment | Phase 7 close | ⬜ Not started |
+| 0 | Baseline & enrollment | Phase 7 close | ✅ Passed 2026-12-23 |
 | A1 | Display preferences | 0 | ⬜ Not started |
 | A2 | Report view options & export | A1 | ⬜ Not started |
 | A3 | Saved queue views | A1 | ⬜ Not started |

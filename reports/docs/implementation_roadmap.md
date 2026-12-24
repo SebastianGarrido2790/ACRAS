@@ -1,6 +1,6 @@
 # Implementation Roadmap — ACRAS (Agentic Credit Risk & Analysis System)
 
-**Author:** Sebastián Garrido Arévalo · **Date:** 2026-08-28 (rechartered 2026-10-09) · **Status:** Phases 0–7 complete
+**Author:** Sebastián Garrido Arévalo · **Date:** 2026-08-28 (rechartered 2026-10-09) · **Status:** Phases 0–7 complete; Phase 8 planned
 
 ---
 
@@ -165,8 +165,23 @@ It answers: *what major capabilities do we expect to build, in what dependency o
 
 ---
 
+## Phase 8 — Governed Customization & User Preferences 📋 **Planned** (approved 2026-12-23)
+
+**Goal:** Let users tailor how the application is used — presentation preferences freely, execution-relevant choices only through governed, audited profiles.
+
+**Possible capabilities:**
+- Phase A: display preferences (theme, font, density, number format), report view options (persona lens, expand defaults), saved queue views, read-only record export (JSON/CSV) — all browser-local, zero audit impact.
+- Phase B: named threshold profiles (Standard/Strict/Lenient) and certified promoted-model presets, stamped into every audit record with non-default banners (real-portfolio use, auditor transparency — D8-01/D8-02).
+
+**Exit criteria:**
+- Phase A preferences demonstrably never reach the backend; Phase B runs are reproducible from their audit records alone (profile/model/threshold stamped); unpromoted models unselectable; legacy records still reconstruct byte-identically.
+
+**Dependencies:** Phase 7 complete.
+
+---
+
 ## Dependency Order & De-Scope Lever
 
-Phase 0 → 1 → 2 → 3 → 4 → 5 → 6 → 7 is a strictly linear dependency chain: each tier consumes the previous tier's real output rather than a mock, so no phase runs meaningfully in parallel with another.
+Phase 0 → 1 → 2 → 3 → 4 → 5 → 6 → 7 is a strictly linear dependency chain: each tier consumes the previous tier's real output rather than a mock, so no phase runs meaningfully in parallel with another. Phase 8 extends this chain with presentation/governance customization only; it introduces no new tier.
 
 Explicit de-scope lever, decided now rather than under deadline pressure: if the schedule runs long, cut **Phase 6 interface polish first** (degradable to a CLI or notebook-driven path) — never eval rigor (Phase 5) or acceptance criteria (Phase 7).

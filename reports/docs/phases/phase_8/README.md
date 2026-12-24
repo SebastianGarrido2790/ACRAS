@@ -1,6 +1,6 @@
 # ACRAS Phase 8 — Governed Customization & User Preferences
 
-**Status:** Planned 2026-12-23 — not started. Decisions D8-01/D8-02 recorded below; implementation requires owner approval of this plan.
+**Status:** Stage 0 passed 2026-12-23 — Stage A1 not started.
 
 ## Purpose
 

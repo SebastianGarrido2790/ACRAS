@@ -41,11 +41,11 @@
   <h2>Risk summary</h2>
   <dl class="facts summary-facts">
     <dt>{{ tips.tip("PD — probability of default", "Calibrated default probability from the deterministic scoring model. An estimate of risk, never a lending decision by itself.") }}</dt>
-    <dd>{{ '%.6f'|format(report.pd) if report.pd is not none else 'n/a' }}</dd>
+    <dd class="num-value" data-decimal="{{ report.pd if report.pd is not none else '' }}">{{ '%.6f'|format(report.pd) if report.pd is not none else 'n/a' }}</dd>
     <dt>{{ tips.tip("Credit rating", "Letter band derived from the PD by a fixed mapping (AAA strongest, CCC/C weakest). A summary grade for orientation — never a lending decision by itself.") }}</dt>
     <dd>{{ report.credit_rating or 'n/a' }}</dd>
     <dt>{{ tips.tip("Probability of default range (P10 / P50 / P90)", "Simulated range around the PD. The P90 tail is where underwriting surprises live — check it before trusting the midpoint.") }}</dt>
-    <dd>
+    <dd class="num-value" data-decimals="{{ report.pd_band_p10 }} {{ report.pd_band_p50 }} {{ report.pd_band_p90 }}">
       {{ '%.6f'|format(report.pd_band_p10) if report.pd_band_p10 is not none else 'n/a' }}
       /
       {{ '%.6f'|format(report.pd_band_p50) if report.pd_band_p50 is not none else 'n/a' }}
@@ -77,7 +77,7 @@
     <tbody>
       {% for name, value in record.bundle.financial_ratios | dictsort %}
       {% set help = ratio_help.get(name) %}
-      <tr><td>{% if help %}{{ tips.tip(help[0], help[1]) }}{% else %}{{ tips.tip(name, "Deterministic ratio computed from the financial inputs.") }}{% endif %}</td><td>{{ '%.6f'|format(value) }}</td></tr>
+      <tr><td>{% if help %}{{ tips.tip(help[0], help[1]) }}{% else %}{{ tips.tip(name, "Deterministic ratio computed from the financial inputs.") }}{% endif %}</td><td class="num-value" data-decimal="{{ value }}">{{ '%.6f'|format(value) }}</td></tr>
       {% endfor %}
     </tbody>
   </table></div>

@@ -4,6 +4,103 @@
 // so scrollable containers (table wrappers) cannot clip it.
 document.documentElement.classList.add("js-tips");
 
+// Display preferences (Phase 8 A1): browser-local only. Applied early
+// (deferred script in <head>) to avoid a theme flash; never sent upstream.
+const PREFS_KEY = "acras.ui.prefs.v1";
+const PREF_DEFAULTS = { theme: "light", font: "standard", density: "comfortable", numbers: "decimal" };
+
+function loadPrefs() {
+  try {
+    return { ...PREF_DEFAULTS, ...JSON.parse(localStorage.getItem(PREFS_KEY) || "{}") };
+  } catch (error) {
+    return { ...PREF_DEFAULTS };
+  }
+}
+
+let currentPrefs = loadPrefs();
+
+function formatNumbers(mode) {
+  document.querySelectorAll("[data-decimal]").forEach((el) => {
+    if (!el.dataset.original) {
+      el.dataset.original = el.textContent;
+    }
+    const value = parseFloat(el.dataset.decimal);
+    el.textContent = mode === "percent" && !Number.isNaN(value)
+      ? `${(value * 100).toFixed(2)}%`
+      : el.dataset.original;
+  });
+  document.querySelectorAll("[data-decimals]").forEach((el) => {
+    if (!el.dataset.original) {
+      el.dataset.original = el.textContent;
+    }
+    const values = (el.dataset.decimals || "").split(/\s+/).map(Number);
+    el.textContent = mode === "percent" && values.every((v) => !Number.isNaN(v))
+      ? values.map((v) => `${(v * 100).toFixed(2)}%`).join(" / ")
+      : el.dataset.original;
+  });
+}
+
+function applyPrefs(prefs) {
+  currentPrefs = prefs;
+  const root = document.documentElement;
+  root.dataset.theme = prefs.theme;
+  root.dataset.font = prefs.font;
+  root.dataset.density = prefs.density;
+  root.dataset.numbers = prefs.numbers;
+  formatNumbers(prefs.numbers);
+}
+
+applyPrefs(currentPrefs);
+
+function wirePrefs() {
+  const toggle = element("prefs-toggle");
+  const panel = element("display-prefs");
+  if (!toggle || !panel) {
+    return;
+  }
+  const selects = {
+    theme: element("pref-theme"),
+    font: element("pref-font"),
+    density: element("pref-density"),
+    numbers: element("pref-numbers"),
+  };
+  for (const [key, select] of Object.entries(selects)) {
+    if (select) {
+      select.value = currentPrefs[key];
+      select.addEventListener("change", () => {
+        const next = { ...currentPrefs, [key]: select.value };
+        try {
+          localStorage.setItem(PREFS_KEY, JSON.stringify(next));
+        } catch (error) {
+          // Storage unavailable (private mode): prefs apply for this page only.
+        }
+        applyPrefs(next);
+      });
+    }
+  }
+  toggle.addEventListener("click", () => {
+    panel.hidden = !panel.hidden;
+    toggle.setAttribute("aria-expanded", String(!panel.hidden));
+    if (!panel.hidden) {
+      // Keep the panel inside the viewport (header may wrap to the left).
+      const rect = panel.getBoundingClientRect();
+      let shift = 0;
+      if (rect.left < 8) {
+        shift = 8 - rect.left;
+      } else if (rect.right > window.innerWidth - 8) {
+        shift = window.innerWidth - 8 - rect.right;
+      }
+      panel.style.transform = shift ? `translateX(${shift}px)` : "";
+    }
+  });
+  document.addEventListener("click", (event) => {
+    if (!panel.hidden && !event.target.closest(".prefs-wrap")) {
+      panel.hidden = true;
+      toggle.setAttribute("aria-expanded", "false");
+    }
+  });
+}
+
 function hideTip() {
   const popup = element("tip-popup");
   if (popup) {
@@ -366,6 +463,7 @@ function copyRawMarkdown() {
 
 document.addEventListener("DOMContentLoaded", () => {
   wireTips();
+  wirePrefs();
   const dismiss = element("flash-dismiss");
   if (dismiss) {
     dismiss.addEventListener("click", clearFlash);

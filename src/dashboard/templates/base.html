@@ -4,8 +4,8 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{% block title %}ACRAS Risk Dashboard{% endblock %}</title>
-    <link rel="stylesheet" href="/static/styles.css?v=20261223-6">
-    <script src="/static/app.js?v=20261223-4" defer></script>
+    <link rel="stylesheet" href="/static/styles.css?v=20261223-7">
+    <script src="/static/app.js?v=20261223-6" defer></script>
   </head>
   <body>
     <header>
@@ -19,6 +19,24 @@
         <a href="/#about">Who this is for</a>
         <a href="/queue">Escalation queue</a>
       </nav>
+      <div class="prefs-wrap">
+        <button type="button" id="prefs-toggle" class="prefs-button" aria-expanded="false" aria-controls="display-prefs">Display</button>
+        <div id="display-prefs" class="prefs-panel" role="group" aria-label="Display preferences" hidden>
+          <label>Theme
+            <select id="pref-theme"><option value="light">Light</option><option value="dark">Dark</option></select>
+          </label>
+          <label>Font size
+            <select id="pref-font"><option value="standard">Standard</option><option value="small">Small</option><option value="large">Large</option></select>
+          </label>
+          <label>Table density
+            <select id="pref-density"><option value="comfortable">Comfortable</option><option value="compact">Compact</option></select>
+          </label>
+          <label>Numbers
+            <select id="pref-numbers"><option value="decimal">Decimals (0.032)</option><option value="percent">Percentages (3.20%)</option></select>
+          </label>
+          <p class="muted">Saved only in this browser — never sent to the server.</p>
+        </div>
+      </div>
     </header>
 
     <main>

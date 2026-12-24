@@ -17,6 +17,40 @@
   --success: #176347;
 }
 
+/* Display preferences (Phase 8 A1): browser-local only, applied via
+   data-* attributes on <html> by app.js. Never sent to the backend. */
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --ink: #dbe7ee;
+  --muted: #9fb4c0;
+  --line: #33505f;
+  --surface: #16262f;
+  --surface-soft: #1b303c;
+  background-color: #0d1a21;
+}
+html[data-theme="dark"] body { background-color: #0d1a21; }
+html[data-theme="dark"] .markdown { background: #16262f; }
+html[data-theme="dark"] .report-preview { background: #16262f; }
+html[data-font="small"] { font-size: 14px; }
+html[data-font="large"] { font-size: 18.5px; }
+html[data-density="compact"] th, html[data-density="compact"] td { padding: 0.3rem 0.5rem; }
+html[data-density="compact"] .persona { padding: 0.6rem 0.8rem; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+}
+.prefs-wrap { position: relative; }
+.prefs-button {
+  background: var(--surface-soft); color: var(--ink); border: 1px solid var(--line);
+  border-radius: 0.45rem; padding: 0.4rem 0.9rem; font-weight: 700; cursor: pointer;
+}
+.prefs-panel {
+  position: absolute; right: 0; top: calc(100% + 0.5rem); z-index: 60; min-width: 15rem;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 0.55rem;
+  padding: 0.7rem 1rem 0.4rem; box-shadow: 0 8px 24px rgba(20, 41, 56, 0.18);
+}
+.prefs-panel label { display: block; margin: 0.55rem 0; font-weight: 600; }
+.prefs-panel select { display: block; width: 100%; margin-top: 0.25rem; }
+
 * { box-sizing: border-box; }
 
 html {

@@ -1,0 +1,126 @@
+# Phase 8 — Execution Plan: Governed Customization & User Preferences
+
+**Status:** Approved 2026-12-23 (D8-01…D8-05) — Stage 0 not started. **Decisions:** D8-01 real-portfolio use ✅, D8-02 auditor transparency ✅ (see `implementation_plan.md`).
+**Phase Implementation Plan:** [`implementation_plan.md`](implementation_plan.md)
+
+Sequential stages. A stage starts only after the previous gate passes. Phase A (presentation) and Phase B (governed profiles) are strictly ordered: B builds on A’s preference plumbing but never depends on A’s features semantically.
+
+---
+
+## Stage 0 — Baseline Verification & Roadmap Enrollment
+
+**Actions:**
+1. Run full suite + Ruff/Pyright/module-size; record counts (baseline must be ≥659 passed / 90.24% from Phase 7 close, plus post-close UI commits).
+2. Confirm anchors in `implementation_plan.md` §3 against current code; record any drift.
+3. Add Phase 8 section to `implementation_roadmap.md` (planned, dependencies: Phase 7 complete).
+
+**Gate:** baseline green and recorded in `stages_evidence.md` (to be created). ⬜ Not started.
+
+---
+
+## Phase A — Presentation Preferences (browser-local only)
+
+### Stage A1 — Display Preferences
+
+**Actions:**
+1. Add a preferences panel (header menu) with: light/dark theme, font size (S/M/L), table density, PD/ratio formatting (percent vs decimal). Persist to `localStorage` under one versioned key (`acras.ui.prefs.v1`); apply via `data-*` attributes on `<html>`; no request ever carries these values.
+2. Dark theme via CSS variables only (existing palette tokens); respect `prefers-reduced-motion` for transitions.
+3. Falsification: with prefs set, API responses and audit records are byte-identical to defaults (test via TestClient + stored record hash).
+
+**Gate:** prefs survive reload, never reach the backend (asserted), dashboard suites green. ⬜ Not started.
+
+### Stage A2 — Report View Options & Record Export
+
+**Actions:**
+1. Report page: persona-lens filter (All / CRO / Growth / Capital) hiding non-selected persona articles; remember section expand/collapse defaults locally. Default view unchanged.
+2. Read-only export endpoints: `GET /api/v1/runs/{run_id}/export.json` and `.csv` generated from the stored `AuditRecord` only (no recomputation); CSV = flattened summary fields (run, company, status, PD band, divergence, reasons, mode, profile stamp when present).
+3. Update `UI_refresh.md` validation notes with new surface.
+
+**Gate:** export bytes derive solely from stored records (tamper → same fail-closed errors); lens filter is DOM-only (report hash untouched). ⬜ Not started.
+
+### Stage A3 — Saved Queue Views
+
+**Actions:**
+1. Queue: name-and-save current filter+sort to `localStorage`; list/apply/delete saved views; optional company-search text filter (read query over summaries).
+2. Default queue behavior (needs-review filter) unchanged when no saved view is selected.
+
+**Gate:** saved views are browser-local; queue API contract unchanged (additive sort/search params only if needed, backward-compatible defaults). ⬜ Not started.
+
+**Phase A gate:** all A stages pass; no audit-schema, payload, or logic diffs (`git diff` review); full suite green. ⬜ Not started.
+
+---
+
+## Phase B — Governed Execution Profiles (real-portfolio controls)
+
+### Stage B1 — Profile Registry & Configuration
+
+**Actions:**
+1. Draft ADR for named execution profiles + certified model allowlist (three-gate justification); owner acceptance recorded before B2 code.
+2. Add typed registry to config (`params.yaml` + `loader.py`): threshold profiles `standard` (0.50, current default), `strict` (0.35), `lenient` (0.65) — values proposed, owner confirms at ADR acceptance; model presets: allowlist entries `{id, bundle_path, expected model_family/version, brier, auc}` seeded with the current promoted bundle only.
+3. Startup validation (fail-closed): every registered bundle exists, loads, and its metrics match the registry entry exactly; any mismatch refuses startup (dashboard `/health` degraded with category, per existing pattern — never silent fallback to another model).
+
+**Falsification:** tamper one registry metric → startup/health fails closed; register a nonexistent bundle → refused.
+**Gate:** registry loads, defaults reproduce today’s behavior bit-for-bit, ADR accepted. ⬜ Not started.
+
+### Stage B2 — Request & Audit Plumbing
+
+**Actions:**
+1. `AssessmentRequest`: additive optional fields `threshold_profile` / `model_preset` (Literal ids from registry, defaults `standard` / current promoted preset). Frozen/`extra=forbid` preserved; unknown ids → 422.
+2. Orchestrator resolves an *effective copy* of config + scorer per run (threshold override; `InProcessTier1Scorer(bundle_path=…)` for the selected preset). App-default config object is never mutated (tested).
+3. `VersionManifest`: additive profile stamp (profile id, preset id, effective threshold) with safe defaults so **pre-Phase-8 records still parse and reconstruct byte-identically**; `report_sha256` semantics unchanged.
+4. Replay: non-default profile in `offline_replay` fails closed (exact-match inequality → existing 422 path); defaults replay unchanged.
+
+**Falsification:** (a) legacy record fixture reconstructs identically; (b) same request twice with different profiles yields identical records except stamped fields; (c) shared config object unchanged after a profiled run; (d) tampered profiled record still raises `AuditIntegrityError`.
+**Gate:** plumbing tests green incl. legacy reconstruction; no existing record changes hash. ⬜ Not started.
+
+### Stage B3 — Operator UI (transparency-first)
+
+**Actions:**
+1. Assessment form: profile selectors (threshold profile, model preset) with consequence text per option (e.g. “Strict — more cases escalate to human review”; model preset shows family + Brier/AUC). Default selection shown as “Standard (default)”.
+2. Non-default runs carry a persistent banner on form result, report page, trace page, and PDF: “Non-default profile: Strict / model X — recorded in audit trail” (D8-02). Governance disclosure gains additive effective-profile fields; API responses remain backward-compatible.
+3. PDF report shows the effective profile + threshold in the convergence section.
+4. Live mode only: selectors disabled with explanation in offline replay (values locked to standard).
+
+**Gate:** UI tests cover default vs non-default rendering, banner presence, and disabled-in-replay state; accessibility (labels, focus) preserved. ⬜ Not started.
+
+### Stage B4 — Falsification & Acceptance
+
+**Actions:**
+1. Differential test: identical evidence under Standard vs Strict → divergence identical, escalation differs exactly at the threshold boundary, both records truthful and reconstructible.
+2. Negative tests: unknown profile id → 422; unpromoted/unregistered bundle → not selectable via UI or API; replay with non-default profile → 422; registry-metric tamper → startup refusal.
+3. End-to-end browser check at desktop + split-pane widths; screenshots for evidence record.
+4. Full suite + static checks; record counts/coverage.
+
+**Gate:** all falsifications pass; full suite green; no default-profile behavior change (regression vs Phase 7 hashes). ⬜ Not started.
+
+---
+
+## Stage C — Phase Validation & Sign-Off
+
+**Actions:** final full-suite run; ADR consolidation check (B1 ADR accepted and indexed); PIR table in `implementation_plan.md`; `system_design.md` Phase 8 row; roadmap Phase 8 → Complete; runbook “Customization” section (what is local-only vs governed, how to read profile stamps); owner sign-off.
+
+**Gate:** exit criteria evidenced, PIR has no unresolved High findings, owner sign-off recorded. ⬜ Not started.
+
+---
+
+## Stage Index
+
+| Stage | Name | Depends on | Gate |
+| --- | --- | --- | --- |
+| 0 | Baseline & enrollment | Phase 7 close | ⬜ Not started |
+| A1 | Display preferences | 0 | ⬜ Not started |
+| A2 | Report view options & export | A1 | ⬜ Not started |
+| A3 | Saved queue views | A1 | ⬜ Not started |
+| B1 | Profile registry, startup validation, ADR | A gate | ⬜ Not started |
+| B2 | Request/audit plumbing | B1 | ⬜ Not started |
+| B3 | Operator UI & transparency banners | B2 | ⬜ Not started |
+| B4 | Falsification & acceptance | B3 | ⬜ Not started |
+| C | Validation, PIR & sign-off | B4 | ⬜ Not started |
+
+## Global controls
+
+- Stop-the-line on any unexpected failure; preserve evidence before fixing.
+- Presentation prefs (Phase A) must never reach the backend — asserted in tests, not just by convention.
+- Any change to default behavior (Standard profile ≠ today’s hashes) is a stop-and-escalate event.
+- No secrets in config, UI, or audit records; profile registry contains paths/ids/metrics only.
+- Every governed-profile run must answer, from its audit record alone: *which profile, which model, which threshold, and would Standard have decided differently?*

@@ -43,8 +43,19 @@
   <span><span class="dot dot-p50"></span>P50 · {{ '%.2f%%'|format(distribution.band[1] * 100) }}</span>
   <span><span class="dot dot-p90"></span>P90 · {{ '%.2f%%'|format(distribution.band[2] * 100) }}</span>
 </p>
+<p class="muted">
+  <strong>Reading the percentiles:</strong> imagine 10,000 possible futures for this company.
+  <strong>P10</strong> is a calmer future — only 1 in 10 futures came out safer than this.
+  <strong>P50</strong> is the middle future — half were safer, half were riskier.
+  <strong>P90</strong> is a bad future — only 1 in 10 futures were worse than this.
+  If P10 and P90 are close, the estimate is steady. If they are far apart, the future is
+  uncertain and the single PD number hides a wide range of possible outcomes.
+</p>
 {% endif %}
 <p class="muted">
+  Each bar (bin) groups scenarios with similar PDs into one small range slice; its height counts
+  how many of the {{ distribution.n }} futures landed in that slice. The % scale along the bottom
+  is the PD value itself — the right-hand number is the riskiest simulated future&rsquo;s PD.
   Distribution recomputed from the stored PD + seed ({{ distribution.seed }}) at read time.
   {% if band_matches %}Recomputed P10/P50/P90 match the stored band.{% else %}Recomputed percentiles differ from the stored band — treat this chart as indicative.{% endif %}
 </p>

@@ -151,6 +151,8 @@ def test_trace_view_renders_manifest_bounds_and_verify_action(
     assert "Monte Carlo risk distribution" in text
     assert "What the Monte Carlo engine does" in text
     assert "How to read it" in text
+    assert "Reading the percentiles" in text
+    assert "groups scenarios with similar PDs into one small range" in text
     assert "Recomputed P10/P50/P90 match the stored band" in text
     assert "Reviewer prompt version" in text
     assert "Conservative CV Brier (audit)" in text

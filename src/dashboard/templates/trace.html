@@ -93,7 +93,7 @@
     reviewers see; this chart recomputes the full distribution for inspection.
   </p>
   <ul class="read-guide-list">
-    <li><strong>How to read it:</strong> each bar counts scenarios whose PD fell in that range; taller means more likely.</li>
+    <li><strong>How to read it:</strong> each bar (bin) groups scenarios with similar PDs into one small range slice, and its height counts how many of the {{ distribution.n if distribution else 10000 }} futures landed in that slice. The % scale along the bottom is the PD itself — 0.00% at the left is the safest simulated future, and the right-hand % is the riskiest one. Taller bars near the left mean most futures cluster at low PD.</li>
     <li><strong>Width = uncertainty:</strong> a wide spread means the point estimate is fragile; a narrow one means scenarios agree.</li>
     <li><strong>Right tail matters:</strong> P90 is the adverse case the risk reviewer weighs most — a long right tail signals tail risk even when the median looks benign.</li>
   </ul>

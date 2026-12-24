@@ -13,7 +13,7 @@
 | D8-04 | Model selection is an **allowlist of promoted bundles only** (startup-validated against their manifest metrics), never a path/URL picker. | ✅ Owner-approved 2026-12-23 (with plan approval) |
 | D8-05 | Presentation preferences (Phase A) are **browser-local only** (`localStorage`); they are never sent to, or recorded by, the backend. | ✅ Owner-approved 2026-12-23 (with plan approval) |
 | D8-06 | Observability is delivered in **two phases**: post-hoc execution replay first (recorded trace + recomputed Monte Carlo distribution), then true live SSE streaming. Monitoring must never alter outcomes or audit records, and must be labeled truthfully (no synthetic agent logs). | ✅ Owner-decided 2026-12-23 |
-| D8-07 | The Monte Carlo distribution chart appears on the **trace page and the report page/PDF**. | ✅ Owner-decided 2026-12-23 |
+| D8-07 | The Monte Carlo distribution chart appears on the **trace page only** (amended 2026-12-24: removed from report page/PDF per owner direction — decision-support views stay clean; chart geometry redesigned with plot inset and degenerate point-mass rendering). | ✅ Owner-decided 2026-12-23, amended 2026-12-24 |
 
 ## 2. Scope
 

@@ -55,6 +55,7 @@ from src.schemas.evidence_bundle import PDBand
 __all__ = [
     "SimulationConfigError",
     "build_correlation_matrix",
+    "monte_carlo_scenario_pds",
     "run_monte_carlo_simulation",
 ]
 
@@ -163,7 +164,63 @@ def run_monte_carlo_simulation(
         except linalg.LinAlgError as exc:
             raise SimulationConfigError("Correlation matrix must be positive definite.") from exc
 
+    samples = _scenario_pds(pd_value, config, chol)
+
+    if pd_value == 0.0:
+        default_band = np.zeros(3, dtype=float)
+    elif pd_value == 1.0:
+        default_band = np.ones(3, dtype=float)
+    else:
+        default_band = np.percentile(samples, [10, 50, 90], method="weibull")
+
+    band = PDBand(
+        p10=float(default_band[0]),
+        p50=float(default_band[1]),
+        p90=float(default_band[2]),
+    )
+    return band
+
+
+def monte_carlo_scenario_pds(
+    pd: float,
+    config: SimulationConfig,
+    *,
+    correlation_matrix: np.ndarray | None = None,
+) -> np.ndarray:
+    """Return the seeded scenario PD samples behind the P10/P50/P90 band.
+
+    Read-time observability helper (Phase 8 M1): recomputing with the stored
+    PD and the manifest's simulation-config snapshot reproduces the exact
+    samples the original run drew, because the RNG is seed-pinned. The band
+    derived from these samples must equal the stored band (falsifiable).
+    """
+    pd_value = float(pd)
+    if not 0.0 <= pd_value <= 1.0:
+        raise SimulationConfigError(f"pd must be within [0.0, 1.0]; got {pd_value!r}.")
+    if correlation_matrix is None:
+        chol = linalg.cholesky(build_correlation_matrix(config.asset_correlation), lower=True)
+    else:
+        matrix = np.asarray(correlation_matrix, dtype=float)
+        if matrix.shape != (3, 3):
+            raise SimulationConfigError(
+                f"Correlation matrix must be 3x3; got shape {matrix.shape}."
+            )
+        try:
+            chol = linalg.cholesky(matrix, lower=True)
+        except linalg.LinAlgError as exc:
+            raise SimulationConfigError("Correlation matrix must be positive definite.") from exc
+    return _scenario_pds(pd_value, config, chol)
+
+
+def _scenario_pds(
+    pd_value: float, config: SimulationConfig, chol: np.ndarray
+) -> np.ndarray:
+    """Draw seeded scenario PDs. Shared by band computation and read-time replay."""
     n_iterations = int(config.n_iterations)
+    if pd_value == 0.0:
+        return np.zeros(n_iterations, dtype=float)
+    if pd_value == 1.0:
+        return np.ones(n_iterations, dtype=float)
     rng = np.random.default_rng(config.seed)
     innovations = rng.standard_normal((n_iterations, 3))
     correlated = innovations @ chol.T
@@ -172,31 +229,12 @@ def run_monte_carlo_simulation(
     systemic_shock = correlated[:, 0]
     debt_shock = correlated[:, 1]
     haircut_shock = correlated[:, 2]
-
-    # The structural estimate is a weighted blend of systemic and idiosyncratic risk,
-    # mapped through the analytical Vasicek transform so that the empirical percentiles
-    # remain on the probability scale [0, 1] and remain comparable to the benchmark.
     asset_returns = (
         np.sqrt(rho) * systemic_shock
         + np.sqrt(1.0 - rho) * (0.5 * debt_shock + 0.5 * haircut_shock)
     )
-
-    if pd_value == 0.0:
-        default_band = np.zeros(3, dtype=float)
-    elif pd_value == 1.0:
-        default_band = np.ones(3, dtype=float)
-    else:
-        alpha_paths = ndtr(asset_returns)
-        transformed = (
-            float(ndtri(pd_value)) + np.sqrt(rho) * ndtri(alpha_paths)
-        ) / np.sqrt(1.0 - rho)
-        default_band = np.percentile(
-            ndtr(transformed), [10, 50, 90], method="weibull"
-        )
-
-    band = PDBand(
-        p10=float(default_band[0]),
-        p50=float(default_band[1]),
-        p90=float(default_band[2]),
-    )
-    return band
+    alpha_paths = ndtr(asset_returns)
+    transformed = (
+        float(ndtri(pd_value)) + np.sqrt(rho) * ndtri(alpha_paths)
+    ) / np.sqrt(1.0 - rho)
+    return ndtr(transformed)

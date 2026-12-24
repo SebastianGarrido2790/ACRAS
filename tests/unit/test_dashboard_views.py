@@ -147,6 +147,9 @@ def test_trace_view_renders_manifest_bounds_and_verify_action(
     assert response.status_code == 200
     text = response.text
     assert "Version manifest" in text
+    assert "Recorded execution trace" in text
+    assert "Monte Carlo risk distribution" in text
+    assert "Recomputed P10/P50/P90 match the stored band" in text
     assert "Reviewer prompt version" in text
     assert "Conservative CV Brier (audit)" in text
     assert "Bounds" in text

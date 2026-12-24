@@ -1,6 +1,6 @@
 # Phase 8 — Execution Plan: Governed Customization & User Preferences
 
-**Status:** Approved 2026-12-23 (D8-01…D8-05) — Stage 0 ✅ Passed 2026-12-23; Stage A1 not started. **Decisions:** D8-01 real-portfolio use ✅, D8-02 auditor transparency ✅ (see `implementation_plan.md`).
+**Status:** Approved 2026-12-23 (D8-01…D8-05) — Stage 0 ✅ Passed 2026-12-23; Stage A1 ✅ Passed 2026-12-24; Stage A2 not started. **Decisions:** D8-01 real-portfolio use ✅, D8-02 auditor transparency ✅ (see `implementation_plan.md`).
 **Phase Implementation Plan:** [`implementation_plan.md`](implementation_plan.md)
 
 Sequential stages. A stage starts only after the previous gate passes. Phase A (presentation) and Phase B (governed profiles) are strictly ordered: B builds on A’s preference plumbing but never depends on A’s features semantically.
@@ -29,7 +29,9 @@ Sequential stages. A stage starts only after the previous gate passes. Phase A (
 2. Dark theme via CSS variables only (existing palette tokens); respect `prefers-reduced-motion` for transitions.
 3. Falsification: with prefs set, API responses and audit records are byte-identical to defaults (test via TestClient + stored record hash).
 
-**Gate:** prefs survive reload, never reach the backend (asserted), dashboard suites green. ⬜ Not started.
+**Gate:** prefs survive reload, never reach the backend (asserted), dashboard suites green.
+
+**Gate status:** ✅ Passed 2026-12-24 — panel shipped in header with theme/font/density/number prefs persisted to `acras.ui.prefs.v1` (browser-local only, falsified by identical server renders); dark theme via CSS variables, reduced-motion respected; dashboard suites 57 passed. Full evidence in [`stages_evidence.md`](stages_evidence.md).
 
 ### Stage A2 — Report View Options & Record Export
 
@@ -137,14 +139,14 @@ Added 2026-12-23 (D8-06/D8-07): observe the deterministic stages and the three p
 | Stage | Name | Depends on | Gate |
 | --- | --- | --- | --- |
 | 0 | Baseline & enrollment | Phase 7 close | ✅ Passed 2026-12-23 |
-| A1 | Display preferences | 0 | ⬜ Not started |
+| A1 | Display preferences | 0 | ✅ Passed 2026-12-24 |
 | A2 | Report view options & export | A1 | ⬜ Not started |
 | A3 | Saved queue views | A1 | ⬜ Not started |
 | B1 | Profile registry, startup validation, ADR | A gate | ⬜ Not started |
 | B2 | Request/audit plumbing | B1 | ⬜ Not started |
 | B3 | Operator UI & transparency banners | B2 | ⬜ Not started |
 | B4 | Falsification & acceptance | B3 | ⬜ Not started |
-| M1 | Post-hoc execution replay (trace timeline + Monte Carlo chart) | 0 (ahead of A per owner direction) | ⬜ Not started |
+| M1 | Post-hoc execution replay (trace timeline + Monte Carlo chart) | 0 (ahead of A per owner direction) | ✅ Passed 2026-12-24 |
 | M2 | Live SSE streaming (stage-boundary events) | B4 | ⬜ Not started |
 | C | Validation, PIR & sign-off | M2 | ⬜ Not started |
 

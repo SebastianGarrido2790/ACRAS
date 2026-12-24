@@ -1,7 +1,7 @@
 # Phase 8 — Stage Evidence
 
 **Phase:** 8 — Governed Customization & User Preferences
-**Status:** Stage 0 passed 2026-12-23; M1 (post-hoc replay) passed 2026-12-24 ahead of A1–A3 per owner direction — A1 next.
+**Status:** Stage 0 passed 2026-12-23; M1 passed 2026-12-24; A1 passed 2026-12-24 — A2 next.
 **Authority:** `execution_plan.md` controls the stage sequence and gates; this file records observed stage evidence and outcomes.
 
 ---
@@ -11,7 +11,7 @@
 | Stage | Name | Status | Evidence |
 | --- | --- | --- | --- |
 | 0 | Baseline Verification & Roadmap Enrollment | ✅ Passed — 2026-12-23 | This record |
-| A1 | Display Preferences | Not started | — |
+| A1 | Display Preferences | ✅ Passed - 2026-12-24 | This record |
 | A2 | Report View Options & Export | Not started | — |
 | A3 | Saved Queue Views | Not started | — |
 | B1 | Profile Registry, Startup Validation & ADR | Not started | — |
@@ -76,3 +76,30 @@
 ### Gate
 
 Passed 2026-12-24. Numerics unchanged (band equivalence falsified in tests); monitoring is read-time only (audit records untouched); dashboard/simulation tests green (59 combined in focused runs across views/analysis/app/api/security/replay/simulation suites during development; final counts in commit message). A1-A3 remain pending; M2 not started.
+
+---
+
+## Stage A1 - Display Preferences
+
+**Date:** 2026-12-24
+**Baseline:** M1 commits through `0e9f694` plus post-M1 UI follow-ups (trace-only chart, plain-language explanations).
+
+### Changes
+
+| Area | Change |
+| --- | --- |
+| `templates/base.html` | Header Display button + preferences panel (theme, font size, table density, numbers); asset versions bumped |
+| `static/app.js` | `acras.ui.prefs.v1` localStorage load/apply/save via `data-*` on `<html>`; panel toggle with viewport clamp; client-side PD/ratio number formatting (decimal vs percent, band triples) |
+| `static/styles.css` | Dark theme CSS variables, font-size scales, compact density, prefs panel styles, `prefers-reduced-motion` |
+| `templates/run_detail.html` | `data-decimal(s)` hooks on PD, PD band, ratio values for client-side formatting |
+| Tests | `test_display_preferences_are_browser_local`: panel/key shipped statically; server render identical across requests (no prefs channel to backend) |
+
+### Verification (observed)
+
+- Dashboard suites: **57 passed** (views/app/api/security/replay incl. new A1 falsification test); Ruff clean; Pyright 0 errors.
+- Browser (rebuilt via launcher): set Dark/Large/Compact/Percentages -> `localStorage` contains `acras.ui.prefs.v1` JSON; `data-theme=dark` (body bg rgb(13,26,33)), root font 18.5px; report PD renders `0.64%`, band `0.08% / 0.35% / 1.29%`; prefs survive navigation; panel clamped fully in viewport (left 8px) when header wraps.
+- Falsification: prefs exist only in browser JS/localStorage; no request carries them (API/audit paths untouched - git diff limited to templates/static/tests).
+
+### Gate
+
+Passed 2026-12-24. Preferences survive reload, never reach the backend, dashboard suites green. Stage A2 authorized per execution plan.

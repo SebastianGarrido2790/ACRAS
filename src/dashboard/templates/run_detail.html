@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% import "_tips.html" as tips %}
+{% import "_distribution.html" as dist_macro %}
 {% block title %}{{ summary.company_id }} · ACRAS{% endblock %}
 {% block content %}
 <section>
@@ -84,6 +85,9 @@
   {% else %}
   <p class="muted">No financial ratios available.</p>
   {% endif %}
+
+  <h2>Monte Carlo risk distribution</h2>
+  {{ dist_macro.distribution_chart(distribution, band_matches) }}
 
   <h2>Provenance</h2>
   {% set field_help = {

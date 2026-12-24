@@ -67,6 +67,9 @@ th { background: #eef3f5; color: #41565f; font-size: 0.82rem; text-transform: up
 .analyst-note { background: #fff8e6; border-left: 4px solid #d9a514; border-radius: 0.35rem; padding: 0.8rem 1rem; margin-top: 1.4rem; font-size: 0.9rem; }
 .report-foot { display: flex; justify-content: space-between; gap: 1rem; margin-top: 1.2rem; padding-top: 0.6rem; border-top: 1px dashed #b9c8cf; font-size: 0.78rem; color: #5b6b76; }
 .badge-row { margin-top: 0.7rem; }
+.dist-chart { width: 100%; height: auto; display: block; }
+.dist-label { font-size: 12px; font-weight: 700; fill: #41565f; }
+.dist-axis { font-size: 10px; fill: #5b6b76; }
 .badge { display: inline-block; border: 1px solid #dfb0b2; background: #fff1f1; color: #81242d; border-radius: 999px; padding: 0.15rem 0.65rem; font-size: 0.78rem; font-weight: 700; }
 .persona { border: 1px solid #d9e2e6; border-left: 4px solid #5b9e96; border-radius: 0.45rem; padding: 0.7rem 0.9rem; margin: 0.6rem 0; }
 .persona h3 { margin: 0 0 0.3rem; font-size: 0.98rem; }

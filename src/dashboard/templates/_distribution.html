@@ -1,0 +1,30 @@
+{# Monte Carlo distribution chart (Phase 8 M1). Rendered as inline SVG from
+   read-time recomputed scenario samples; presentation attributes only. #}
+{% macro distribution_chart(distribution, band_matches) -%}
+{% if distribution %}
+<svg class="dist-chart" viewBox="0 0 600 190" role="img"
+     aria-label="Monte Carlo probability of default distribution histogram">
+  {% for bar in distribution.bars %}
+  <rect x="{{ bar.left_pct * 6 }}" y="{{ 150 - bar.height_pct * 1.3 }}"
+        width="{{ bar.width_pct * 6 - 1.5 }}" height="{{ bar.height_pct * 1.3 }}"
+        fill="#0b6b7a" opacity="0.85"></rect>
+  {% endfor %}
+  <line x1="{{ distribution.p10_pct * 6 }}" y1="22" x2="{{ distribution.p10_pct * 6 }}" y2="150"
+        stroke="#d9a514" stroke-width="2"></line>
+  <line x1="{{ distribution.p50_pct * 6 }}" y1="22" x2="{{ distribution.p50_pct * 6 }}" y2="150"
+        stroke="#142938" stroke-width="2"></line>
+  <line x1="{{ distribution.p90_pct * 6 }}" y1="22" x2="{{ distribution.p90_pct * 6 }}" y2="150"
+        stroke="#d33a2c" stroke-width="2"></line>
+  <text class="dist-label" x="{{ [distribution.p10_pct * 6, 20] | max }}" y="14">P10</text>
+  <text class="dist-label" x="{{ distribution.p50_pct * 6 }}" y="14" text-anchor="middle">P50</text>
+  <text class="dist-label" x="{{ [distribution.p90_pct * 6, 580] | min }}" y="14" text-anchor="end">P90</text>
+  <text class="dist-axis" x="0" y="168">{{ '%.2f%%'|format(distribution.min * 100) }}</text>
+  <text class="dist-axis" x="600" y="168" text-anchor="end">{{ '%.2f%%'|format(distribution.max * 100) }}</text>
+  <text class="dist-axis" x="300" y="184" text-anchor="middle">Simulated probability of default ({{ distribution.n }} scenarios)</text>
+</svg>
+<p class="muted">
+  Distribution recomputed from the stored PD + seed at read time.
+  {% if band_matches %}Recomputed P10/P50/P90 match the stored band.{% else %}Recomputed percentiles differ from the stored band — treat this chart as indicative.{% endif %}
+</p>
+{% endif %}
+{%- endmacro %}

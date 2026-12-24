@@ -9,9 +9,67 @@ can see at a glance what supports or endangers the credit case.
 
 from __future__ import annotations
 
-from collections.abc import Mapping, Sequence
+from collections.abc import Iterable, Mapping, Sequence
 
-__all__ = ["diagnose_ratios", "strengths_and_alerts"]
+
+def distribution_histogram(
+    samples: Iterable[float], band: tuple[float, float, float], bins: int = 24
+) -> dict[str, object]:
+    """Bin seeded Monte Carlo scenario PDs for display (read-time recompute).
+
+    Returns bar geometry as percentages plus P10/P50/P90 marker positions
+    derived from the *stored* band. Degenerate distributions (all samples
+    equal, e.g. PD 0.0) collapse to a single full-height bar.
+    """
+    values = [float(v) for v in samples]
+    if not values:
+        return {
+            "bars": [],
+            "min": 0.0,
+            "max": 0.0,
+            "p10_pct": 0.0,
+            "p50_pct": 0.0,
+            "p90_pct": 0.0,
+            "band": band,
+        }
+    lo, hi = min(values), max(values)
+    if hi <= lo:
+        # Point mass (e.g. PD 0.0): single low bar so the chart reads as a
+        # degenerate distribution instead of a full-height block.
+        bars = [{"left_pct": 0.0, "width_pct": 100.0, "height_pct": 35.0}]
+        return {
+            "bars": bars, "min": lo, "max": hi,
+            "p10_pct": 0.0, "p50_pct": 0.0, "p90_pct": 0.0, "band": band,
+        }
+    width = (hi - lo) / bins
+    counts = [0] * bins
+    for v in values:
+        idx = min(bins - 1, int((v - lo) / width))
+        counts[idx] += 1
+    peak = max(counts) or 1
+    bars = [
+        {
+            "left_pct": i * 100.0 / bins,
+            "width_pct": 100.0 / bins,
+            "height_pct": count * 100.0 / peak,
+        }
+        for i, count in enumerate(counts)
+    ]
+
+    def _pct(x: float) -> float:
+        return max(0.0, min(100.0, (x - lo) / (hi - lo) * 100.0))
+
+    return {
+        "bars": bars,
+        "min": lo,
+        "max": hi,
+        "p10_pct": _pct(band[0]),
+        "p50_pct": _pct(band[1]),
+        "p90_pct": _pct(band[2]),
+        "band": band,
+    }
+
+__all__ = ["diagnose_ratios", "distribution_histogram", "strengths_and_alerts"]
 
 # (strong_at_or_above, weak_below) per ratio; margins are fractions.
 _THRESHOLDS: dict[str, tuple[float, float]] = {

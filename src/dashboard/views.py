@@ -18,6 +18,7 @@ from __future__ import annotations
 from collections.abc import Sequence
 from typing import cast
 
+import numpy as np
 from fastapi import APIRouter, Request
 from fastapi.responses import HTMLResponse
 from fastapi.templating import Jinja2Templates
@@ -28,8 +29,13 @@ from src.assessment.reconstruct import reconstruct_report
 from src.dashboard.dependencies import DashboardDependencies
 from src.dashboard.governance import OFFLINE_REPLAY_BADGE, mode_badge
 from src.dashboard.records import RUN_FILTERS, RunFilter, list_records, record_summary
-from src.dashboard.report_analysis import diagnose_ratios, strengths_and_alerts
+from src.dashboard.report_analysis import (
+    diagnose_ratios,
+    distribution_histogram,
+    strengths_and_alerts,
+)
 from src.schemas.evidence_bundle import ACCOUNTING_PROFILE_KEYS
+from src.tier2_simulation.engine import monte_carlo_scenario_pds
 
 router = APIRouter(tags=["views"])
 
@@ -55,6 +61,71 @@ def _replay_notice(records: Sequence[AuditRecord]) -> str | None:
     ):
         return OFFLINE_REPLAY_BADGE
     return None
+
+
+def _distribution_context(record: AuditRecord) -> dict[str, object]:
+    """Recompute the seeded Monte Carlo distribution at read time (M1).
+
+    Uses the manifest's stored simulation snapshot, so recomputation must
+    reproduce the stored band exactly — surfaced as `band_matches` for the
+    template to display honestly instead of assuming it.
+    """
+    bundle = record.bundle
+    if bundle.pd is None or bundle.pd_band is None:
+        return {"distribution": None, "band_matches": None}
+    samples = monte_carlo_scenario_pds(bundle.pd, record.versions.simulation)
+    recomputed = np.percentile(samples, [10, 50, 90], method="weibull")
+    stored = (bundle.pd_band.p10, bundle.pd_band.p50, bundle.pd_band.p90)
+    matches = all(abs(float(a) - float(b)) <= 1e-9 for a, b in zip(recomputed, stored, strict=True))
+    histogram = distribution_histogram(samples, stored)
+    histogram["n"] = int(record.versions.simulation.n_iterations)
+    return {"distribution": histogram, "band_matches": matches}
+
+
+def _timeline_context(record: AuditRecord) -> dict[str, object]:
+    """Parallel persona lanes from recorded attempt latencies (M1).
+
+    Attempt start times are not recorded, so lanes show durations only —
+    never a fabricated shared wall-clock origin.
+    """
+    lanes: list[dict[str, object]] = []
+    max_total = 1.0
+    for result in record.trace.persona_results:
+        attempts = []
+        total = 0.0
+        for attempt in result.attempts:
+            latency = float(attempt.latency_ms or 0.0)
+            total += latency
+            attempts.append(
+                {
+                    "attempt": attempt.attempt,
+                    "latency_ms": latency,
+                    "width_pct": 0.0,
+                    "provider": attempt.provider,
+                    "model": attempt.model,
+                    "fallback_used": attempt.fallback_used,
+                }
+            )
+        lanes.append(
+            {
+                "persona": result.persona,
+                "attempts": attempts,
+                "total_ms": total,
+                "repair_used": result.repair_used,
+                "failure_reason": result.failure_reason.value if result.failure_reason else None,
+                "recommendation": (
+                    result.verdict.recommendation if result.verdict is not None else None
+                ),
+            }
+        )
+        max_total = max(max_total, total)
+    for lane in lanes:
+        offset = 0.0
+        for attempt in lane["attempts"]:  # type: ignore[attr-defined]
+            attempt["x_pct"] = offset / max_total * 100.0
+            offset += attempt["latency_ms"]
+            attempt["width_pct"] = max(1.5, attempt["latency_ms"] / max_total * 100.0)
+    return {"timeline_lanes": lanes, "trace_elapsed_s": record.trace.bounds.elapsed_s}
 
 
 def _error_page(
@@ -144,6 +215,7 @@ def run_detail(run_id: str, request: Request) -> HTMLResponse:
             "report": report,
             "mode_badge": mode_badge(record.execution_mode),
             "replay_notice": _replay_notice([record]),
+            **_distribution_context(record),
         },
     )
 
@@ -193,6 +265,7 @@ def run_pdf(run_id: str, request: Request) -> HTMLResponse:
             "panel_class": panel_class,
             "gauge_bucket": gauge_bucket,
             "preview": request.query_params.get("preview") == "1",
+            **_distribution_context(record),
         },
     )
     # Allow same-origin embedding only (report preview iframe on the detail
@@ -221,5 +294,7 @@ def run_trace(run_id: str, request: Request) -> HTMLResponse:
             "summary": record_summary(record),
             "mode_badge": mode_badge(record.execution_mode),
             "replay_notice": _replay_notice([record]),
+            **_distribution_context(record),
+            **_timeline_context(record),
         },
     )

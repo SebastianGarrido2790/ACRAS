@@ -1,11 +1,12 @@
 {% import "_tips.html" as tips %}
+{% import "_distribution.html" as dist_macro %}
 <!doctype html>
 <html lang="en">
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Credit Risk Report · {{ summary.company_id }} · ACRAS</title>
-    <link rel="stylesheet" href="/static/report.css?v=20261223-1">
+    <link rel="stylesheet" href="/static/report.css?v=20261223-2">
     <script src="/static/print.js" defer></script>
   </head>
   <body>
@@ -117,6 +118,9 @@
         </aside>
         {% endif %}
       </div>
+
+      <h2>Monte Carlo risk distribution</h2>
+      {{ dist_macro.distribution_chart(distribution, band_matches) }}
 
       <div class="two-col">
         <div>

@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% import "_tips.html" as tips %}
+{% import "_distribution.html" as dist_macro %}
 {% block title %}Trace · {{ summary.company_id }}{% endblock %}
 {% block content %}
 <section>
@@ -44,6 +45,46 @@
     <dt>Simulation snapshot</dt>
     <dd>{{ record.versions.simulation }}</dd>
   </dl>
+
+  <h2>Recorded execution trace</h2>
+  <p class="muted">
+    Deterministic stages ran first (scoring model, then Monte Carlo simulation).
+    The three reviewers then ran <strong>in parallel</strong> — lanes below show each
+    persona&rsquo;s recorded attempt latencies; attempt start times are not recorded,
+    so lanes share no wall-clock origin. Total elapsed {{ '%.2f'|format(trace_elapsed_s) }}s.
+  </p>
+  <svg class="dist-chart" viewBox="0 0 600 {{ timeline_lanes | length * 34 + 8 }}" role="img"
+       aria-label="Recorded persona attempt latencies by reviewer lane">
+    {% for lane in timeline_lanes %}
+    {% set y = loop.index0 * 34 + 4 %}
+    <text class="dist-label" x="0" y="{{ y + 15 }}">{{ lane.persona | upper }}</text>
+    {% for attempt in lane.attempts %}
+    <rect x="{{ 70 + attempt.x_pct * 5.1 }}" y="{{ y }}" width="{{ attempt.width_pct * 5.1 - 2 }}"
+          height="20" rx="3" fill="{{ '#d9a514' if attempt.fallback_used else '#0b6b7a' }}" opacity="0.88">
+      <title>Attempt {{ attempt.attempt }} · {{ '%.0f'|format(attempt.latency_ms) }} ms · {{ attempt.provider or '—' }}/{{ attempt.model or '—' }}{% if attempt.fallback_used %} · fallback{% endif %}</title>
+    </rect>
+    {% endfor %}
+    <text class="dist-axis" x="{{ 76 + lane.total_ms }}" y="{{ y + 15 }}" visibility="hidden">{{ lane.total_ms }}</text>
+    {% endfor %}
+  </svg>
+  <ul class="lane-list">
+    {% for lane in timeline_lanes %}
+    <li>
+      <strong>{{ lane.persona | upper }}</strong> —
+      {% if lane.recommendation %}verdict: {{ lane.recommendation }}{% elif lane.failure_reason %}failed: {{ lane.failure_reason }}{% else %}no verdict{% endif %}
+      · total {{ '%.0f'|format(lane.total_ms) }} ms
+      {% if lane.repair_used %}· repair used{% endif %}
+      {% for attempt in lane.attempts %}
+      <br>Attempt {{ attempt.attempt }}: {{ '%.0f'|format(attempt.latency_ms) }} ms
+      · {{ attempt.provider or '—' }}/{{ attempt.model or '—' }}
+      {% if attempt.fallback_used %}· <span class="pill pill-moderate">fallback</span>{% endif %}
+      {% endfor %}
+    </li>
+    {% endfor %}
+  </ul>
+
+  <h2>Monte Carlo risk distribution</h2>
+  {{ dist_macro.distribution_chart(distribution, band_matches) }}
 
   <h2>Bounds</h2>
   {% set bounds = record.trace.bounds %}

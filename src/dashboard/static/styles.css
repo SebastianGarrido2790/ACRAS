@@ -155,6 +155,11 @@ code { overflow-wrap: anywhere; color: #284758; }
 .dist-chart { width: 100%; height: auto; display: block; }
 .dist-label { font-size: 12px; font-weight: 700; fill: #41565f; }
 .dist-axis { font-size: 10px; fill: #5b6b76; }
+.dist-legend { display: flex; flex-wrap: wrap; gap: 0.4rem 1.4rem; font-size: 0.9rem; margin: 0.3rem 0 0.6rem; }
+.dist-legend .dot { display: inline-block; width: 0.65rem; height: 0.65rem; border-radius: 50%; margin-right: 0.35rem; }
+.dot-p10 { background: #d9a514; }
+.dot-p50 { background: #142938; }
+.dot-p90 { background: #d33a2c; }
 .lane-list { line-height: 1.5; }
 .raw-markdown { margin-top: 0.8rem; }
 .raw-markdown summary { cursor: pointer; color: #145d78; font-weight: 600; }

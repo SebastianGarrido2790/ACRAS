@@ -1,5 +1,4 @@
 {% import "_tips.html" as tips %}
-{% import "_distribution.html" as dist_macro %}
 <!doctype html>
 <html lang="en">
   <head>
@@ -118,9 +117,6 @@
         </aside>
         {% endif %}
       </div>
-
-      <h2>Monte Carlo risk distribution</h2>
-      {{ dist_macro.distribution_chart(distribution, band_matches) }}
 
       <div class="two-col">
         <div>

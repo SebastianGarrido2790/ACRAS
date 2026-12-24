@@ -79,6 +79,7 @@ def _distribution_context(record: AuditRecord) -> dict[str, object]:
     matches = all(abs(float(a) - float(b)) <= 1e-9 for a, b in zip(recomputed, stored, strict=True))
     histogram = distribution_histogram(samples, stored)
     histogram["n"] = int(record.versions.simulation.n_iterations)
+    histogram["seed"] = int(record.versions.simulation.seed)
     return {"distribution": histogram, "band_matches": matches}
 
 
@@ -215,7 +216,6 @@ def run_detail(run_id: str, request: Request) -> HTMLResponse:
             "report": report,
             "mode_badge": mode_badge(record.execution_mode),
             "replay_notice": _replay_notice([record]),
-            **_distribution_context(record),
         },
     )
 
@@ -265,7 +265,6 @@ def run_pdf(run_id: str, request: Request) -> HTMLResponse:
             "panel_class": panel_class,
             "gauge_bucket": gauge_bucket,
             "preview": request.query_params.get("preview") == "1",
-            **_distribution_context(record),
         },
     )
     # Allow same-origin embedding only (report preview iframe on the detail

@@ -84,6 +84,19 @@
   </ul>
 
   <h2>Monte Carlo risk distribution</h2>
+  <p>
+    <strong>What the Monte Carlo engine does:</strong> the scoring model produces a single
+    default-probability (PD) estimate. The simulation then stress-tests that estimate across
+    {{ distribution.n if distribution else 10000 }} seeded futures (seed {{ distribution.seed if distribution else "—" }}) :
+    each future applies correlated shocks — economy-wide, debt-service, and collateral — and
+    converts them into a scenario PD. Only the P10/P50/P90 band is stored in the evidence the
+    reviewers see; this chart recomputes the full distribution for inspection.
+  </p>
+  <ul class="read-guide-list">
+    <li><strong>How to read it:</strong> each bar counts scenarios whose PD fell in that range; taller means more likely.</li>
+    <li><strong>Width = uncertainty:</strong> a wide spread means the point estimate is fragile; a narrow one means scenarios agree.</li>
+    <li><strong>Right tail matters:</strong> P90 is the adverse case the risk reviewer weighs most — a long right tail signals tail risk even when the median looks benign.</li>
+  </ul>
   {{ dist_macro.distribution_chart(distribution, band_matches) }}
 
   <h2>Bounds</h2>

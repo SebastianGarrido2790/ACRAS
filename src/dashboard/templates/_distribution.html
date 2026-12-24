@@ -1,29 +1,51 @@
-{# Monte Carlo distribution chart (Phase 8 M1). Rendered as inline SVG from
-   read-time recomputed scenario samples; presentation attributes only. #}
+{# Monte Carlo distribution chart (Phase 8 M1, trace page only per owner
+   direction 2026-12-24). Inline SVG with a padded plot inset so bars never
+   clip at the edges; percentile values live in a legend row below the chart
+   (marker labels collide when the distribution is compressed at the left).
+   Degenerate distributions (min == max, e.g. PD 0.0) render as a single
+   point-mass bar at the value, without percentile markers. #}
 {% macro distribution_chart(distribution, band_matches) -%}
 {% if distribution %}
+{% set x0 = 30 %}
+{% set pw = 540 %}
 <svg class="dist-chart" viewBox="0 0 600 190" role="img"
      aria-label="Monte Carlo probability of default distribution histogram">
+  {% if distribution.min == distribution.max %}
+  <rect x="{{ x0 + distribution.p50_pct * pw / 100 - 14 }}" y="105" width="28" height="45"
+        fill="#0b6b7a" opacity="0.9"></rect>
+  <text class="dist-label" x="{{ [x0 + distribution.p50_pct * pw / 100, 120] | max }}" y="95" text-anchor="middle">
+    All {{ distribution.n }} scenarios at {{ '%.2f%%'|format(distribution.min * 100) }} PD
+  </text>
+  {% else %}
   {% for bar in distribution.bars %}
-  <rect x="{{ bar.left_pct * 6 }}" y="{{ 150 - bar.height_pct * 1.3 }}"
-        width="{{ bar.width_pct * 6 - 1.5 }}" height="{{ bar.height_pct * 1.3 }}"
+  <rect x="{{ x0 + bar.left_pct * pw / 100 }}" y="{{ 150 - bar.height_pct * 1.3 }}"
+        width="{{ bar.width_pct * pw / 100 - 1.5 }}" height="{{ bar.height_pct * 1.3 }}"
         fill="#0b6b7a" opacity="0.85"></rect>
   {% endfor %}
-  <line x1="{{ distribution.p10_pct * 6 }}" y1="22" x2="{{ distribution.p10_pct * 6 }}" y2="150"
+  {% endif %}
+  <line x1="{{ x0 }}" y1="150" x2="{{ x0 + pw }}" y2="150" stroke="#b9c8cf" stroke-width="1"></line>
+  {% if distribution.min != distribution.max %}
+  <line x1="{{ x0 + distribution.p10_pct * pw / 100 }}" y1="30" x2="{{ x0 + distribution.p10_pct * pw / 100 }}" y2="150"
         stroke="#d9a514" stroke-width="2"></line>
-  <line x1="{{ distribution.p50_pct * 6 }}" y1="22" x2="{{ distribution.p50_pct * 6 }}" y2="150"
+  <line x1="{{ x0 + distribution.p50_pct * pw / 100 }}" y1="30" x2="{{ x0 + distribution.p50_pct * pw / 100 }}" y2="150"
         stroke="#142938" stroke-width="2"></line>
-  <line x1="{{ distribution.p90_pct * 6 }}" y1="22" x2="{{ distribution.p90_pct * 6 }}" y2="150"
+  <line x1="{{ x0 + distribution.p90_pct * pw / 100 }}" y1="30" x2="{{ x0 + distribution.p90_pct * pw / 100 }}" y2="150"
         stroke="#d33a2c" stroke-width="2"></line>
-  <text class="dist-label" x="{{ [distribution.p10_pct * 6, 20] | max }}" y="14">P10</text>
-  <text class="dist-label" x="{{ distribution.p50_pct * 6 }}" y="14" text-anchor="middle">P50</text>
-  <text class="dist-label" x="{{ [distribution.p90_pct * 6, 580] | min }}" y="14" text-anchor="end">P90</text>
-  <text class="dist-axis" x="0" y="168">{{ '%.2f%%'|format(distribution.min * 100) }}</text>
-  <text class="dist-axis" x="600" y="168" text-anchor="end">{{ '%.2f%%'|format(distribution.max * 100) }}</text>
+  {% endif %}
+  <text class="dist-axis" x="12" y="85" text-anchor="middle" transform="rotate(-90 12 85)">Scenarios per bin</text>
+  <text class="dist-axis" x="{{ x0 }}" y="166">{{ '%.2f%%'|format(distribution.min * 100) }}</text>
+  <text class="dist-axis" x="{{ x0 + pw }}" y="166" text-anchor="end">{{ '%.2f%%'|format(distribution.max * 100) }}</text>
   <text class="dist-axis" x="300" y="184" text-anchor="middle">Simulated probability of default ({{ distribution.n }} scenarios)</text>
 </svg>
+{% if distribution.min != distribution.max %}
+<p class="dist-legend">
+  <span><span class="dot dot-p10"></span>P10 · {{ '%.2f%%'|format(distribution.band[0] * 100) }}</span>
+  <span><span class="dot dot-p50"></span>P50 · {{ '%.2f%%'|format(distribution.band[1] * 100) }}</span>
+  <span><span class="dot dot-p90"></span>P90 · {{ '%.2f%%'|format(distribution.band[2] * 100) }}</span>
+</p>
+{% endif %}
 <p class="muted">
-  Distribution recomputed from the stored PD + seed at read time.
+  Distribution recomputed from the stored PD + seed ({{ distribution.seed }}) at read time.
   {% if band_matches %}Recomputed P10/P50/P90 match the stored band.{% else %}Recomputed percentiles differ from the stored band — treat this chart as indicative.{% endif %}
 </p>
 {% endif %}

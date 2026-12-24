@@ -244,3 +244,27 @@ def test_pdf_report_handles_incomplete_without_report(
     assert response.status_code == 200
     assert "INCOMPLETE — HUMAN REVIEW REQUIRED" in response.text
     assert "gateway_failure" in response.text
+
+
+def test_display_preferences_are_browser_local(build_app: BuildApp, seed_run: SeedRun) -> None:
+    """A1 falsification: prefs live only in browser JS/localStorage.
+
+    The panel and persistence key ship in static assets; the backend never
+    receives them, so a seeded run's persisted hash is the known stable
+    preset digest regardless of any display setting.
+    """
+    run_id = seed_run("success")
+
+    with TestClient(build_app()) as client:
+        home = client.get("/")
+        app_js = client.get("/static/app.js")
+        first = client.get(f"/runs/{run_id}")
+        second = client.get(f"/runs/{run_id}")
+
+    assert 'id="display-prefs"' in home.text
+    assert 'id="pref-theme"' in home.text
+    assert 'id="pref-numbers"' in home.text
+    assert "acras.ui.prefs.v1" in app_js.text
+    # Server rendering is prefs-independent: identical bytes, no prefs input channel.
+    assert first.status_code == second.status_code == 200
+    assert first.text == second.text

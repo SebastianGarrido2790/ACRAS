@@ -1,6 +1,6 @@
 # Phase 8 — Execution Plan: Governed Customization & User Preferences
 
-**Status:** Approved 2026-12-23 (D8-01…D8-05) — Stage 0 ✅ Passed 2026-12-23; Stage A1 ✅ Passed 2026-12-24; Stage A2 not started. **Decisions:** D8-01 real-portfolio use ✅, D8-02 auditor transparency ✅ (see `implementation_plan.md`).
+**Status:** Approved 2026-12-23 (D8-01…D8-05) — Stage 0 ✅ Passed 2026-12-23; Stage A1 ✅ Passed 2026-12-24; Stage A2 ✅ Passed 2026-12-26; Stage A3 not started. **Decisions:** D8-01 real-portfolio use ✅, D8-02 auditor transparency ✅ (see `implementation_plan.md`).
 **Phase Implementation Plan:** [`implementation_plan.md`](implementation_plan.md)
 
 Sequential stages. A stage starts only after the previous gate passes. Phase A (presentation) and Phase B (governed profiles) are strictly ordered: B builds on A’s preference plumbing but never depends on A’s features semantically.
@@ -40,7 +40,7 @@ Sequential stages. A stage starts only after the previous gate passes. Phase A (
 2. Read-only export endpoints: `GET /api/v1/runs/{run_id}/export.json` and `.csv` generated from the stored `AuditRecord` only (no recomputation); CSV = flattened summary fields (run, company, status, PD band, divergence, reasons, mode, profile stamp when present).
 3. Update `UI_refresh.md` validation notes with new surface.
 
-**Gate:** export bytes derive solely from stored records (tamper → same fail-closed errors); lens filter is DOM-only (report hash untouched). ⬜ Not started.
+**Gate:** export bytes derive solely from stored records (tamper → same fail-closed errors); lens filter is DOM-only (report hash untouched). ✅ Passed 2026-12-26 — exports from stored record only (digest-verified reads), lens/expand browser-local; 58 dashboard tests passed. Full evidence in stages_evidence.md.
 
 ### Stage A3 — Saved Queue Views
 
@@ -140,7 +140,7 @@ Added 2026-12-23 (D8-06/D8-07): observe the deterministic stages and the three p
 | --- | --- | --- | --- |
 | 0 | Baseline & enrollment | Phase 7 close | ✅ Passed 2026-12-23 |
 | A1 | Display preferences | 0 | ✅ Passed 2026-12-24 |
-| A2 | Report view options & export | A1 | ⬜ Not started |
+| A2 | Report view options & export | A1 | ✅ Passed 2026-12-26 |
 | A3 | Saved queue views | A1 | ⬜ Not started |
 | B1 | Profile registry, startup validation, ADR | A gate | ⬜ Not started |
 | B2 | Request/audit plumbing | B1 | ⬜ Not started |

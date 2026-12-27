@@ -1,7 +1,7 @@
 # Phase 8 — Stage Evidence
 
 **Phase:** 8 — Governed Customization & User Preferences
-**Status:** Stage 0 passed 2026-12-23; M1 passed 2026-12-24; A1 passed 2026-12-24 — A2 next.
+**Status:** Stage 0 passed 2026-12-23; M1 passed 2026-12-24; A1 passed 2026-12-24; A2 passed 2026-12-26 - A3 next.
 **Authority:** `execution_plan.md` controls the stage sequence and gates; this file records observed stage evidence and outcomes.
 
 ---
@@ -103,3 +103,35 @@ Passed 2026-12-24. Numerics unchanged (band equivalence falsified in tests); mon
 ### Gate
 
 Passed 2026-12-24. Preferences survive reload, never reach the backend, dashboard suites green. Stage A2 authorized per execution plan.
+
+---
+
+## Stage A2 - Report View Options & Record Export
+
+**Date:** 2026-12-26
+**Baseline:** Stage A1 at commit `f4104e3` plus post-A1 UI follow-ups pushed through `062b3e4`.
+
+### Changes
+
+| Area | Change |
+| --- | --- |
+| `src/dashboard/exports.py` (new) | `record_to_json` (canonical sorted compact serialization of stored record) and `record_to_csv` (flattened single-row summary: run/company/rating/PD band/status/divergence/reasons/mode/badge/sha). Derived solely from stored `AuditRecord`; reads go through digest-verifying `AuditStore.get`, reconstruction still fail-closed. |
+| `src/dashboard/api.py` | `GET /api/v1/runs/{run_id}/export.json` and `/export.csv` download routes (attachment disposition); unknown run -> existing 404 handler. |
+| `templates/run_detail.html` | Persona-lens controls (All/CRO/Growth/Capital), `data-persona` on persona articles, expand-sections-by-default checkbox above the deterministic report preview. |
+| `static/app.js` | `wireReportView`: lens filter (DOM-only), persisted in prefs (`lens`, `expandSections`); raw-Markdown details open follows the toggle. |
+| `static/styles.css` | Lens button styles (active pill), hidden persona articles. |
+| Tests | Export JSON/CSV content + headers + 404; lens/expand markup assertions. |
+
+### Verification (observed)
+
+- Dashboard suites: **58 passed** (views/app/api/security/replay incl. export test); Ruff clean; Pyright 0 errors.
+- Live (rebuilt via launcher): CSV row for run `ab0e63b1...` carries rating AAA, band, divergence 0.0165, sha a8fa1e71...; export.json HTTP 200.
+- Browser lens test: CRO lens hides Growth+Capital (visible CRO only), All restores all three; expand toggle opens/closes raw Markdown details and persists to localStorage. Report hash untouched (DOM-only filtering).
+
+### Out-of-scope observations (not fixed in A2)
+
+- Dark theme (A1) has contrast defects visible in screenshots: `h1` company name and `.read-guide` heading render near-invisible (dark text on dark surface), and `.tip` dotted terms in guide text are low-contrast. Recommend a small A1 polish commit (explicit dark-mode overrides for headings/guide/tip) before Phase B UI work depends on it.
+
+### Gate
+
+Passed 2026-12-26. Exports derive solely from stored records; lens is DOM-only; suites green. Stage A3 authorized per execution plan.

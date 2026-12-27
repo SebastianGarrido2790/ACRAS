@@ -461,9 +461,62 @@ function copyRawMarkdown() {
   }
 }
 
+function wireReportView() {
+  const buttons = document.querySelectorAll(".lens-btn");
+  if (!buttons.length) {
+    return;
+  }
+  const personas = document.querySelectorAll(".persona[data-persona]");
+  const applyLens = (lens) => {
+    buttons.forEach((btn) =>
+      btn.classList.toggle("active", btn.dataset.lens === lens)
+    );
+    personas.forEach((article) => {
+      article.hidden = lens !== "all" && article.dataset.persona !== lens;
+    });
+    try {
+      const prefs = loadPrefs();
+      localStorage.setItem(
+        PREFS_KEY,
+        JSON.stringify({ ...prefs, lens })
+      );
+    } catch (error) {
+      // Storage unavailable: lens applies to this page only.
+    }
+  };
+  buttons.forEach((btn) =>
+    btn.addEventListener("click", () => applyLens(btn.dataset.lens))
+  );
+  const saved = loadPrefs().lens;
+  if (saved && saved !== "all") {
+    applyLens(saved);
+  } else {
+    applyLens("all");
+  }
+
+  const expandToggle = element("expand-default");
+  const rawDetails = document.querySelector(".raw-markdown");
+  if (expandToggle && rawDetails) {
+    expandToggle.checked = loadPrefs().expandSections === true;
+    rawDetails.open = expandToggle.checked;
+    expandToggle.addEventListener("change", () => {
+      rawDetails.open = expandToggle.checked;
+      try {
+        localStorage.setItem(
+          PREFS_KEY,
+          JSON.stringify({ ...loadPrefs(), expandSections: expandToggle.checked })
+        );
+      } catch (error) {
+        // Storage unavailable: applies to this page only.
+      }
+    });
+  }
+}
+
 document.addEventListener("DOMContentLoaded", () => {
   wireTips();
   wirePrefs();
+  wireReportView();
   const dismiss = element("flash-dismiss");
   if (dismiss) {
     dismiss.addEventListener("click", clearFlash);

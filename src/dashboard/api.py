@@ -21,7 +21,7 @@ import logging
 from typing import Annotated, cast
 
 from fastapi import APIRouter, Query, Request
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, Response
 
 from src.assessment.audit_store import AuditStore
 from src.assessment.models import AssessmentRequest
@@ -31,6 +31,7 @@ from src.dashboard.dependencies import (
     DashboardDependencies,
     GatewayNotConfiguredError,
 )
+from src.dashboard.exports import record_to_csv, record_to_json
 from src.dashboard.governance import governance_disclosure
 from src.dashboard.records import RunFilter, list_records, record_summary
 from src.dashboard.replay import ReplayProfileError
@@ -181,6 +182,32 @@ def get_trace(run_id: str, request: Request) -> TraceResponse:
     return TraceResponse(
         record=record,
         governance=governance_disclosure(dependencies.config),
+    )
+
+
+@router.get("/runs/{run_id}/export.json")
+def export_run_json(run_id: str, request: Request) -> Response:
+    """Download the stored audit record as canonical JSON (read-only)."""
+    record = _store(_dependencies(request)).get(run_id)
+    return Response(
+        content=record_to_json(record),
+        media_type="application/json",
+        headers={
+            "Content-Disposition": f'attachment; filename="acras-run-{run_id}.json"'
+        },
+    )
+
+
+@router.get("/runs/{run_id}/export.csv")
+def export_run_csv(run_id: str, request: Request) -> Response:
+    """Download flattened run summary fields as CSV (read-only)."""
+    record = _store(_dependencies(request)).get(run_id)
+    return Response(
+        content=record_to_csv(record),
+        media_type="text/csv",
+        headers={
+            "Content-Disposition": f'attachment; filename="acras-run-{run_id}.csv"'
+        },
     )
 
 

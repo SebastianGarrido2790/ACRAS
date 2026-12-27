@@ -191,6 +191,13 @@ code { overflow-wrap: anywhere; color: #284758; }
 .dist-axis { font-size: 10px; fill: #5b6b76; }
 .dist-legend { display: flex; flex-wrap: wrap; gap: 0.4rem 1.4rem; font-size: 0.9rem; margin: 0.3rem 0 0.6rem; }
 .dist-legend .dot { display: inline-block; width: 0.65rem; height: 0.65rem; border-radius: 50%; margin-right: 0.35rem; }
+.lens-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; margin: 1rem 0 0.4rem; }
+.lens-btn {
+  background: var(--surface-soft); color: var(--ink); border: 1px solid var(--line);
+  border-radius: 999px; padding: 0.25rem 0.85rem; font-weight: 700; cursor: pointer;
+}
+.lens-btn.active { background: #0b6b7a; border-color: #0b6b7a; color: #ffffff; }
+.persona[hidden] { display: none !important; }
 .dot-p10 { background: #d9a514; }
 .dot-p50 { background: #142938; }
 .dot-p90 { background: #d33a2c; }

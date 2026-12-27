@@ -129,9 +129,17 @@
   <p class="muted">No escalation reasons. This is a convergence state, not loan approval.</p>
   {% endif %}
 
+  <div class="lens-controls" role="group" aria-label="Persona lens">
+    <span class="muted">Show reviewer:</span>
+    <button type="button" class="lens-btn" data-lens="all">All</button>
+    <button type="button" class="lens-btn" data-lens="cro">CRO</button>
+    <button type="button" class="lens-btn" data-lens="growth">Growth</button>
+    <button type="button" class="lens-btn" data-lens="capital">Capital</button>
+  </div>
+
   <h2>Persona interpretations</h2>
   {% for block in report.personas %}
-  <article class="persona">
+  <article class="persona" data-persona="{{ block.persona }}">
     <h3>{{ block.label }} — {{ block.recommendation }}</h3>
     <p class="muted">
       {{ tips.tip("lean", "Overall tilt of this reviewer's verdict: -1 leans reject, 0 is neutral, +1 leans approve. Divergence compares these leans across reviewers.") }} {{ '%.6f'|format(block.lean) }} · {{ tips.tip("confidence", "This reviewer's self-reported confidence in its verdict (0–1). Persistent low confidence is an escalation signal, not a number to tune away.") }}
@@ -150,6 +158,9 @@
     Reconstructed from the stored record and verified against
     <code>{{ summary.report_sha256 }}</code>. Preview below is the printable
     PDF layout — use <strong>Download PDF report</strong> below to save it.
+  </p>
+  <p>
+    <label><input type="checkbox" id="expand-default"> Expand sections by default</label>
   </p>
   <p><a class="button-link" href="/runs/{{ summary.run_id }}/pdf?auto=1" target="_blank" rel="noopener">Download PDF report</a></p>
   <iframe class="report-preview" src="/runs/{{ summary.run_id }}/pdf?preview=1"

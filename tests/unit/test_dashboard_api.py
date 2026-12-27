@@ -235,3 +235,28 @@ def test_invalid_status_filter_returns_422(build_app: BuildApp) -> None:
         response = client.get("/api/v1/runs?status=unknown")
 
     assert response.status_code == 422
+
+
+def test_run_export_json_and_csv_from_stored_record(
+    build_app: BuildApp, seed_run: SeedRun
+) -> None:
+    run_id = seed_run("success")
+
+    with TestClient(build_app()) as client:
+        as_json = client.get(f"/api/v1/runs/{run_id}/export.json")
+        as_csv = client.get(f"/api/v1/runs/{run_id}/export.csv")
+        missing = client.get("/api/v1/runs/nope/export.json")
+
+    assert as_json.status_code == 200
+    assert as_json.headers["content-type"].startswith("application/json")
+    assert f'acras-run-{run_id}.json' in as_json.headers["content-disposition"]
+    payload = as_json.json()
+    assert payload["run_id"] == run_id
+    assert payload["bundle"]["financial_ratios"]  # stored record, not recomputed
+
+    assert as_csv.status_code == 200
+    assert as_csv.headers["content-type"].startswith("text/csv")
+    lines = as_csv.text.strip().splitlines()
+    assert lines[0].startswith("run_id,created_at,company_id")
+    assert run_id in lines[1]
+    assert missing.status_code == 404

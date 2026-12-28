@@ -62,6 +62,7 @@ __all__ = [
     "LazyTier1Scorer",
     "PacedGatewayCompleter",
     "ScorerFactory",
+    "UnknownProfileError",
     "build_dependencies",
     "scorer_health",
 ]
@@ -69,6 +70,10 @@ __all__ = [
 
 class GatewayNotConfiguredError(RuntimeError):
     """Raised when a live assessment runs without gateway provider pins."""
+
+
+class UnknownProfileError(ValueError):
+    """Request named an unregistered threshold profile or model preset (422)."""
 
 
 class LazyTier1Scorer:
@@ -84,6 +89,7 @@ class LazyTier1Scorer:
         self._scorer: Tier1Scorer | None = None
         self._error: str | None = None
         self._lock = threading.Lock()
+        self._by_preset: dict[str, Tier1Scorer] = {}
 
     def _load(self) -> Tier1Scorer | None:
         if self._scorer is not None or self._error is not None:
@@ -106,6 +112,22 @@ class LazyTier1Scorer:
                 f"Tier 1 scorer unavailable ({self._error or 'uninitialized'})."
             )
         return scorer.score(company_id, raw_features)
+
+    def scorer_for_preset(self, bundle_path: str) -> Tier1Scorer:
+        """Return a lazily built in-process scorer for a certified preset bundle.
+
+        Only registry-validated preset paths may reach here (executor checks
+        membership first); construction mirrors the default lazy path.
+        """
+        cached = self._by_preset.get(bundle_path)
+        if cached is not None:
+            return cached
+        with self._lock:
+            cached = self._by_preset.get(bundle_path)
+            if cached is None:
+                cached = InProcessTier1Scorer(bundle_path=bundle_path)
+                self._by_preset[bundle_path] = cached
+            return cached
 
     def health(self) -> tuple[bool, str | None]:
         """Return `(ready, error_category)`; never raises."""
@@ -194,8 +216,31 @@ class AssessmentExecutor:
 
     def __call__(self, request: AssessmentRequest) -> str:
         """Execute and persist one assessment, returning its run id."""
+        scorer = self._scorer_for(request)
         gateway = self._gateway_for(request)
-        return run_assessment(request, self.scorer, self.store, gateway, self.config)
+        return run_assessment(request, scorer, self.store, gateway, self.config)
+
+    def _scorer_for(self, request: AssessmentRequest) -> Tier1Scorer:
+        """Resolve the certified preset scorer (ADR-037); unknown ids -> 422."""
+        profiles = self.config.execution_profiles
+        if profiles is None:
+            if request.threshold_profile is not None or request.model_preset is not None:
+                raise UnknownProfileError("Execution profiles are not configured.")
+            return self.scorer
+        threshold_id = request.threshold_profile or profiles.default_threshold_profile
+        preset_id = request.model_preset or profiles.default_model_preset
+        if threshold_id not in profiles.threshold_profile_ids:
+            raise UnknownProfileError(f"Unknown threshold profile: {threshold_id!r}.")
+        if preset_id not in profiles.model_preset_ids:
+            raise UnknownProfileError(f"Unknown model preset: {preset_id!r}.")
+        if preset_id == profiles.default_model_preset:
+            return self.scorer
+        preset = profiles.model_preset(preset_id)
+        lazy = self.scorer
+        scorer_for = getattr(lazy, "scorer_for_preset", None)
+        if callable(scorer_for):
+            return scorer_for(preset.bundle_path)  # type: ignore[no-any-return]
+        return InProcessTier1Scorer(bundle_path=preset.bundle_path)
 
     def _gateway_for(self, request: AssessmentRequest) -> GatewayCompleter:
         if request.execution_mode is ExecutionMode.OFFLINE_REPLAY:

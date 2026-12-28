@@ -30,6 +30,7 @@ from src.assessment.tier1_client import Tier1ScoringError
 from src.dashboard.dependencies import (
     DashboardDependencies,
     GatewayNotConfiguredError,
+    UnknownProfileError,
 )
 from src.dashboard.exports import record_to_csv, record_to_json
 from src.dashboard.governance import governance_disclosure
@@ -106,6 +107,12 @@ def submit_assessment(
             422,
             "replay_profile_rejected",
             "Offline replay accepts only unmodified checked-in sample presets.",
+        )
+    except UnknownProfileError:
+        return _error(
+            422,
+            "unknown_execution_profile",
+            "Unknown threshold profile or model preset.",
         )
     except GatewayNotConfiguredError:
         return _error(

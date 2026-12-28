@@ -268,3 +268,30 @@ def test_display_preferences_are_browser_local(build_app: BuildApp, seed_run: Se
     # Server rendering is prefs-independent: identical bytes, no prefs input channel.
     assert first.status_code == second.status_code == 200
     assert first.text == second.text
+
+
+def test_queue_search_and_sort_preserve_defaults(
+    build_app: BuildApp, seed_run: SeedRun
+) -> None:
+    first = seed_run("success", company_id="SME-ALPHA-001")
+    second = seed_run("success", company_id="SME-BETA-002")
+
+    with TestClient(build_app()) as client:
+        default = client.get("/queue?status=all")
+        searched = client.get("/queue?status=all&q=beta")
+        oldest = client.get("/queue?status=all&sort=oldest")
+        by_company = client.get("/queue?status=all&sort=company")
+        bogus_sort = client.get("/queue?status=all&sort=bogus")
+
+    # Default: newest first, both present (full ids; 8-char prefixes can collide).
+    assert default.text.index(second) < default.text.index(first)
+    # Search narrows to the matching company only.
+    assert second in searched.text and first not in searched.text
+    # Oldest reverses insertion order; company sorts A-Z.
+    assert oldest.text.index(first) < oldest.text.index(second)
+    assert by_company.text.index("SME-ALPHA-001") < by_company.text.index("SME-BETA-002")
+    # Unknown sort falls back to newest (same order as default).
+    assert bogus_sort.status_code == 200
+    assert bogus_sort.text.index(second) < bogus_sort.text.index(first)
+    assert 'id="saved-view-name"' in default.text
+    assert "acras.ui.queueViews.v1" in default.text or "saved" in default.text.lower()

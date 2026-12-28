@@ -1,6 +1,6 @@
 # Phase 8 — Execution Plan: Governed Customization & User Preferences
 
-**Status:** Approved 2026-12-23 (D8-01…D8-05) — Stage 0 ✅ Passed 2026-12-23; Stage A1 ✅ Passed 2026-12-24; Stage A2 ✅ Passed 2026-12-26; Stage A3 ✅ Passed 2026-12-27; B1 not started. **Decisions:** D8-01 real-portfolio use ✅, D8-02 auditor transparency ✅ (see `implementation_plan.md`).
+**Status:** Approved 2026-12-23 (D8-01…D8-05) — Stage 0 ✅ Passed 2026-12-23; Stage A1 ✅ Passed 2026-12-24; Stage A2 ✅ Passed 2026-12-26; Stage A3 ✅ Passed 2026-12-27; Stage B1 ✅ Passed 2026-12-28; Stage B2 not started. **Decisions:** D8-01 real-portfolio use ✅, D8-02 auditor transparency ✅ (see `implementation_plan.md`).
 **Phase Implementation Plan:** [`implementation_plan.md`](implementation_plan.md)
 
 Sequential stages. A stage starts only after the previous gate passes. Phase A (presentation) and Phase B (governed profiles) are strictly ordered: B builds on A’s preference plumbing but never depends on A’s features semantically.
@@ -95,7 +95,10 @@ Added 2026-12-23 (D8-06/D8-07): observe the deterministic stages and the three p
 3. Startup validation (fail-closed): every registered bundle exists, loads, and its metrics match the registry entry exactly; any mismatch refuses startup (dashboard `/health` degraded with category, per existing pattern — never silent fallback to another model).
 
 **Falsification:** tamper one registry metric → startup/health fails closed; register a nonexistent bundle → refused.
-**Gate:** registry loads, defaults reproduce today’s behavior bit-for-bit, ADR accepted. ⬜ Not started.
+
+**Gate:** registry loads, defaults reproduce today’s behavior bit-for-bit, ADR accepted.
+
+**Gate status:** ✅ Passed 2026-12-28 — typed registry in config (standard 0.50 == tier3 threshold, strict/lenient, one certified preset pinned to real bundle metrics); fail-closed startup validation wired to `/health` degradation; ADR-037 accepted. Full evidence in [`stages_evidence.md` § Stage B1](stages_evidence.md#stage-b1---profile-registry-startup-validation--adr).
 
 ### Stage B2 — Request & Audit Plumbing
 
@@ -146,7 +149,7 @@ Added 2026-12-23 (D8-06/D8-07): observe the deterministic stages and the three p
 | A1 | Display preferences | 0 | ✅ Passed 2026-12-24 |
 | A2 | Report view options & export | A1 | ✅ Passed 2026-12-26 |
 | A3 | Saved queue views | A1 | ✅ Passed 2026-12-27 |
-| B1 | Profile registry, startup validation, ADR | A gate | ⬜ Not started |
+| B1 | Profile registry, startup validation, ADR | A gate | ✅ Passed 2026-12-28 |
 | B2 | Request/audit plumbing | B1 | ⬜ Not started |
 | B3 | Operator UI & transparency banners | B2 | ⬜ Not started |
 | B4 | Falsification & acceptance | B3 | ⬜ Not started |

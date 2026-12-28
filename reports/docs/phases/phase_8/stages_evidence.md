@@ -1,7 +1,7 @@
 # Phase 8 — Stage Evidence
 
 **Phase:** 8 — Governed Customization & User Preferences
-**Status:** Stage 0 passed 2026-12-23; M1 passed 2026-12-24; A1 passed 2026-12-24; A2 passed 2026-12-26; A3 passed 2026-12-27 — Phase A gate next.
+**Status:** Stage 0 passed 2026-12-23; M1 passed 2026-12-24; A1 passed 2026-12-24; A2 passed 2026-12-26; A3 passed 2026-12-27; B1 passed 2026-12-28 — B2 next.
 **Authority:** `execution_plan.md` controls the stage sequence and gates; this file records observed stage evidence and outcomes.
 
 ---
@@ -14,7 +14,7 @@
 | A1 | Display Preferences | ✅ Passed - 2026-12-24 | This record |
 | A2 | Report View Options & Export | ✅ Passed - 2026-12-26 | This record |
 | A3 | Saved Queue Views | Passed - 2026-12-27 | This record |
-| B1 | Profile Registry, Startup Validation & ADR | Not started | — |
+| B1 | Profile Registry, Startup Validation & ADR | Passed - 2026-12-28 | This record |
 | B2 | Request & Audit Plumbing | Not started | — |
 | B3 | Operator UI & Transparency Banners | Not started | — |
 | B4 | Falsification & Acceptance | Not started | — |
@@ -164,3 +164,32 @@ Passed 2026-12-26. Exports derive solely from stored records; lens is DOM-only; 
 ### Gate
 
 Passed 2026-12-27. Saved views browser-local; queue defaults and API contract unchanged; suites green. Phase A gate (A1-A3) ready for final validation in Stage C sequencing — B1 authorized per execution plan pending Phase A gate review.
+
+---
+
+## Stage B1 - Profile Registry, Startup Validation & ADR
+
+**Date:** 2026-12-28
+**Baseline:** Stage A3 at commit `885966a` plus alignment commit `22006a5`.
+
+### Changes
+
+| Area | Change |
+| --- | --- |
+| `params.yaml` | `execution_profiles` registry: threshold profiles `standard` 0.50 (default, == tier3 threshold), `strict` 0.35, `lenient` 0.65; one certified preset `promoted_xgboost_isotonic` pinned to the real bundle metrics (Brier 0.02076600434239295, AUC 0.959495523415978 from joblib inspection). |
+| `src/config/loader.py` | Typed frozen `ThresholdProfileConfig`, `ModelPresetConfig`, `ExecutionProfilesConfig` (unique-id/default lookups); optional `AppConfig.execution_profiles` (additive, backward-compatible). |
+| `src/config/profiles.py` (new) | `validate_execution_profiles` fail-closed: registry present, unique ids, defaults registered, `standard` == tier3 threshold, every bundle exists/loads and matches family/calibration/Brier/AUC exactly. `ProfileRegistryError` carries category only. |
+| `src/dashboard/app.py` + `dependencies.py` | Lifespan validates at startup; failure sets `registry_error` and degrades `/health` scorer component with error category — never a silent model/threshold fallback. |
+| `system_design.md` | ADR-037 accepted 2026-12-23 (named profiles + certified allowlist; free sliders/file pickers rejected). |
+| Tests | `test_execution_profiles.py`: real-registry happy path, tampered metric, missing bundle, standard drift, duplicate ids. |
+
+### Verification (observed)
+
+- Focused suites: **64 passed** (profiles/app/views/api/security/replay); Ruff clean; Pyright 0 errors.
+- Rebuilt app `/health` returns 200 `ready:true` with the real registry validating against the promoted bundle at startup.
+- Defaults reproduce pre-Phase-8 behavior: `standard` pinned to `tier3.divergence_threshold` by validator; no request/orchestrator wiring yet (B2).
+- Fail-closed falsifications covered in unit tests (tampered Brier, missing bundle, drift, duplicates).
+
+### Gate
+
+Passed 2026-12-28. Registry loads, defaults bit-identical, ADR-037 accepted, startup validation fail-closed. Stage B2 authorized per execution plan.

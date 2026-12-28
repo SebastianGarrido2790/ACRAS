@@ -12,7 +12,7 @@
 | --- | --- | --- | --- |
 | 0 | Baseline Verification & Roadmap Enrollment | ✅ Passed — 2026-12-23 | This record |
 | A1 | Display Preferences | ✅ Passed - 2026-12-24 | This record |
-| A2 | Report View Options & Export | Not started | — |
+| A2 | Report View Options & Export | ✅ Passed - 2026-12-26 | This record |
 | A3 | Saved Queue Views | Not started | — |
 | B1 | Profile Registry, Startup Validation & ADR | Not started | — |
 | B2 | Request & Audit Plumbing | Not started | — |

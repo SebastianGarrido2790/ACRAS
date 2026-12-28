@@ -40,7 +40,9 @@ Sequential stages. A stage starts only after the previous gate passes. Phase A (
 2. Read-only export endpoints: `GET /api/v1/runs/{run_id}/export.json` and `.csv` generated from the stored `AuditRecord` only (no recomputation); CSV = flattened summary fields (run, company, status, PD band, divergence, reasons, mode, profile stamp when present).
 3. Update `UI_refresh.md` validation notes with new surface.
 
-**Gate:** export bytes derive solely from stored records (tamper → same fail-closed errors); lens filter is DOM-only (report hash untouched). ✅ Passed 2026-12-26 — exports from stored record only (digest-verified reads), lens/expand browser-local; 58 dashboard tests passed. Full evidence in stages_evidence.md.
+**Gate:** export bytes derive solely from stored records (tamper → same fail-closed errors); lens filter is DOM-only (report hash untouched).
+
+**Gate status:** ✅ Passed 2026-12-26 — exports from stored record only (digest-verified reads), lens/expand browser-local; 58 dashboard tests passed. Full evidence in [`stages_evidence.md` § Stage A2](stages_evidence.md#stage-a2---report-view-options--record-export).
 
 ### Stage A3 — Saved Queue Views
 

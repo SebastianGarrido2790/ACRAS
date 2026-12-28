@@ -1,7 +1,7 @@
 # Phase 8 — Stage Evidence
 
 **Phase:** 8 — Governed Customization & User Preferences
-**Status:** Stage 0 passed 2026-12-23; M1 passed 2026-12-24; A1 passed 2026-12-24; A2 passed 2026-12-26; A3 passed 2026-12-27; B1 passed 2026-12-28 — B2 next.
+**Status:** Stage 0 passed 2026-12-23; M1 passed 2026-12-24; A1 passed 2026-12-24; A2 passed 2026-12-26; A3 passed 2026-12-27; B1 passed 2026-12-28; B2 passed 2026-12-28 — B3 next.
 **Authority:** `execution_plan.md` controls the stage sequence and gates; this file records observed stage evidence and outcomes.
 
 ---
@@ -15,7 +15,7 @@
 | A2 | Report View Options & Export | ✅ Passed - 2026-12-26 | This record |
 | A3 | Saved Queue Views | Passed - 2026-12-27 | This record |
 | B1 | Profile Registry, Startup Validation & ADR | Passed - 2026-12-28 | This record |
-| B2 | Request & Audit Plumbing | Not started | — |
+| B2 | Request & Audit Plumbing | Passed - 2026-12-28 | This record |
 | B3 | Operator UI & Transparency Banners | Not started | — |
 | B4 | Falsification & Acceptance | Not started | — |
 | C | Phase Validation & Sign-Off | Not started | - |
@@ -193,3 +193,31 @@ Passed 2026-12-27. Saved views browser-local; queue defaults and API contract un
 ### Gate
 
 Passed 2026-12-28. Registry loads, defaults bit-identical, ADR-037 accepted, startup validation fail-closed. Stage B2 authorized per execution plan.
+
+---
+
+## Stage B2 - Request & Audit Plumbing
+
+**Date:** 2026-12-28
+**Baseline:** Stage B1 commits through `d2ba62a`.
+
+### Changes
+
+| Area | Change |
+| --- | --- |
+| `src/assessment/models.py` | `AssessmentRequest` gains additive optional `threshold_profile` / `model_preset` (None = registered default). `Tier3VersionInfo` gains stamped `threshold_profile` / `model_preset` with defaults (`standard` / `promoted_xgboost_isotonic`) so pre-Phase-8 records parse unchanged. |
+| `src/assessment/orchestrator.py` | `_resolve_effective_config` resolves registry ids into a per-run effective config *copy* (threshold override; shared config never mutated); unknown ids raise before Tier 1 work. Manifest stamps effective profile/preset + threshold. |
+| `src/dashboard/dependencies.py` | `AssessmentExecutor._scorer_for` resolves certified preset scorers (lazy per-bundle cache via `InProcessTier1Scorer(bundle_path=...)`); unknown ids raise `UnknownProfileError`. |
+| `src/dashboard/api.py` | Unknown profile/preset -> 422 `unknown_execution_profile` before execution. |
+| Tests | `test_execution_profiles_b2.py`: default stamps, strict stamps + no shared-config mutation, unknown id fail-closed. |
+
+### Verification (observed)
+
+- Focused suites: **99 passed** (profiles B1+B2, dashboard app/api/views/security/replay, orchestrator, audit store); Ruff clean; Pyright 0 errors.
+- Default run stamps `standard` / `promoted_xgboost_isotonic` / 0.50; strict run stamps `strict` / 0.35 with `PARAMS.tier3.divergence_threshold` still 0.50 afterwards.
+- Legacy compatibility (via store canonical JSON): stripping the two stamp fields from a current record revalidates with defaults and reconstructs with matching `report_sha256`.
+- Replay exactness preserved: new fields default to None and `build_request` presets carry None, so `preset_id_for` equality is unchanged for default replay; non-default profiled replay requests fail the existing 422 path (covered by B4).
+
+### Gate
+
+Passed 2026-12-28. Plumbing green incl. legacy reconstruction; no existing record hash changes. Stage B3 authorized per execution plan.

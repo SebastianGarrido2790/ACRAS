@@ -1,6 +1,6 @@
 # Phase 8 — Execution Plan: Governed Customization & User Preferences
 
-**Status:** Approved 2026-12-23 (D8-01…D8-05) — Stage 0 ✅ Passed 2026-12-23; Stage A1 ✅ Passed 2026-12-24; Stage A2 ✅ Passed 2026-12-26; Stage A3 not started. **Decisions:** D8-01 real-portfolio use ✅, D8-02 auditor transparency ✅ (see `implementation_plan.md`).
+**Status:** Approved 2026-12-23 (D8-01…D8-05) — Stage 0 ✅ Passed 2026-12-23; Stage A1 ✅ Passed 2026-12-24; Stage A2 ✅ Passed 2026-12-26; Stage A3 ✅ Passed 2026-12-27; B1 not started. **Decisions:** D8-01 real-portfolio use ✅, D8-02 auditor transparency ✅ (see `implementation_plan.md`).
 **Phase Implementation Plan:** [`implementation_plan.md`](implementation_plan.md)
 
 Sequential stages. A stage starts only after the previous gate passes. Phase A (presentation) and Phase B (governed profiles) are strictly ordered: B builds on A’s preference plumbing but never depends on A’s features semantically.
@@ -50,7 +50,9 @@ Sequential stages. A stage starts only after the previous gate passes. Phase A (
 1. Queue: name-and-save current filter+sort to `localStorage`; list/apply/delete saved views; optional company-search text filter (read query over summaries).
 2. Default queue behavior (needs-review filter) unchanged when no saved view is selected.
 
-**Gate:** saved views are browser-local; queue API contract unchanged (additive sort/search params only if needed, backward-compatible defaults). ⬜ Not started.
+**Gate:** saved views are browser-local; queue API contract unchanged (additive sort/search params only if needed, backward-compatible defaults).
+
+**Gate status:** ✅ Passed 2026-12-27 — saved views (status+q+sort) persist browser-locally under `acras.ui.queueViews.v1`; defaults unchanged; 59 dashboard tests passed. Full evidence in [`stages_evidence.md` § Stage A3](stages_evidence.md#stage-a3---saved-queue-views).
 
 **Phase A gate:** all A stages pass; no audit-schema, payload, or logic diffs (`git diff` review); full suite green. ⬜ Not started.
 
@@ -143,7 +145,7 @@ Added 2026-12-23 (D8-06/D8-07): observe the deterministic stages and the three p
 | 0 | Baseline & enrollment | Phase 7 close | ✅ Passed 2026-12-23 |
 | A1 | Display preferences | 0 | ✅ Passed 2026-12-24 |
 | A2 | Report view options & export | A1 | ✅ Passed 2026-12-26 |
-| A3 | Saved queue views | A1 | ⬜ Not started |
+| A3 | Saved queue views | A1 | ✅ Passed 2026-12-27 |
 | B1 | Profile registry, startup validation, ADR | A gate | ⬜ Not started |
 | B2 | Request/audit plumbing | B1 | ⬜ Not started |
 | B3 | Operator UI & transparency banners | B2 | ⬜ Not started |

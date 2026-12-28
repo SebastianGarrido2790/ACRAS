@@ -1,7 +1,7 @@
 # Phase 8 — Stage Evidence
 
 **Phase:** 8 — Governed Customization & User Preferences
-**Status:** Stage 0 passed 2026-12-23; M1 passed 2026-12-24; A1 passed 2026-12-24; A2 passed 2026-12-26 - A3 next.
+**Status:** Stage 0 passed 2026-12-23; M1 passed 2026-12-24; A1 passed 2026-12-24; A2 passed 2026-12-26; A3 passed 2026-12-27 — Phase A gate next.
 **Authority:** `execution_plan.md` controls the stage sequence and gates; this file records observed stage evidence and outcomes.
 
 ---
@@ -13,7 +13,7 @@
 | 0 | Baseline Verification & Roadmap Enrollment | ✅ Passed — 2026-12-23 | This record |
 | A1 | Display Preferences | ✅ Passed - 2026-12-24 | This record |
 | A2 | Report View Options & Export | ✅ Passed - 2026-12-26 | This record |
-| A3 | Saved Queue Views | Not started | — |
+| A3 | Saved Queue Views | Passed - 2026-12-27 | This record |
 | B1 | Profile Registry, Startup Validation & ADR | Not started | — |
 | B2 | Request & Audit Plumbing | Not started | — |
 | B3 | Operator UI & Transparency Banners | Not started | — |
@@ -135,3 +135,32 @@ Passed 2026-12-24. Preferences survive reload, never reach the backend, dashboar
 ### Gate
 
 Passed 2026-12-26. Exports derive solely from stored records; lens is DOM-only; suites green. Stage A3 authorized per execution plan.
+
+---
+
+## Stage A3 - Saved Queue Views
+
+**Date:** 2026-12-27
+**Baseline:** Stage A2 at commit `79c11e9` plus gate-link fix `22006a5`.
+
+### Changes
+
+| Area | Change |
+| --- | --- |
+| `src/dashboard/records.py` | `list_records` gains backward-compatible `search` (case-insensitive company substring) and `sort` (`newest` default unchanged, `oldest`, `company`); unknown sort falls back to newest. |
+| `src/dashboard/views.py` | Queue route accepts `q`/`sort` query params, echoes them into context; defaults identical to before. |
+| `templates/queue.html` | Search + sort controls (GET form), saved-view name/save controls, saved-views list; filter links preserve q/sort. |
+| `static/app.js` | `wireQueueViews`: named views (status+q+sort from live controls) persisted to `acras.ui.queueViews.v1`; apply navigates, delete removes; renders on load. |
+| `static/styles.css` / `base.html` | Queue controls styling; asset versions bumped. |
+| Tests | Search narrows, oldest/company ordering, bogus-sort fallback, saved-view markup. |
+
+### Verification (observed)
+
+- Dashboard suites: **59 passed** (views/app/api/security/replay incl. new A3 queue test); Ruff/Pyright/module-size clean.
+- Default queue behavior unchanged (needs_review, newest-first) when no view is selected; JSON API list contract unchanged (HTML route additive params only).
+- Browser (rebuilt): typed `SME-MFG` + Company A-Z, saved as "Stable manufacturers" -> stored JSON `{"name":"Stable manufacturers","status":"all","q":"SME-MFG","sort":"company"}` in `acras.ui.queueViews.v1`, listed with delete affordance. (Initial capture read URL params instead of live controls; fixed and re-verified.)
+- Saved views are browser-local only; nothing is sent to or stored by the backend.
+
+### Gate
+
+Passed 2026-12-27. Saved views browser-local; queue defaults and API contract unchanged; suites green. Phase A gate (A1-A3) ready for final validation in Stage C sequencing — B1 authorized per execution plan pending Phase A gate review.

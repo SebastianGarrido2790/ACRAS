@@ -172,14 +172,18 @@ def home(request: Request) -> HTMLResponse:
 
 @router.get("/queue", response_class=HTMLResponse)
 def queue(
-    request: Request, status: str = "needs_review"
+    request: Request, status: str = "needs_review", q: str = "", sort: str = "newest"
 ) -> HTMLResponse:
-    """Read-only escalation queue filtered by outcome state."""
+    """Read-only escalation queue filtered by outcome state (A3: +search/sort)."""
     if status not in RUN_FILTERS:
         return _error_page(request, 400, "Unknown queue filter.")
     dependencies = _dependencies(request)
     records = list_records(
-        _store(dependencies), cast(RunFilter, status), limit=100
+        _store(dependencies),
+        cast(RunFilter, status),
+        limit=100,
+        search=q,
+        sort=sort,
     )
     return _templates(request).TemplateResponse(
         request=request,
@@ -188,6 +192,8 @@ def queue(
             "request": request,
             "status_filter": status,
             "filters": RUN_FILTERS,
+            "search_query": q,
+            "sort_value": sort if sort in ("newest", "oldest", "company") else "newest",
             "replay_notice": _replay_notice(records),
             "runs": [
                 {

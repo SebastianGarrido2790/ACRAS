@@ -45,18 +45,39 @@ def list_records(
     *,
     limit: int = 100,
     offset: int = 0,
+    search: str = "",
+    sort: str = "newest",
 ) -> list[AuditRecord]:
-    """Return verified records for a dashboard filter, newest first."""
+    """Return verified records for a dashboard filter, newest first by default.
+
+    `search` (Phase 8 A3) is a case-insensitive substring match on company_id
+    applied over the verified summaries; `sort` accepts "newest" (default,
+    unchanged behavior), "oldest", or "company". Unknown sort values fall
+    back to newest-first so older callers are unaffected.
+    """
     if status_filter == "needs_review":
         rows = store.list_runs("escalate", limit=MAX_ROWS) + store.list_runs(
             "incomplete", limit=MAX_ROWS
         )
-        # Stable secondary sort: newest first, then run_id ascending.
         rows.sort(key=lambda record: record.run_id)
         rows.sort(key=lambda record: record.created_at, reverse=True)
-        return rows[offset : offset + limit]
-    store_filter = None if status_filter == "all" else status_filter
-    return store.list_runs(store_filter, limit=limit, offset=offset)
+    else:
+        store_filter = None if status_filter == "all" else status_filter
+        rows = store.list_runs(store_filter, limit=MAX_ROWS)
+
+    query = search.strip().lower()
+    if query:
+        rows = [r for r in rows if query in r.bundle.company_id.lower()]
+
+    if sort == "oldest":
+        rows.sort(key=lambda record: record.run_id)
+        rows.sort(key=lambda record: record.created_at)
+    elif sort == "company":
+        rows.sort(key=lambda record: record.run_id)
+        rows.sort(key=lambda record: record.bundle.company_id.lower())
+    # "newest" (and unknown values): store order is already newest-first;
+    # needs_review was sorted newest-first above.
+    return rows[offset : offset + limit]
 
 
 def record_summary(record: AuditRecord) -> dict[str, Any]:

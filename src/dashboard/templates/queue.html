@@ -8,10 +8,34 @@
 
   <nav class="filters">
     {% for option in filters %}
-    <a href="/queue?status={{ option }}"
+    <a href="/queue?status={{ option }}{% if search_query %}&amp;q={{ search_query }}{% endif %}{% if sort_value != 'newest' %}&amp;sort={{ sort_value }}{% endif %}"
        class="{{ 'active' if option == status_filter else '' }}">{{ option }}</a>
     {% endfor %}
   </nav>
+
+  <form id="queue-controls" class="queue-controls" method="get" action="/queue">
+    <input type="hidden" name="status" value="{{ status_filter }}">
+    <label>Search company
+      <input id="queue-search" name="q" type="search" value="{{ search_query }}" placeholder="e.g. SME-" autocomplete="off">
+    </label>
+    <label>Sort
+      <select id="queue-sort" name="sort">
+        <option value="newest" {{ 'selected' if sort_value == 'newest' }}>Newest first</option>
+        <option value="oldest" {{ 'selected' if sort_value == 'oldest' }}>Oldest first</option>
+        <option value="company" {{ 'selected' if sort_value == 'company' }}>Company A–Z</option>
+      </select>
+    </label>
+    <button type="submit" class="prefs-button">Apply</button>
+  </form>
+
+  <div class="saved-views">
+    <label>Save this view
+      <input id="saved-view-name" type="text" placeholder="e.g. Stressed SME queue" maxlength="60">
+    </label>
+    <button type="button" id="save-view-btn" class="prefs-button">Save view</button>
+    <div id="saved-views-list" class="saved-views-list"></div>
+    <p class="muted">Saved views live only in this browser.</p>
+  </div>
 
   {% if runs %}
   <div class="table-wrap"><table>

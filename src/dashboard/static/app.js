@@ -513,10 +513,92 @@ function wireReportView() {
   }
 }
 
+function wireQueueViews() {
+  const list = element("saved-views-list");
+  const nameInput = element("saved-view-name");
+  const saveBtn = element("save-view-btn");
+  if (!list) {
+    return;
+  }
+  const VIEWS_KEY = "acras.ui.queueViews.v1";
+  const loadViews = () => {
+    try {
+      const parsed = JSON.parse(localStorage.getItem(VIEWS_KEY) || "[]");
+      return Array.isArray(parsed) ? parsed : [];
+    } catch (error) {
+      return [];
+    }
+  };
+  const persist = (views) => {
+    try {
+      localStorage.setItem(VIEWS_KEY, JSON.stringify(views));
+    } catch (error) {
+      // Storage unavailable: views apply to this page only.
+    }
+  };
+  const currentParams = () => {
+    // Prefer the live form controls (unsaved edits count); fall back to URL.
+    const qInput = element("queue-search");
+    const sortInput = element("queue-sort");
+    const params = new URLSearchParams(window.location.search);
+    return {
+      status: params.get("status") || "needs_review",
+      q: qInput ? qInput.value : params.get("q") || "",
+      sort: sortInput ? sortInput.value : params.get("sort") || "newest",
+    };
+  };
+  const render = () => {
+    list.textContent = "";
+    loadViews().forEach((view, index) => {
+      const wrap = document.createElement("span");
+      const apply = document.createElement("button");
+      apply.type = "button";
+      apply.className = "saved-view-btn";
+      apply.textContent = view.name;
+      apply.addEventListener("click", () => {
+        const params = new URLSearchParams({ status: view.status, sort: view.sort });
+        if (view.q) {
+          params.set("q", view.q);
+        }
+        window.location.assign(`/queue?${params.toString()}`);
+      });
+      const del = document.createElement("button");
+      del.type = "button";
+      del.className = "saved-view-del";
+      del.textContent = "×";
+      del.title = `Delete "${view.name}"`;
+      del.setAttribute("aria-label", `Delete saved view ${view.name}`);
+      del.addEventListener("click", () => {
+        const views = loadViews();
+        views.splice(index, 1);
+        persist(views);
+        render();
+      });
+      wrap.append(apply, del);
+      list.appendChild(wrap);
+    });
+  };
+  if (saveBtn && nameInput) {
+    saveBtn.addEventListener("click", () => {
+      const name = nameInput.value.trim();
+      if (!name) {
+        return;
+      }
+      const views = loadViews();
+      views.push({ name, ...currentParams() });
+      persist(views);
+      nameInput.value = "";
+      render();
+    });
+  }
+  render();
+}
+
 document.addEventListener("DOMContentLoaded", () => {
   wireTips();
   wirePrefs();
   wireReportView();
+  wireQueueViews();
   const dismiss = element("flash-dismiss");
   if (dismiss) {
     dismiss.addEventListener("click", clearFlash);

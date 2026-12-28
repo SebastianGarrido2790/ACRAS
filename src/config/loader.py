@@ -117,6 +117,68 @@ class Tier3Config(BaseModel):
     call_delay_s: float = Field(default=0.0, ge=0.0, le=5.0)
 
 
+class ThresholdProfileConfig(BaseModel):
+    """One named divergence-threshold profile (Phase 8 B1 / ADR-037).
+
+    Profiles are the ONLY sanctioned way to vary the divergence threshold
+    per run: a closed registry in configuration, never a free numeric
+    request field. `standard` must reproduce the pre-Phase-8 default.
+    """
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+    id: str = Field(min_length=1, pattern=r"^[a-z][a-z0-9_]*$")
+    divergence_threshold: float = Field(ge=0.0, le=1.0)
+    description: str = Field(min_length=1)
+
+
+class ModelPresetConfig(BaseModel):
+    """One certified promoted-bundle allowlist entry (Phase 8 B1 / ADR-037).
+
+    Startup validation (`validate_model_presets`) loads each bundle and
+    requires its embedded metrics to match this entry exactly; an
+    unpromoted or mismatched bundle can never be registered.
+    """
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+    id: str = Field(min_length=1, pattern=r"^[a-z][a-z0-9_]*$")
+    bundle_path: str = Field(min_length=1)
+    model_family: str = Field(min_length=1)
+    calibration_method: str = Field(min_length=1)
+    brier_score: float = Field(ge=0.0, le=1.0)
+    roc_auc: float = Field(ge=0.0, le=1.0)
+    description: str = Field(min_length=1)
+
+
+class ExecutionProfilesConfig(BaseModel):
+    """Named threshold profiles + certified model presets (ADR-037)."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+    threshold_profiles: list[ThresholdProfileConfig] = Field(min_length=1)
+    model_presets: list[ModelPresetConfig] = Field(min_length=1)
+    default_threshold_profile: str = Field(min_length=1)
+    default_model_preset: str = Field(min_length=1)
+
+    @property
+    def threshold_profile_ids(self) -> tuple[str, ...]:
+        return tuple(p.id for p in self.threshold_profiles)
+
+    @property
+    def model_preset_ids(self) -> tuple[str, ...]:
+        return tuple(p.id for p in self.model_presets)
+
+    def threshold_profile(self, profile_id: str) -> ThresholdProfileConfig:
+        for profile in self.threshold_profiles:
+            if profile.id == profile_id:
+                return profile
+        raise ValueError(f"Unknown threshold profile: {profile_id!r}")
+
+    def model_preset(self, preset_id: str) -> ModelPresetConfig:
+        for preset in self.model_presets:
+            if preset.id == preset_id:
+                return preset
+        raise ValueError(f"Unknown model preset: {preset_id!r}")
+
+
 class AppConfig(BaseModel):
     """Root configuration object loaded from params.yaml."""
 
@@ -133,6 +195,7 @@ class AppConfig(BaseModel):
     rating_thresholds: list[RatingThreshold]
     tier3: Tier3Config
     gateway: GatewayConfig | None = None
+    execution_profiles: ExecutionProfilesConfig | None = None
 
 
 ProjectParams = AppConfig

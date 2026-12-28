@@ -117,6 +117,32 @@ tier3:
   # 0.0 pending the authorized 2-case live qualification; graph caps unchanged.
   call_delay_s: 0.0
 
+# Governed execution profiles (Phase 8 B1 / ADR-037, D8-01..D8-04).
+# Thresholds are selectable ONLY as these named profiles (never free numbers);
+# model presets are certified promoted bundles only, validated at startup.
+# `standard` reproduces the pre-Phase-8 default exactly (0.50).
+execution_profiles:
+  default_threshold_profile: "standard"
+  default_model_preset: "promoted_xgboost_isotonic"
+  threshold_profiles:
+    - id: "standard"
+      divergence_threshold: 0.50
+      description: "Standard (default) — current operating threshold; escalates when reviewers materially disagree."
+    - id: "strict"
+      divergence_threshold: 0.35
+      description: "Strict — escalates more cases to human review at lower disagreement."
+    - id: "lenient"
+      divergence_threshold: 0.65
+      description: "Lenient — fewer escalations; more cases proceed on reviewer convergence."
+  model_presets:
+    - id: "promoted_xgboost_isotonic"
+      bundle_path: "artifacts/promoted_model_bundle.joblib"
+      model_family: "xgboost"
+      calibration_method: "isotonic"
+      brier_score: 0.02076600434239295
+      roc_auc: 0.959495523415978
+      description: "Promoted XGBoost + isotonic bundle (Phase 1 winner, INV-3 gated)."
+
 # LLM Gateway Configuration (ADR-006 / ADR-009 / ADR-034 / D3-01 to D3-04)
 gateway:
   primary:

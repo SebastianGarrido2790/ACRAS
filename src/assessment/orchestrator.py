@@ -92,15 +92,17 @@ def run_assessment(
     run_id = run_id or uuid.uuid4().hex
     correlation_id = correlation_id or run_id
 
+    effective_config, profile_stamp = _resolve_effective_config(request, config)
+
     bundle, tier1_meta = run_v2_simulation_pipeline_with_meta(
-        request, scorer, config.simulation
+        request, scorer, effective_config.simulation
     )
     outcome = run_tier3(
         bundle,
         gateway,
-        config.tier3,
+        effective_config.tier3,
         correlation_id,
-        rating_thresholds=config.rating_thresholds,
+        rating_thresholds=effective_config.rating_thresholds,
     )
 
     record = AuditRecord(
@@ -109,7 +111,7 @@ def run_assessment(
         execution_mode=request.execution_mode,
         bundle=bundle,
         trace=outcome.trace,
-        versions=_version_manifest(tier1_meta, config),
+        versions=_version_manifest(tier1_meta, effective_config, profile_stamp),
         report_sha256=(
             compute_report_sha256(outcome.report.markdown)
             if outcome.report is not None
@@ -120,7 +122,48 @@ def run_assessment(
     return run_id
 
 
-def _version_manifest(tier1_meta: Tier1Meta, config: AppConfig) -> VersionManifest:
+def _resolve_effective_config(
+    request: AssessmentRequest, config: AppConfig
+) -> tuple[AppConfig, tuple[str, str]]:
+    """Resolve the per-run effective config from the governed registry (ADR-037).
+
+    Returns a *copy* with the selected threshold applied; the caller's
+    config object is never mutated. Missing registry or unknown ids raise
+    `ValueError` (dashboard maps unknown ids to 422 at the boundary; here
+    they fail closed before any Tier 1 work). Model-preset *selection* of
+    the scorer happens in the caller (dashboard dependency injection);
+    the resolved scorer's identity is pinned via `tier1_meta` + stamp.
+    """
+    profiles = config.execution_profiles
+    if profiles is None and (
+        request.threshold_profile is not None or request.model_preset is not None
+    ):
+        raise ValueError("Execution profiles are not configured.")
+    if profiles is None:
+        return config, ("standard", "promoted_xgboost_isotonic")
+
+    threshold_id = request.threshold_profile or profiles.default_threshold_profile
+    preset_id = request.model_preset or profiles.default_model_preset
+    try:
+        threshold = profiles.threshold_profile(threshold_id).divergence_threshold
+        profiles.model_preset(preset_id)
+    except ValueError as exc:
+        raise ValueError(str(exc)) from exc
+
+    if (
+        threshold_id == profiles.default_threshold_profile
+        and threshold == config.tier3.divergence_threshold
+    ):
+        return config, (threshold_id, preset_id)
+    effective_tier3 = config.tier3.model_copy(update={"divergence_threshold": threshold})
+    return config.model_copy(update={"tier3": effective_tier3}), (threshold_id, preset_id)
+
+
+def _version_manifest(
+    tier1_meta: Tier1Meta,
+    config: AppConfig,
+    profile_stamp: tuple[str, str] = ("standard", "promoted_xgboost_isotonic"),
+) -> VersionManifest:
     """Pin Tier 1 metrics, the Tier 2 snapshot, and Tier 3 prompt/routing identity."""
     gateway = config.gateway
     if gateway is None:
@@ -147,5 +190,7 @@ def _version_manifest(tier1_meta: Tier1Meta, config: AppConfig) -> VersionManife
             primary_model=gateway.primary.model,
             fallback_provider=gateway.fallback.provider,
             fallback_model=gateway.fallback.model,
+            threshold_profile=profile_stamp[0],
+            model_preset=profile_stamp[1],
         ),
     )

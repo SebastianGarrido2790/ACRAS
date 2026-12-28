@@ -173,6 +173,19 @@ class AssessmentRequest(BaseModel):
         ExecutionMode,
         Field(description="Recorded execution mode; dashboard behavior is owned by P6-02."),
     ]
+    threshold_profile: Annotated[
+        str | None,
+        Field(
+            description=(
+                "Named divergence-threshold profile id (ADR-037); "
+                "None = registered default."
+            )
+        ),
+    ] = None
+    model_preset: Annotated[
+        str | None,
+        Field(description="Certified model preset id (ADR-037); None = registered default."),
+    ] = None
 
     @model_validator(mode="before")
     @classmethod
@@ -308,6 +321,10 @@ class Tier3VersionInfo(BaseModel):
     primary_model: Annotated[str, Field(min_length=1)]
     fallback_provider: Annotated[str, Field(min_length=1)]
     fallback_model: Annotated[str, Field(min_length=1)]
+    # Phase 8 B2 (ADR-037): effective governed profile identity. Defaulted so
+    # pre-Phase-8 records parse/reconstruct identically (standard/promoted).
+    threshold_profile: Annotated[str, Field(min_length=1)] = "standard"
+    model_preset: Annotated[str, Field(min_length=1)] = "promoted_xgboost_isotonic"
 
 
 class VersionManifest(BaseModel):

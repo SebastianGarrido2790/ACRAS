@@ -217,6 +217,7 @@ class DashboardDependencies:
     replay: ReplayLibrary
     gateway_factory: GatewayFactory
     runner: AssessmentRunner | None = None
+    registry_error: str | None = None
 
 
 def build_dependencies(

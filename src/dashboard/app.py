@@ -37,6 +37,7 @@ from src.assessment.audit_store import (
 from src.assessment.reconstruct import ReconstructionError
 from src.assessment.tier1_client import Tier1Scorer
 from src.config.loader import AppConfig
+from src.config.profiles import ProfileRegistryError, validate_execution_profiles
 from src.dashboard import api, views
 from src.dashboard.dependencies import (
     AssessmentRunner,
@@ -85,6 +86,18 @@ def create_app(
             _LOGGER.warning(
                 "audit_store_initialize_failed category=%s", type(exc).__name__
             )
+        # Phase 8 B1 (ADR-037): validate the governed profile registry at
+        # startup. Failure degrades /health (fail closed) — never fall back
+        # to an unvalidated model or threshold.
+        registry_failed = False
+        try:
+            validate_execution_profiles(dependencies.config)
+        except ProfileRegistryError as exc:
+            registry_failed = True
+            object.__setattr__(dependencies, "registry_error", type(exc).__name__)
+            _LOGGER.warning("profile_registry_invalid category=%s", type(exc).__name__)
+        if not registry_failed:
+            object.__setattr__(dependencies, "registry_error", None)
         yield
 
     app = FastAPI(
@@ -198,6 +211,10 @@ def _health_payload(dependencies: DashboardDependencies) -> HealthResponse:
     """Probe the store and scorer without leaking paths, secrets, or payloads."""
     store_ready, store_detail, run_count = _store_health(dependencies.audit_store)
     scorer_ready, scorer_detail = scorer_health(dependencies.scorer)
+    registry_error = getattr(dependencies, "registry_error", None)
+    if registry_error:
+        scorer_ready = False
+        scorer_detail = registry_error
     return HealthResponse(
         ready=store_ready and scorer_ready,
         audit_store=ComponentHealth(ready=store_ready, detail=store_detail),

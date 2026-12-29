@@ -21,10 +21,10 @@ import logging
 from typing import Annotated, cast
 
 from fastapi import APIRouter, Query, Request
-from fastapi.responses import JSONResponse, Response
+from fastapi.responses import JSONResponse, Response, StreamingResponse
 
 from src.assessment.audit_store import AuditStore
-from src.assessment.models import AssessmentRequest
+from src.assessment.models import AssessmentRequest, ExecutionMode
 from src.assessment.reconstruct import reconstruct_report
 from src.assessment.tier1_client import Tier1ScoringError
 from src.dashboard.dependencies import (
@@ -34,6 +34,7 @@ from src.dashboard.dependencies import (
 )
 from src.dashboard.exports import record_to_csv, record_to_json
 from src.dashboard.governance import governance_disclosure
+from src.dashboard.live import format_sse, get_live_registry
 from src.dashboard.records import RunFilter, list_records, record_summary
 from src.dashboard.replay import ReplayProfileError
 from src.dashboard.schemas import (
@@ -89,7 +90,7 @@ def list_presets(request: Request) -> PresetListResponse:
 
 @router.post("/assessments", response_model=AssessmentResponse, status_code=201)
 def submit_assessment(
-    payload: AssessmentRequest, request: Request
+    payload: AssessmentRequest, request: Request, stream: bool = False
 ) -> AssessmentResponse | JSONResponse:
     """Run one assessment in the requested mode and return its recorded outcome."""
     dependencies = _dependencies(request)
@@ -98,6 +99,43 @@ def submit_assessment(
             503,
             "execution_not_configured",
             "Assessment execution is not configured in this build.",
+        )
+
+    # Phase 8 M2: live streaming opt-in (?stream=true). Offline replay stays
+    # synchronous (too fast to observe; exactness is enforced as before).
+    if stream and payload.execution_mode is ExecutionMode.LIVE_GATEWAY:
+        if payload.threshold_profile is not None or payload.model_preset is not None:
+            profiles = dependencies.config.execution_profiles
+            if profiles is None:
+                return _error(
+                    422,
+                    "unknown_execution_profile",
+                    "Unknown threshold profile or model preset.",
+                )
+            known_t = payload.threshold_profile or profiles.default_threshold_profile
+            known_p = payload.model_preset or profiles.default_model_preset
+            if (
+                known_t not in profiles.threshold_profile_ids
+                or known_p not in profiles.model_preset_ids
+            ):
+                return _error(
+                    422,
+                    "unknown_execution_profile",
+                    "Unknown threshold profile or model preset.",
+                )
+
+        executor = dependencies.executor
+        if executor is None:
+            return _error(
+                503,
+                "execution_not_configured",
+                "Live streaming execution is not configured.",
+            )
+        channel = get_live_registry().create()
+        executor.run_live_async(payload, channel)
+        return JSONResponse(
+            status_code=202,
+            content={"stream_id": channel.run_id, "status": "running"},
         )
 
     try:
@@ -199,6 +237,33 @@ def get_trace(run_id: str, request: Request) -> TraceResponse:
     return TraceResponse(
         record=record,
         governance=governance_disclosure(dependencies.config),
+    )
+
+
+@router.get("/live/{stream_id}")
+def stream_live_run(stream_id: str, request: Request, since: int = 0) -> StreamingResponse:
+    """SSE stream of stage-boundary events for one live run (M2).
+
+    Reconnect with `?since=<events_seen>` to resume without duplicates;
+    unknown/completed streams replay buffered events then close. Events
+    are observations only — the persisted audit record is the truth.
+    """
+    channel = get_live_registry().get(stream_id)
+    if channel is None:
+        return StreamingResponse(
+            iter([format_sse({"type": "failed", "error_category": "unknown_stream"})]),
+            media_type="text/event-stream",
+            status_code=404,
+        )
+
+    def _gen():  # type: ignore[no-untyped-def]
+        for event in channel.stream(offset=max(0, since)):
+            yield format_sse(event)
+
+    return StreamingResponse(
+        _gen(),
+        media_type="text/event-stream",
+        headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
     )
 
 

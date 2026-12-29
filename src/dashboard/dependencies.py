@@ -220,6 +220,37 @@ class AssessmentExecutor:
         gateway = self._gateway_for(request)
         return run_assessment(request, scorer, self.store, gateway, self.config)
 
+    def run_live_async(self, request: AssessmentRequest, channel: Any) -> None:
+        """Run one live assessment in a daemon thread, emitting to `channel`.
+
+        Phase 8 M2: observer-only streaming — the channel sink cannot
+        influence scoring, verdicts, or persistence. Errors are emitted as
+        `failed` events; the persisted record (when produced) is truth.
+        """
+
+        def _work() -> None:
+            lock = threading.Lock()
+
+            def sink(event_type: str, fields: dict[str, object]) -> None:
+                with lock:
+                    channel.emit(event_type, **fields)
+
+            try:
+                scorer = self._scorer_for(request)
+                gateway = self._gateway_for(request)
+                run_assessment(
+                    request, scorer, self.store, gateway, self.config, event_sink=sink
+                )
+            except Exception as exc:  # surfaced as event, never swallowed silently
+                sink("failed", {"error_category": type(exc).__name__})
+            finally:
+                channel.finish()
+
+        thread = threading.Thread(
+            target=_work, name=f"acras-live-{channel.run_id[:8]}", daemon=True
+        )
+        thread.start()
+
     def _scorer_for(self, request: AssessmentRequest) -> Tier1Scorer:
         """Resolve the certified preset scorer (ADR-037); unknown ids -> 422."""
         profiles = self.config.execution_profiles
@@ -263,6 +294,7 @@ class DashboardDependencies:
     gateway_factory: GatewayFactory
     runner: AssessmentRunner | None = None
     registry_error: str | None = None
+    executor: AssessmentExecutor | None = None
 
 
 def build_dependencies(
@@ -289,14 +321,16 @@ def build_dependencies(
         gateway_factory if gateway_factory is not None else LazyGateway(config)
     )
     runner = orchestrator
+    executor: AssessmentExecutor | None = None
     if runner is None:
-        runner = AssessmentExecutor(
+        executor = AssessmentExecutor(
             scorer=tier1_scorer,
             store=store,
             config=config,
             gateway_factory=live_gateway,
             replay=replay,
         )
+        runner = executor
     return DashboardDependencies(
         config=config,
         audit_store=store,
@@ -305,6 +339,7 @@ def build_dependencies(
         replay=replay,
         gateway_factory=live_gateway,
         runner=runner,
+        executor=executor,
     )
 
 

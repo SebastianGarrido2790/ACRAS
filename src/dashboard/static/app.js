@@ -367,13 +367,17 @@ function submitAssessment(event) {
     return;
   }
 
-  fetch("/api/v1/assessments", {
+  const wantsStream = element("execution-mode").value === "live_gateway";
+  fetch(wantsStream ? "/api/v1/assessments?stream=true" : "/api/v1/assessments", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(payload),
   })
     .then(async (response) => {
       const body = await response.json().catch(() => ({}));
+      if (wantsStream && response.status === 202 && body.stream_id) {
+        return watchLive(body.stream_id);
+      }
       if (!response.ok) {
         const detail =
           body && body.detail
@@ -386,11 +390,45 @@ function submitAssessment(event) {
       return body;
     })
     .then((body) => {
-      window.location.assign("/runs/" + encodeURIComponent(body.run_id));
+      if (body && body.run_id) {
+        window.location.assign("/runs/" + encodeURIComponent(body.run_id));
+      }
     })
     .catch((error) => {
       showFlash(error.message);
     });
+}
+
+function watchLive(streamId) {
+  return new Promise((resolve, reject) => {
+    const source = new EventSource(`/api/v1/live/${encodeURIComponent(streamId)}`);
+    const lines = [];
+    const render = () => {
+      showFlash(`Live run in progress — ${lines.join(" · ")}`);
+    };
+    source.onmessage = (event) => {
+      let data = {};
+      try {
+        data = JSON.parse(event.data);
+      } catch (error) {
+        return;
+      }
+      if (data.type === "persisted") {
+        source.close();
+        resolve({ run_id: data.run_id });
+      } else if (data.type === "failed") {
+        source.close();
+        reject(new Error("Live assessment failed."));
+      } else {
+        lines.push(String(data.type));
+        render();
+      }
+    };
+    source.onerror = () => {
+      // EventSource auto-reconnects; only reject if closed prematurely is
+      // handled by the server stream ending without a persisted event.
+    };
+  });
 }
 
 function verifyReconstruction(event) {

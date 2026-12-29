@@ -1,7 +1,7 @@
 # Phase 8 — Stage Evidence
 
 **Phase:** 8 — Governed Customization & User Preferences
-**Status:** Stage 0 passed 2026-12-23; M1 passed 2026-12-24; A1 passed 2026-12-24; A2 passed 2026-12-26; A3 passed 2026-12-27; B1 passed 2026-12-28; B2 passed 2026-12-28; B3 passed 2026-12-28 — B4 passed 2026-12-29; M2 next.
+**Status:** Stage 0 passed 2026-12-23; M1 passed 2026-12-24; A1 passed 2026-12-24; A2 passed 2026-12-26; A3 passed 2026-12-27; B1 passed 2026-12-28; B2 passed 2026-12-28; B3 passed 2026-12-28; B4 passed 2026-12-29; M2 passed 2026-12-29 — C next.
 **Authority:** `execution_plan.md` controls the stage sequence and gates; this file records observed stage evidence and outcomes.
 
 ---
@@ -20,7 +20,7 @@
 | B4 | Falsification & Acceptance | Passed - 2026-12-29 | This record |
 | C | Phase Validation & Sign-Off | Not started | - |
 | M1 | Post-hoc execution replay (trace timeline + Monte Carlo chart) | Passed - 2026-12-24 (ahead of A1-A3 per owner direction) | This record |
-| M2 | Live SSE streaming (stage-boundary events) | Not started - scheduled after B4 | - |
+| M2 | Live SSE streaming (stage-boundary events) | Passed - 2026-12-29 | This record |
 
 ---
 
@@ -279,3 +279,39 @@ Passed 2026-12-28. Transparency banners present on report/trace/PDF for non-defa
 ### Gate
 
 Passed 2026-12-29. All falsifications pass; full suite green; no default-profile behavior change. Stage M2 (live SSE) is next per execution plan.
+
+---
+
+## Stage M2 - Live SSE Streaming
+
+**Date:** 2026-12-29
+**Baseline:** Stage B4 commits through `55c6656`.
+
+### Design (as implemented)
+
+- Stage-boundary events ONLY (scoring_started, simulation_finished, persona_started/finished incl. repair/fallback outcome fields, convergence_finished, persisted, failed). No token streaming - personas are single-shot structured output by design.
+- Event sink is observer-only: graph/orchestrator `_emit` swallows sink exceptions; execution, verdicts, and persistence are untouched by monitoring.
+- Live submissions (`POST /api/v1/assessments?stream=true`, live_gateway only) return 202 + stream_id; executor runs in a daemon thread; `GET /api/v1/live/{stream_id}?since=N` replays buffered events (bounded 512) then streams; unknown stream -> 404 failed event. Offline replay stays synchronous.
+- Unknown profile/preset under stream=true still 422s before any thread starts.
+
+### Changes
+
+| Area | Change |
+| --- | --- |
+| `src/agents/orchestration/graph.py` | Optional `event_sink` through build/run; persona nodes emit started/finished around the unchanged worker call. |
+| `src/assessment/orchestrator.py` | Optional sink; emits scoring_started, simulation_finished (pd/rating), convergence_finished, persisted. |
+| `src/dashboard/live.py` (new) | Thread-safe `EventChannel` (buffered replay + wake-on-emit), `LiveRunRegistry`, SSE frame formatting. |
+| `src/dashboard/dependencies.py` | `AssessmentExecutor.run_live_async` daemon-thread runner; executor exposed on dependencies. |
+| `src/dashboard/api.py` | Stream submission branch + `GET /live/{stream_id}` SSE endpoint. |
+| `static/app.js` | Live submit watches EventSource and swaps to the persisted run on `persisted` event (flash shows progress meanwhile). |
+| Tests | `test_live_streaming.py`: outcome-neutrality (identical bundle/status/divergence/sha; canonical payloads equal modulo run id + measured timings), SSE since-replay, unknown-profile 422 under stream. |
+
+### Verification (observed)
+
+- Focused suites: **55 passed** (live streams + B2/B4 profiles + dashboard replay/api + orchestrator) in final combined run; Ruff clean; Pyright 0 errors.
+- Rebuilt app: `/health` 200; unknown stream id -> 404 SSE failed event (curl).
+- Honest limitation: a full live submit was not exercised in this environment (no provider keys); TestClient scripted-gateway runs cover the executor/SSE wiring end-to-end, and persisted-record swap is the UI contract.
+
+### Gate
+
+Passed 2026-12-29. Streaming proven outcome-neutral by falsification test; sync path unchanged (rollback = ignore ?stream=true). Stage C authorized per execution plan.

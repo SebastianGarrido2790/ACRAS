@@ -1,6 +1,6 @@
 # Phase 8 — Execution Plan: Governed Customization & User Preferences
 
-**Status:** Approved 2026-12-23 (D8-01…D8-05) — Stage 0 ✅ Passed 2026-12-23; Stage A1 ✅ Passed 2026-12-24; Stage A2 ✅ Passed 2026-12-26; Stage A3 ✅ Passed 2026-12-27; Stage B1 ✅ Passed 2026-12-28; Stage B2 ✅ Passed 2026-12-28; Stage B3 ✅ Passed 2026-12-28; Stage B4 ✅ Passed 2026-12-29; Stage M2 next. **Decisions:** D8-01 real-portfolio use ✅, D8-02 auditor transparency ✅ (see `implementation_plan.md`).
+**Status:** Approved 2026-12-23 (D8-01…D8-05) — Stage 0 ✅ Passed 2026-12-23; Stage A1 ✅ Passed 2026-12-24; Stage A2 ✅ Passed 2026-12-26; Stage A3 ✅ Passed 2026-12-27; Stage B1 ✅ Passed 2026-12-28; Stage B2 ✅ Passed 2026-12-28; Stage B3 ✅ Passed 2026-12-28; Stage B4 ✅ Passed 2026-12-29; Stage M2 ✅ Passed 2026-12-29; Stage C next. **Decisions:** D8-01 real-portfolio use ✅, D8-02 auditor transparency ✅ (see `implementation_plan.md`).
 **Phase Implementation Plan:** [`implementation_plan.md`](implementation_plan.md)
 
 Sequential stages. A stage starts only after the previous gate passes. Phase A (presentation) and Phase B (governed profiles) are strictly ordered: B builds on A’s preference plumbing but never depends on A’s features semantically.
@@ -14,9 +14,7 @@ Sequential stages. A stage starts only after the previous gate passes. Phase A (
 2. Confirm anchors in `implementation_plan.md` §3 against current code; record any drift.
 3. Add Phase 8 section to `implementation_roadmap.md` (planned, dependencies: Phase 7 complete).
 
-**Gate:** baseline green and recorded in `stages_evidence.md` (to be created).
-
-✅ Passed 2026-12-23 — 664 passed / 2 skipped / 90.16%; Ruff/Pyright/module-size clean; anchors confirmed, no material drift; Phase 8 enrolled in roadmap. Full evidence in [`stages_evidence.md`](stages_evidence.md).
+**Gate:** baseline green and recorded in `stages_evidence.md` (to be created). ✅ Passed 2026-12-23 — 664 passed / 2 skipped / 90.16%; Ruff/Pyright/module-size clean; anchors confirmed, no material drift; Phase 8 enrolled in roadmap. Full evidence in [`stages_evidence.md`](stages_evidence.md).
 
 ---
 
@@ -29,9 +27,7 @@ Sequential stages. A stage starts only after the previous gate passes. Phase A (
 2. Dark theme via CSS variables only (existing palette tokens); respect `prefers-reduced-motion` for transitions.
 3. Falsification: with prefs set, API responses and audit records are byte-identical to defaults (test via TestClient + stored record hash).
 
-**Gate:** prefs survive reload, never reach the backend (asserted), dashboard suites green.
-
-✅ Passed 2026-12-24 — panel shipped in header with theme/font/density/number prefs persisted to `acras.ui.prefs.v1` (browser-local only, falsified by identical server renders); dark theme via CSS variables, reduced-motion respected; dashboard suites 57 passed. Full evidence in [`stages_evidence.md`](stages_evidence.md).
+**Gate:** prefs survive reload, never reach the backend (asserted), dashboard suites green. ✅ Passed 2026-12-24 — panel shipped in header with theme/font/density/number prefs persisted to `acras.ui.prefs.v1` (browser-local only, falsified by identical server renders); dark theme via CSS variables, reduced-motion respected; dashboard suites 57 passed. Full evidence in [`stages_evidence.md`](stages_evidence.md).
 
 ### Stage A2 — Report View Options & Record Export
 
@@ -40,9 +36,7 @@ Sequential stages. A stage starts only after the previous gate passes. Phase A (
 2. Read-only export endpoints: `GET /api/v1/runs/{run_id}/export.json` and `.csv` generated from the stored `AuditRecord` only (no recomputation); CSV = flattened summary fields (run, company, status, PD band, divergence, reasons, mode, profile stamp when present).
 3. Update `UI_refresh.md` validation notes with new surface.
 
-**Gate:** export bytes derive solely from stored records (tamper → same fail-closed errors); lens filter is DOM-only (report hash untouched).
-
-✅ Passed 2026-12-26 — exports from stored record only (digest-verified reads), lens/expand browser-local; 58 dashboard tests passed. Full evidence in [`stages_evidence.md` § Stage A2](stages_evidence.md#stage-a2---report-view-options--record-export).
+**Gate:** export bytes derive solely from stored records (tamper → same fail-closed errors); lens filter is DOM-only (report hash untouched). ✅ Passed 2026-12-26 — exports from stored record only (digest-verified reads), lens/expand browser-local; 58 dashboard tests passed. Full evidence in [`stages_evidence.md` § Stage A2](stages_evidence.md#stage-a2---report-view-options--record-export).
 
 ### Stage A3 — Saved Queue Views
 
@@ -50,9 +44,7 @@ Sequential stages. A stage starts only after the previous gate passes. Phase A (
 1. Queue: name-and-save current filter+sort to `localStorage`; list/apply/delete saved views; optional company-search text filter (read query over summaries).
 2. Default queue behavior (needs-review filter) unchanged when no saved view is selected.
 
-**Gate:** saved views are browser-local; queue API contract unchanged (additive sort/search params only if needed, backward-compatible defaults).
-
-✅ Passed 2026-12-27 — saved views (status+q+sort) persist browser-locally under `acras.ui.queueViews.v1`; defaults unchanged; 59 dashboard tests passed. Full evidence in [`stages_evidence.md` § Stage A3](stages_evidence.md#stage-a3---saved-queue-views).
+**Gate:** saved views are browser-local; queue API contract unchanged (additive sort/search params only if needed, backward-compatible defaults). ✅ Passed 2026-12-27 — saved views (status+q+sort) persist browser-locally under `acras.ui.queueViews.v1`; defaults unchanged; 59 dashboard tests passed. Full evidence in [`stages_evidence.md` § Stage A3](stages_evidence.md#stage-a3---saved-queue-views).
 
 **Phase A gate:** all A stages pass; no audit-schema, payload, or logic diffs (`git diff` review); full suite green. ⬜ Not started.
 
@@ -81,7 +73,7 @@ Added 2026-12-23 (D8-06/D8-07): observe the deterministic stages and the three p
 2. SSE endpoint with reconnect by run id; UI “live” view swaps to the persisted report/trace on completion; offline replay stays synchronous (too fast to observe).
 3. Falsification: identical request with streaming on vs off → byte-identical audit record; disconnect/reconnect mid-run loses no state; audit persistence remains the source of truth.
 
-**Gate:** streaming proven outcome-neutral; latency to first event measured; rollback = disable flag, sync path unchanged. ⬜ Not started — scheduled after B4 by design (orchestrator changes in B2 land first).
+**Gate:** streaming proven outcome-neutral; latency to first event measured; rollback = disable flag, sync path unchanged. ✅ Passed 2026-12-29 — stage-boundary SSE with buffered reconnect replay; outcome-neutrality falsified (identical records modulo run id/timings); sync path unchanged. Full evidence in stages_evidence.md § Stage M2.
 
 ---
 
@@ -96,9 +88,7 @@ Added 2026-12-23 (D8-06/D8-07): observe the deterministic stages and the three p
 
 **Falsification:** tamper one registry metric → startup/health fails closed; register a nonexistent bundle → refused.
 
-**Gate:** registry loads, defaults reproduce today’s behavior bit-for-bit, ADR accepted.
-
-✅ Passed 2026-12-28 — typed registry in config (standard 0.50 == tier3 threshold, strict/lenient, one certified preset pinned to real bundle metrics); fail-closed startup validation wired to `/health` degradation; ADR-037 accepted. Full evidence in [`stages_evidence.md` § Stage B1](stages_evidence.md#stage-b1---profile-registry-startup-validation--adr).
+**Gate:** registry loads, defaults reproduce today’s behavior bit-for-bit, ADR accepted. ✅ Passed 2026-12-28 — typed registry in config (standard 0.50 == tier3 threshold, strict/lenient, one certified preset pinned to real bundle metrics); fail-closed startup validation wired to `/health` degradation; ADR-037 accepted. Full evidence in [`stages_evidence.md` § Stage B1](stages_evidence.md#stage-b1---profile-registry-startup-validation--adr).
 
 ### Stage B2 — Request & Audit Plumbing
 
@@ -110,9 +100,7 @@ Added 2026-12-23 (D8-06/D8-07): observe the deterministic stages and the three p
 
 **Falsification:** (a) legacy record fixture reconstructs identically; (b) same request twice with different profiles yields identical records except stamped fields; (c) shared config object unchanged after a profiled run; (d) tampered profiled record still raises `AuditIntegrityError`.
 
-**Gate:** plumbing tests green incl. legacy reconstruction; no existing record changes hash.
-
-✅ Passed 2026-12-28 — additive request/manifest fields with safe defaults, effective-config copy resolution, legacy records reconstruct identically; 99 focused tests passed. Full evidence in [`stages_evidence.md` § Stage B2](stages_evidence.md#stage-b2---request--audit-plumbing).
+**Gate:** plumbing tests green incl. legacy reconstruction; no existing record changes hash. ✅ Passed 2026-12-28 — additive request/manifest fields with safe defaults, effective-config copy resolution, legacy records reconstruct identically; 99 focused tests passed. Full evidence in [`stages_evidence.md` § Stage B2](stages_evidence.md#stage-b2---request--audit-plumbing).
 
 ### Stage B3 — Operator UI (transparency-first)
 
@@ -122,9 +110,7 @@ Added 2026-12-23 (D8-06/D8-07): observe the deterministic stages and the three p
 3. PDF report shows the effective profile + threshold in the convergence section.
 4. Live mode only: selectors disabled with explanation in offline replay (values locked to standard).
 
-**Gate:** UI tests cover default vs non-default rendering, banner presence, and disabled-in-replay state; accessibility (labels, focus) preserved.
-
-✅ Passed 2026-12-28 — selectors live-only with consequence text, non-default banners on report/trace/PDF, defaults banner-free; B2 canonical-digest defect found and corrected (legacy records verify). Full evidence in [`stages_evidence.md` § Stage B3](stages_evidence.md#stage-b3---operator-ui-transparency-first--b2-canonical-digest-correction).
+**Gate:** UI tests cover default vs non-default rendering, banner presence, and disabled-in-replay state; accessibility (labels, focus) preserved. ✅ Passed 2026-12-28 — selectors live-only with consequence text, non-default banners on report/trace/PDF, defaults banner-free; B2 canonical-digest defect found and corrected (legacy records verify). Full evidence in [`stages_evidence.md` § Stage B3](stages_evidence.md#stage-b3---operator-ui-transparency-first--b2-canonical-digest-correction).
 
 ### Stage B4 — Falsification & Acceptance
 
@@ -134,9 +120,7 @@ Added 2026-12-23 (D8-06/D8-07): observe the deterministic stages and the three p
 3. End-to-end browser check at desktop + split-pane widths; screenshots for evidence record.
 4. Full suite + static checks; record counts/coverage.
 
-**Gate:** all falsifications pass; full suite green; no default-profile behavior change (regression vs Phase 7 hashes).
-
-✅ Passed 2026-12-29 — differential boundary, unknown-id 422s, unregistered-preset and profiled-replay rejections all falsified; 677 passed/8 skipped/89.64% (container 6/6 on fresh images). Full evidence in [`stages_evidence.md` § Stage B4](stages_evidence.md#stage-b4---falsification--acceptance).
+**Gate:** all falsifications pass; full suite green; no default-profile behavior change (regression vs Phase 7 hashes). ✅ Passed 2026-12-29 — differential boundary, unknown-id 422s, unregistered-preset and profiled-replay rejections all falsified; 677 passed/8 skipped/89.64% (container 6/6 on fresh images). Full evidence in [`stages_evidence.md` § Stage B4](stages_evidence.md#stage-b4---falsification--acceptance).
 
 ---
 
@@ -161,7 +145,7 @@ Added 2026-12-23 (D8-06/D8-07): observe the deterministic stages and the three p
 | B3 | Operator UI & transparency banners | B2 | ✅ Passed 2026-12-28 |
 | B4 | Falsification & acceptance | B3 | ✅ Passed 2026-12-29 |
 | M1 | Post-hoc execution replay (trace timeline + Monte Carlo chart) | 0 (ahead of A per owner direction) | ✅ Passed 2026-12-24 |
-| M2 | Live SSE streaming (stage-boundary events) | B4 | ⬜ Not started |
+| M2 | Live SSE streaming (stage-boundary events) | B4 | ✅ Passed 2026-12-29 |
 | C | Validation, PIR & sign-off | M2 | ⬜ Not started |
 
 ## Global controls

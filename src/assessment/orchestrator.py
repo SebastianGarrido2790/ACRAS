@@ -28,6 +28,7 @@ function performs a single append and never mutates existing records.
 from __future__ import annotations
 
 import uuid
+from collections.abc import Callable
 from datetime import UTC, datetime, timedelta
 
 from src.agents.orchestration.graph import run_tier3
@@ -60,6 +61,7 @@ def run_assessment(
     run_id: str | None = None,
     correlation_id: str | None = None,
     created_at: datetime | None = None,
+    event_sink: Callable[[str, dict[str, object]], None] | None = None,
 ) -> str:
     """Execute Tier 1 -> Tier 2 v2 -> Tier 3 and persist the audit record.
 
@@ -94,8 +96,22 @@ def run_assessment(
 
     effective_config, profile_stamp = _resolve_effective_config(request, config)
 
+    def _emit(event_type: str, **fields: object) -> None:
+        if event_sink is None:
+            return
+        try:
+            event_sink(event_type, fields)
+        except Exception:  # pragma: no cover - observer must never break execution
+            pass
+
+    _emit("scoring_started")
     bundle, tier1_meta = run_v2_simulation_pipeline_with_meta(
         request, scorer, effective_config.simulation
+    )
+    _emit(
+        "simulation_finished",
+        pd=bundle.pd,
+        credit_rating=bundle.credit_rating,
     )
     outcome = run_tier3(
         bundle,
@@ -103,8 +119,15 @@ def run_assessment(
         effective_config.tier3,
         correlation_id,
         rating_thresholds=effective_config.rating_thresholds,
+        event_sink=event_sink,
     )
 
+    _emit(
+        "convergence_finished",
+        status=str(outcome.status),
+        divergence=outcome.trace.divergence,
+        human_review_required=outcome.human_review_required,
+    )
     record = AuditRecord(
         run_id=run_id,
         created_at=created_at,
@@ -119,6 +142,7 @@ def run_assessment(
         ),
     )
     store.save(record)
+    _emit("persisted", run_id=record.run_id, status=str(outcome.status))
     return run_id
 
 

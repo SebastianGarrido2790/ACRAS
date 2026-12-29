@@ -122,16 +122,35 @@ def _persona_node(
     persona: PersonaKey,
     gateway: GatewayCompleter,
     config: Tier3Config,
+    event_sink: StageEventSink | None = None,
 ) -> _StateNode:
-    """Create one thin persona node over ``persona_worker.run``."""
+    """Create one thin persona node over ``persona_worker.run``.
+
+    Phase 8 M2: emits `persona_started`/`persona_finished` around the
+    unchanged worker call (observation only — never affects the verdict).
+    """
 
     def node(state: Tier3State) -> dict[str, object]:
+        _emit(event_sink, "persona_started", persona=persona)
         result = run_persona(
             persona,
             state["bundle"],
             gateway,
             config,
             state["correlation_id"],
+        )
+        _emit(
+            event_sink,
+            "persona_finished",
+            persona=persona,
+            outcome=(
+                "verdict" if result.verdict is not None else "failed"
+            ),
+            recommendation=(
+                result.verdict.recommendation if result.verdict is not None else None
+            ),
+            repair_used=result.repair_used,
+            attempts=len(result.attempts),
         )
         return {"persona_results": {persona: result}}
 
@@ -328,12 +347,13 @@ def build_tier3_graph(
     *,
     clock: Callable[[], float] = time.perf_counter,
     started: float | None = None,
+    event_sink: StageEventSink | None = None,
 ) -> Any:
     """Compile the static fan-out -> convergence -> report graph."""
     start = clock() if started is None else started
     builder = StateGraph(Tier3State)
     for persona in CANONICAL_ORDER:
-        builder.add_node(persona, _persona_node(persona, gateway, config))
+        builder.add_node(persona, _persona_node(persona, gateway, config, event_sink))
     builder.add_node(
         "converge",
         _converge_node(
@@ -353,6 +373,19 @@ def build_tier3_graph(
     return builder.compile()
 
 
+StageEventSink = Callable[[str, dict[str, object]], None]
+
+
+def _emit(sink: StageEventSink | None, event_type: str, **fields: object) -> None:
+    """Observer-only notification; sink failures never affect the outcome."""
+    if sink is None:
+        return
+    try:
+        sink(event_type, fields)
+    except Exception:  # pragma: no cover - observer must never break execution
+        pass
+
+
 def run_tier3(
     bundle: EvidenceBundle,
     gateway: GatewayCompleter,
@@ -361,6 +394,7 @@ def run_tier3(
     *,
     rating_thresholds: Sequence[RatingThreshold],
     clock: Callable[[], float] = time.perf_counter,
+    event_sink: StageEventSink | None = None,
 ) -> Tier3Outcome:
     """Run one bounded Tier 3 report and return the typed outcome and trace.
 
@@ -377,7 +411,12 @@ def run_tier3(
         ``escalate``, and ``incomplete`` always carries reasons and no report.
     """
     graph = build_tier3_graph(
-        gateway, config, rating_thresholds, clock=clock, started=clock()
+        gateway,
+        config,
+        rating_thresholds,
+        clock=clock,
+        started=clock(),
+        event_sink=event_sink,
     )
     final = graph.invoke(
         {

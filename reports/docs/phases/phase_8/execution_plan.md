@@ -16,7 +16,7 @@ Sequential stages. A stage starts only after the previous gate passes. Phase A (
 
 **Gate:** baseline green and recorded in `stages_evidence.md` (to be created).
 
-**Gate status:** ✅ Passed 2026-12-23 — 664 passed / 2 skipped / 90.16%; Ruff/Pyright/module-size clean; anchors confirmed, no material drift; Phase 8 enrolled in roadmap. Full evidence in [`stages_evidence.md`](stages_evidence.md).
+✅ Passed 2026-12-23 — 664 passed / 2 skipped / 90.16%; Ruff/Pyright/module-size clean; anchors confirmed, no material drift; Phase 8 enrolled in roadmap. Full evidence in [`stages_evidence.md`](stages_evidence.md).
 
 ---
 
@@ -31,7 +31,7 @@ Sequential stages. A stage starts only after the previous gate passes. Phase A (
 
 **Gate:** prefs survive reload, never reach the backend (asserted), dashboard suites green.
 
-**Gate status:** ✅ Passed 2026-12-24 — panel shipped in header with theme/font/density/number prefs persisted to `acras.ui.prefs.v1` (browser-local only, falsified by identical server renders); dark theme via CSS variables, reduced-motion respected; dashboard suites 57 passed. Full evidence in [`stages_evidence.md`](stages_evidence.md).
+✅ Passed 2026-12-24 — panel shipped in header with theme/font/density/number prefs persisted to `acras.ui.prefs.v1` (browser-local only, falsified by identical server renders); dark theme via CSS variables, reduced-motion respected; dashboard suites 57 passed. Full evidence in [`stages_evidence.md`](stages_evidence.md).
 
 ### Stage A2 — Report View Options & Record Export
 
@@ -42,7 +42,7 @@ Sequential stages. A stage starts only after the previous gate passes. Phase A (
 
 **Gate:** export bytes derive solely from stored records (tamper → same fail-closed errors); lens filter is DOM-only (report hash untouched).
 
-**Gate status:** ✅ Passed 2026-12-26 — exports from stored record only (digest-verified reads), lens/expand browser-local; 58 dashboard tests passed. Full evidence in [`stages_evidence.md` § Stage A2](stages_evidence.md#stage-a2---report-view-options--record-export).
+✅ Passed 2026-12-26 — exports from stored record only (digest-verified reads), lens/expand browser-local; 58 dashboard tests passed. Full evidence in [`stages_evidence.md` § Stage A2](stages_evidence.md#stage-a2---report-view-options--record-export).
 
 ### Stage A3 — Saved Queue Views
 
@@ -52,7 +52,7 @@ Sequential stages. A stage starts only after the previous gate passes. Phase A (
 
 **Gate:** saved views are browser-local; queue API contract unchanged (additive sort/search params only if needed, backward-compatible defaults).
 
-**Gate status:** ✅ Passed 2026-12-27 — saved views (status+q+sort) persist browser-locally under `acras.ui.queueViews.v1`; defaults unchanged; 59 dashboard tests passed. Full evidence in [`stages_evidence.md` § Stage A3](stages_evidence.md#stage-a3---saved-queue-views).
+✅ Passed 2026-12-27 — saved views (status+q+sort) persist browser-locally under `acras.ui.queueViews.v1`; defaults unchanged; 59 dashboard tests passed. Full evidence in [`stages_evidence.md` § Stage A3](stages_evidence.md#stage-a3---saved-queue-views).
 
 **Phase A gate:** all A stages pass; no audit-schema, payload, or logic diffs (`git diff` review); full suite green. ⬜ Not started.
 
@@ -98,7 +98,7 @@ Added 2026-12-23 (D8-06/D8-07): observe the deterministic stages and the three p
 
 **Gate:** registry loads, defaults reproduce today’s behavior bit-for-bit, ADR accepted.
 
-**Gate status:** ✅ Passed 2026-12-28 — typed registry in config (standard 0.50 == tier3 threshold, strict/lenient, one certified preset pinned to real bundle metrics); fail-closed startup validation wired to `/health` degradation; ADR-037 accepted. Full evidence in [`stages_evidence.md` § Stage B1](stages_evidence.md#stage-b1---profile-registry-startup-validation--adr).
+✅ Passed 2026-12-28 — typed registry in config (standard 0.50 == tier3 threshold, strict/lenient, one certified preset pinned to real bundle metrics); fail-closed startup validation wired to `/health` degradation; ADR-037 accepted. Full evidence in [`stages_evidence.md` § Stage B1](stages_evidence.md#stage-b1---profile-registry-startup-validation--adr).
 
 ### Stage B2 — Request & Audit Plumbing
 
@@ -112,7 +112,7 @@ Added 2026-12-23 (D8-06/D8-07): observe the deterministic stages and the three p
 
 **Gate:** plumbing tests green incl. legacy reconstruction; no existing record changes hash.
 
-**Gate status:** ✅ Passed 2026-12-28 — additive request/manifest fields with safe defaults, effective-config copy resolution, legacy records reconstruct identically; 99 focused tests passed. Full evidence in [`stages_evidence.md` § Stage B2](stages_evidence.md#stage-b2---request--audit-plumbing).
+✅ Passed 2026-12-28 — additive request/manifest fields with safe defaults, effective-config copy resolution, legacy records reconstruct identically; 99 focused tests passed. Full evidence in [`stages_evidence.md` § Stage B2](stages_evidence.md#stage-b2---request--audit-plumbing).
 
 ### Stage B3 — Operator UI (transparency-first)
 
@@ -124,7 +124,7 @@ Added 2026-12-23 (D8-06/D8-07): observe the deterministic stages and the three p
 
 **Gate:** UI tests cover default vs non-default rendering, banner presence, and disabled-in-replay state; accessibility (labels, focus) preserved.
 
-**Gate status:** ✅ Passed 2026-12-28 — selectors live-only with consequence text, non-default banners on report/trace/PDF, defaults banner-free; B2 canonical-digest defect found and corrected (legacy records verify). Full evidence in [`stages_evidence.md` § Stage B3](stages_evidence.md#stage-b3---operator-ui-transparency-first--b2-canonical-digest-correction).
+✅ Passed 2026-12-28 — selectors live-only with consequence text, non-default banners on report/trace/PDF, defaults banner-free; B2 canonical-digest defect found and corrected (legacy records verify). Full evidence in [`stages_evidence.md` § Stage B3](stages_evidence.md#stage-b3---operator-ui-transparency-first--b2-canonical-digest-correction).
 
 ### Stage B4 — Falsification & Acceptance
 

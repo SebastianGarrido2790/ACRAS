@@ -74,3 +74,22 @@ def test_unknown_profile_id_fails_closed(dashboard_store: AuditStore) -> None:
         _resolve_effective_config(request, PARAMS)
     with pytest.raises(ValueError):
         _run(dashboard_store, request, "b2-unknown")
+
+
+def test_legacy_record_without_stamps_verifies(dashboard_store: AuditStore) -> None:
+    """Pre-B2 stored payloads (no stamp keys) must verify and reconstruct."""
+    import json as _json
+
+    from src.assessment.audit_store import canonical_record_json
+    from src.assessment.models import AuditRecord
+    from src.assessment.reconstruct import reconstruct_report
+
+    run_id = _run(dashboard_store, _preset_request(), "b2-legacy")
+    record = dashboard_store.get(run_id)
+    raw = _json.loads(canonical_record_json(record))
+    assert "threshold_profile" not in raw["versions"]["tier3"]
+    assert "model_preset" not in raw["versions"]["tier3"]
+    legacy = AuditRecord.model_validate(raw)
+    assert legacy.versions.tier3.threshold_profile == "standard"
+    assert reconstruct_report(legacy) is not None
+    assert legacy.report_sha256 == record.report_sha256

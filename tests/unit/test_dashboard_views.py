@@ -295,3 +295,35 @@ def test_queue_search_and_sort_preserve_defaults(
     assert bogus_sort.text.index(second) < bogus_sort.text.index(first)
     assert 'id="saved-view-name"' in default.text
     assert "acras.ui.queueViews.v1" in default.text or "saved" in default.text.lower()
+
+
+def test_profile_selectors_and_nondefault_banner(
+    build_app: BuildApp, seed_run: SeedRun, dashboard_store, runner_factory
+) -> None:
+    """B3: home offers registry profiles; non-default runs carry banners."""
+    default_id = seed_run("success")
+    # Seed a strict-profile run through the real orchestrator runner.
+    from src.assessment.models import ExecutionMode as _EM
+    from src.assessment.profiles import build_request, load_sample_profiles
+
+    profile = load_sample_profiles()["sme-manufacturing-stable"]
+    request = build_request(profile, _EM.OFFLINE_REPLAY).model_copy(
+        update={"threshold_profile": "strict"}
+    )
+    strict_id = runner_factory("success")(request)
+
+    with TestClient(build_app()) as client:
+        home = client.get("/")
+        default_page = client.get(f"/runs/{default_id}")
+        strict_page = client.get(f"/runs/{strict_id}")
+        strict_trace = client.get(f"/runs/{strict_id}/trace")
+        strict_pdf = client.get(f"/runs/{strict_id}/pdf")
+
+    assert 'id="threshold-profile"' in home.text
+    assert 'id="model-preset"' in home.text
+    assert "promoted_xgboost_isotonic" not in home.text or "Brier" in home.text
+    assert "Non-default profile" not in default_page.text
+    assert "Non-default profile" in strict_page.text
+    assert "strict" in strict_page.text
+    assert "Non-default profile" in strict_trace.text
+    assert "Non-default profile" in strict_pdf.text

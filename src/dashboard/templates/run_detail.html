@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% import "_tips.html" as tips %}
+{% import "_profile_banner.html" as profile %}
 {% block title %}{{ summary.company_id }} · ACRAS{% endblock %}
 {% block content %}
 <section>
@@ -16,6 +17,7 @@
     Run <code>{{ summary.run_id }}</code> · {{ summary.created_at }} ·
     <a href="/runs/{{ summary.run_id }}/trace">Inspect trace &amp; verify reconstruction</a>
   </p>
+  {{ profile.profile_banner(effective_profile) }}
 
   {% if summary.status == "incomplete" %}
   <div class="alert alert-incomplete">

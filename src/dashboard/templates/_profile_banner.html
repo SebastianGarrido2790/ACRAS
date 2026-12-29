@@ -1,0 +1,16 @@
+{# Non-default execution-profile banner (Phase 8 B3, D8-02 auditor
+   transparency). Rendered on report, trace, and PDF pages whenever the
+   stamped effective profile differs from the registered defaults. #}
+{% macro profile_banner(effective_profile) -%}
+{% if effective_profile
+   and (effective_profile.threshold_profile != "standard"
+        or effective_profile.model_preset != "promoted_xgboost_isotonic") %}
+<div class="alert alert-profile" role="status">
+  <strong>Non-default profile:</strong>
+  threshold <code>{{ effective_profile.threshold_profile }}</code>
+  ({{ '%.2f'|format(effective_profile.divergence_threshold) }}) ·
+  model <code>{{ effective_profile.model_preset }}</code>
+  — recorded in the audit trail.
+</div>
+{% endif %}
+{%- endmacro %}

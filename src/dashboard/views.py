@@ -26,6 +26,7 @@ from fastapi.templating import Jinja2Templates
 from src.assessment.audit_store import AuditStore
 from src.assessment.models import AuditRecord, ExecutionMode
 from src.assessment.reconstruct import reconstruct_report
+from src.config.loader import AppConfig
 from src.dashboard.dependencies import DashboardDependencies
 from src.dashboard.governance import OFFLINE_REPLAY_BADGE, mode_badge
 from src.dashboard.records import RUN_FILTERS, RunFilter, list_records, record_summary
@@ -129,6 +130,34 @@ def _timeline_context(record: AuditRecord) -> dict[str, object]:
     return {"timeline_lanes": lanes, "trace_elapsed_s": record.trace.bounds.elapsed_s}
 
 
+def _profile_options(config: AppConfig) -> dict[str, object] | None:
+    """Registry options for the home form; None when registry unconfigured."""
+    profiles = config.execution_profiles
+    if profiles is None:
+        return None
+    return {
+        "threshold_profiles": profiles.threshold_profiles,
+        "model_presets": profiles.model_presets,
+        "default_threshold_profile": profiles.default_threshold_profile,
+        "default_model_preset": profiles.default_model_preset,
+    }
+
+
+def _run_profile_context(record: AuditRecord) -> dict[str, object]:
+    """Effective stamped profile for one run + banner visibility (D8-02)."""
+    tier3 = record.versions.tier3
+    effective = {
+        "threshold_profile": tier3.threshold_profile,
+        "model_preset": tier3.model_preset,
+        "divergence_threshold": tier3.divergence_threshold,
+    }
+    is_nondefault = not (
+        tier3.threshold_profile == "standard"
+        and tier3.model_preset == "promoted_xgboost_isotonic"
+    )
+    return {"effective_profile": effective, "profile_nondefault": is_nondefault}
+
+
 def _error_page(
     request: Request, status_code: int, message: str
 ) -> HTMLResponse:
@@ -158,6 +187,7 @@ def home(request: Request) -> HTMLResponse:
                 profile for _, profile in sorted(dependencies.presets.items())
             ],
             "accounting_keys": sorted(ACCOUNTING_PROFILE_KEYS),
+            "profile_options": _profile_options(dependencies.config),
             "replay_notice": _replay_notice(recent),
             "recent_runs": [
                 {
@@ -222,6 +252,7 @@ def run_detail(run_id: str, request: Request) -> HTMLResponse:
             "report": report,
             "mode_badge": mode_badge(record.execution_mode),
             "replay_notice": _replay_notice([record]),
+            **_run_profile_context(record),
         },
     )
 
@@ -271,6 +302,7 @@ def run_pdf(run_id: str, request: Request) -> HTMLResponse:
             "panel_class": panel_class,
             "gauge_bucket": gauge_bucket,
             "preview": request.query_params.get("preview") == "1",
+            **_run_profile_context(record),
         },
     )
     # Allow same-origin embedding only (report preview iframe on the detail
@@ -301,5 +333,6 @@ def run_trace(run_id: str, request: Request) -> HTMLResponse:
             "replay_notice": _replay_notice([record]),
             **_distribution_context(record),
             **_timeline_context(record),
+            **_run_profile_context(record),
         },
     )

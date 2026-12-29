@@ -246,6 +246,10 @@ function updateExecutionMode(announce) {
       ? "Runs a checked-in example without live LLM inference. Inputs are locked to the selected preset."
       : "Runs the assessment with live LLM providers. You can edit the company and financial details below.";
   }
+  const profileFieldset = element("profile-fieldset");
+  if (profileFieldset) {
+    profileFieldset.disabled = Boolean(locked);
+  }
   const button = element("submit-assessment");
   if (button) {
     button.textContent = locked ? "Run sample replay" : "Run live assessment";
@@ -347,6 +351,16 @@ function submitAssessment(event) {
         return;
       }
       payload = buildFromFields(profile);
+      const thresholdSelect = element("threshold-profile");
+      const presetSelect = element("model-preset");
+      if (element("execution-mode").value === "live_gateway") {
+        if (thresholdSelect && thresholdSelect.value !== thresholdSelect.dataset.default) {
+          payload.threshold_profile = thresholdSelect.value;
+        }
+        if (presetSelect && presetSelect.value !== presetSelect.dataset.default) {
+          payload.model_preset = presetSelect.value;
+        }
+      }
     }
   } catch (error) {
     showFlash("Invalid JSON payload: " + error.message);

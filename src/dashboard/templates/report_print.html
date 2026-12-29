@@ -1,4 +1,5 @@
 {% import "_tips.html" as tips %}
+{% import "_profile_banner.html" as profile %}
 <!doctype html>
 <html lang="en">
   <head>
@@ -33,6 +34,7 @@
       {% if replay_notice %}
       <p class="badge-row"><span class="badge">{{ replay_notice }}</span></p>
       {% endif %}
+      {{ profile.profile_banner(effective_profile) }}
 
       <div class="layout">
         <div class="main-col">

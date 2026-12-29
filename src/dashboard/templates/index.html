@@ -63,6 +63,31 @@
 
     <p id="replay-lock" class="replay-lock">Offline replay accepts only unmodified checked-in sample presets. Replay uses the exact sample profile shown below. Choose Live gateway to edit company and financial details.</p>
 
+    {% if profile_options %}
+    <fieldset class="profile-fieldset" id="profile-fieldset">
+      <legend>Execution profile <span class="muted">(live mode; recorded in the audit trail)</span></legend>
+      <label>Threshold profile
+        <select id="threshold-profile" data-default="{{ profile_options.default_threshold_profile }}">
+          {% for p in profile_options.threshold_profiles %}
+          <option value="{{ p.id }}" {{ 'selected' if p.id == profile_options.default_threshold_profile }}>
+            {{ p.description }}
+          </option>
+          {% endfor %}
+        </select>
+      </label>
+      <label>Scoring model
+        <select id="model-preset" data-default="{{ profile_options.default_model_preset }}">
+          {% for preset in profile_options.model_presets %}
+          <option value="{{ preset.id }}" {{ 'selected' if preset.id == profile_options.default_model_preset }}>
+            {{ preset.model_family }} / {{ preset.calibration_method }} (Brier {{ '%.4f'|format(preset.brier_score) }}, AUC {{ '%.4f'|format(preset.roc_auc) }})
+          </option>
+          {% endfor %}
+        </select>
+      </label>
+      <p id="profile-note" class="help">Standard defaults are used unless you change them. Non-default choices are stamped into the audit record and shown with a banner.</p>
+    </fieldset>
+    {% endif %}
+
     <label>
       {{ tips.tip("Company ID", "The identifier this assessment is stored and reported under (shown in the queue and report). Pre-filled from the sample company; editable in live mode, locked in offline replay.") }}
       <input id="company-id" name="company_id" required>

@@ -114,6 +114,16 @@ def submit_assessment(
             "unknown_execution_profile",
             "Unknown threshold profile or model preset.",
         )
+    except ValueError as exc:
+        # Orchestrator profile resolution (injected runners bypass the
+        # executor pre-check): unknown ids fail closed as 422, never 500.
+        if "Unknown threshold profile" in str(exc) or "Unknown model preset" in str(exc):
+            return _error(
+                422,
+                "unknown_execution_profile",
+                "Unknown threshold profile or model preset.",
+            )
+        raise
     except GatewayNotConfiguredError:
         return _error(
             503,

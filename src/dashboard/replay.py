@@ -208,6 +208,13 @@ class ReplayLibrary:
             ReplayProfileError: If no preset matches the submitted values or the
                 matching preset has no scripted verdicts.
         """
+        # ADR-037 (Phase 8 B4): replay is exact-preset only. Any governed
+        # profile selection makes the request differ from the checked-in
+        # preset as recorded, so fail closed here for every caller.
+        if request.threshold_profile is not None or request.model_preset is not None:
+            raise ReplayProfileError(
+                "Offline replay accepts only unmodified checked-in sample presets."
+            )
         for preset_id, profile in self._presets.items():
             if build_request(profile, ExecutionMode.OFFLINE_REPLAY) == request:
                 if preset_id in self._verdicts:

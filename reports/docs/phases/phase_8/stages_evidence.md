@@ -1,7 +1,7 @@
 # Phase 8 — Stage Evidence
 
 **Phase:** 8 — Governed Customization & User Preferences
-**Status:** Stage 0 passed 2026-12-23; M1 passed 2026-12-24; A1 passed 2026-12-24; A2 passed 2026-12-26; A3 passed 2026-12-27; B1 passed 2026-12-28; B2 passed 2026-12-28 — B3 next.
+**Status:** Stage 0 passed 2026-12-23; M1 passed 2026-12-24; A1 passed 2026-12-24; A2 passed 2026-12-26; A3 passed 2026-12-27; B1 passed 2026-12-28; B2 passed 2026-12-28 (canonical-digest caveat corrected in B3); B3 passed 2026-12-28 — B4 next.
 **Authority:** `execution_plan.md` controls the stage sequence and gates; this file records observed stage evidence and outcomes.
 
 ---
@@ -221,3 +221,35 @@ Passed 2026-12-28. Registry loads, defaults bit-identical, ADR-037 accepted, sta
 ### Gate
 
 Passed 2026-12-28. Plumbing green incl. legacy reconstruction; no existing record hash changes. Stage B3 authorized per execution plan.
+
+---
+
+## Stage B3 - Operator UI (transparency-first) + B2 canonical-digest correction
+
+**Date:** 2026-12-28
+**Baseline:** Stage B2 commits through `b2f70d6`.
+
+### Defect found in B2 (fixed here)
+
+B2's stamped defaults changed canonical JSON bytes for pre-Phase-8 records, so digest verification rejected every legacy record (`AuditIntegrityError: not canonical JSON` - home page 422). Correction: `canonical_record_json` excludes `threshold_profile`/`model_preset` when they hold legacy defaults, preserving legacy bytes/digests; non-default stamps remain digest-bound. Regression test `test_legacy_record_without_stamps_verifies` covers strip -> revalidate -> reconstruct with matching sha. All 4 pre-existing local records verify again.
+
+### Changes
+
+| Area | Change |
+| --- | --- |
+| `src/assessment/audit_store.py` | Canonical exclusion rule above (B2 correction). |
+| `src/dashboard/views.py` | `_profile_options` (home form registry) + `_run_profile_context` (effective stamp + nondefault flag) for detail/trace/pdf. |
+| `templates/index.html` | Execution-profile fieldset under mode selector: threshold profile (Standard default/Strict/Lenient with consequence descriptions) + scoring model (family/calibration/Brier/AUC); note that non-defaults are audit-stamped with banners. Disabled (locked) in offline replay. |
+| `templates/_profile_banner.html` (new) | Shared non-default banner macro: profile/preset/threshold + "recorded in the audit trail". |
+| `run_detail.html` / `trace.html` / `report_print.html` | Banner rendered when stamp is non-default (report + trace + PDF convergence-adjacent header area). |
+| `static/app.js` | Submit includes `threshold_profile`/`model_preset` only when non-default and mode is live_gateway; fieldset disabled state follows mode. |
+| Tests | `test_profile_selectors_and_nondefault_banner`: selectors on home; banner absent on default run, present on strict run detail/trace/PDF. |
+
+### Verification (observed)
+
+- Focused suites: **100 passed** across profiles/dashboard/orchestrator/audit-store runs during development (final combined counts in commit messages); Ruff/Pyright clean.
+- Live browser: home form shows both selectors with consequence text; fieldset disabled in offline replay, enabled in live mode; legacy records list/read again after canonical fix + rebuild.
+
+### Gate
+
+Passed 2026-12-28. Transparency banners present on report/trace/PDF for non-defaults; defaults banner-free; legacy digests preserved. Stage B4 authorized per execution plan.

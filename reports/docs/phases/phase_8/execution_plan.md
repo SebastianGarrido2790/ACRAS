@@ -1,6 +1,6 @@
 # Phase 8 — Execution Plan: Governed Customization & User Preferences
 
-**Status:** Approved 2026-12-23 (D8-01…D8-05) — Stage 0 ✅ Passed 2026-12-23; Stage A1 ✅ Passed 2026-12-24; Stage A2 ✅ Passed 2026-12-26; Stage A3 ✅ Passed 2026-12-27; Stage B1 ✅ Passed 2026-12-28; Stage B2 ✅ Passed 2026-12-28; Stage B3 not started. **Decisions:** D8-01 real-portfolio use ✅, D8-02 auditor transparency ✅ (see `implementation_plan.md`).
+**Status:** Approved 2026-12-23 (D8-01…D8-05) — Stage 0 ✅ Passed 2026-12-23; Stage A1 ✅ Passed 2026-12-24; Stage A2 ✅ Passed 2026-12-26; Stage A3 ✅ Passed 2026-12-27; Stage B1 ✅ Passed 2026-12-28; Stage B2 ✅ Passed 2026-12-28; Stage B3 ✅ Passed 2026-12-28; Stage B4 not started. **Decisions:** D8-01 real-portfolio use ✅, D8-02 auditor transparency ✅ (see `implementation_plan.md`).
 **Phase Implementation Plan:** [`implementation_plan.md`](implementation_plan.md)
 
 Sequential stages. A stage starts only after the previous gate passes. Phase A (presentation) and Phase B (governed profiles) are strictly ordered: B builds on A’s preference plumbing but never depends on A’s features semantically.
@@ -110,7 +110,9 @@ Added 2026-12-23 (D8-06/D8-07): observe the deterministic stages and the three p
 
 **Falsification:** (a) legacy record fixture reconstructs identically; (b) same request twice with different profiles yields identical records except stamped fields; (c) shared config object unchanged after a profiled run; (d) tampered profiled record still raises `AuditIntegrityError`.
 
-**Gate:** plumbing tests green incl. legacy reconstruction; no existing record changes hash. ✅ Passed 2026-12-28 — additive request/manifest fields with safe defaults, effective-config copy resolution, legacy records reconstruct identically; 99 focused tests passed. Full evidence in stages_evidence.md § Stage B2.
+**Gate:** plumbing tests green incl. legacy reconstruction; no existing record changes hash. 
+
+**Gate status:** ✅ Passed 2026-12-28 — additive request/manifest fields with safe defaults, effective-config copy resolution, legacy records reconstruct identically; 99 focused tests passed. Full evidence in stages_evidence.md § Stage B2.
 
 ### Stage B3 — Operator UI (transparency-first)
 
@@ -120,7 +122,9 @@ Added 2026-12-23 (D8-06/D8-07): observe the deterministic stages and the three p
 3. PDF report shows the effective profile + threshold in the convergence section.
 4. Live mode only: selectors disabled with explanation in offline replay (values locked to standard).
 
-**Gate:** UI tests cover default vs non-default rendering, banner presence, and disabled-in-replay state; accessibility (labels, focus) preserved. ⬜ Not started.
+**Gate:** UI tests cover default vs non-default rendering, banner presence, and disabled-in-replay state; accessibility (labels, focus) preserved. 
+
+**Gate status:** ✅ Passed 2026-12-28 — selectors live-only with consequence text, non-default banners on report/trace/PDF, defaults banner-free; B2 canonical-digest defect found and corrected (legacy records verify). Full evidence in stages_evidence.md § Stage B3.
 
 ### Stage B4 — Falsification & Acceptance
 
@@ -152,7 +156,7 @@ Added 2026-12-23 (D8-06/D8-07): observe the deterministic stages and the three p
 | A3 | Saved queue views | A1 | ✅ Passed 2026-12-27 |
 | B1 | Profile registry, startup validation, ADR | A gate | ✅ Passed 2026-12-28 |
 | B2 | Request/audit plumbing | B1 | ✅ Passed 2026-12-28 |
-| B3 | Operator UI & transparency banners | B2 | ⬜ Not started |
+| B3 | Operator UI & transparency banners | B2 | ✅ Passed 2026-12-28 |
 | B4 | Falsification & acceptance | B3 | ⬜ Not started |
 | M1 | Post-hoc execution replay (trace timeline + Monte Carlo chart) | 0 (ahead of A per owner direction) | ✅ Passed 2026-12-24 |
 | M2 | Live SSE streaming (stage-boundary events) | B4 | ⬜ Not started |

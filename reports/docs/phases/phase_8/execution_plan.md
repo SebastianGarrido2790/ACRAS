@@ -112,7 +112,7 @@ Added 2026-12-23 (D8-06/D8-07): observe the deterministic stages and the three p
 
 **Gate:** plumbing tests green incl. legacy reconstruction; no existing record changes hash. 
 
-**Gate status:** ✅ Passed 2026-12-28 — additive request/manifest fields with safe defaults, effective-config copy resolution, legacy records reconstruct identically; 99 focused tests passed. Full evidence in stages_evidence.md § Stage B2.
+**Gate status:** ✅ Passed 2026-12-28 — additive request/manifest fields with safe defaults, effective-config copy resolution, legacy records reconstruct identically; 99 focused tests passed. Full evidence in [`stages_evidence.md` § Stage B2](stages_evidence.md#stage-b2---request--audit-plumbing).
 
 ### Stage B3 — Operator UI (transparency-first)
 
@@ -124,7 +124,7 @@ Added 2026-12-23 (D8-06/D8-07): observe the deterministic stages and the three p
 
 **Gate:** UI tests cover default vs non-default rendering, banner presence, and disabled-in-replay state; accessibility (labels, focus) preserved. 
 
-**Gate status:** ✅ Passed 2026-12-28 — selectors live-only with consequence text, non-default banners on report/trace/PDF, defaults banner-free; B2 canonical-digest defect found and corrected (legacy records verify). Full evidence in stages_evidence.md § Stage B3.
+**Gate status:** ✅ Passed 2026-12-28 — selectors live-only with consequence text, non-default banners on report/trace/PDF, defaults banner-free; B2 canonical-digest defect found and corrected (legacy records verify). Full evidence in [`stages_evidence.md` § Stage B3](stages_evidence.md#stage-b3---operator-ui-transparency-first--b2-canonical-digest-correction).
 
 ### Stage B4 — Falsification & Acceptance
 

@@ -1,7 +1,7 @@
 # Phase 8 — Stage Evidence
 
 **Phase:** 8 — Governed Customization & User Preferences
-**Status:** Stage 0 passed 2026-12-23; M1 passed 2026-12-24; A1 passed 2026-12-24; A2 passed 2026-12-26; A3 passed 2026-12-27; B1 passed 2026-12-28; B2 passed 2026-12-28 (canonical-digest caveat corrected in B3); B3 passed 2026-12-28 — B4 next.
+**Status:** Stage 0 passed 2026-12-23; M1 passed 2026-12-24; A1 passed 2026-12-24; A2 passed 2026-12-26; A3 passed 2026-12-27; B1 passed 2026-12-28; B2 passed 2026-12-28; B3 passed 2026-12-28 — B4 passed 2026-12-29; M2 next.
 **Authority:** `execution_plan.md` controls the stage sequence and gates; this file records observed stage evidence and outcomes.
 
 ---
@@ -17,7 +17,7 @@
 | B1 | Profile Registry, Startup Validation & ADR | Passed - 2026-12-28 | This record |
 | B2 | Request & Audit Plumbing | Passed - 2026-12-28 | This record |
 | B3 | Operator UI & Transparency Banners | Not started | — |
-| B4 | Falsification & Acceptance | Not started | — |
+| B4 | Falsification & Acceptance | Passed - 2026-12-29 | This record |
 | C | Phase Validation & Sign-Off | Not started | - |
 | M1 | Post-hoc execution replay (trace timeline + Monte Carlo chart) | Passed - 2026-12-24 (ahead of A1-A3 per owner direction) | This record |
 | M2 | Live SSE streaming (stage-boundary events) | Not started - scheduled after B4 | - |
@@ -253,3 +253,29 @@ B2's stamped defaults changed canonical JSON bytes for pre-Phase-8 records, so d
 ### Gate
 
 Passed 2026-12-28. Transparency banners present on report/trace/PDF for non-defaults; defaults banner-free; legacy digests preserved. Stage B4 authorized per execution plan.
+
+---
+
+## Stage B4 - Falsification & Acceptance
+
+**Date:** 2026-12-29
+**Baseline:** Stage B3 commits through `55c6656`.
+
+### Changes
+
+| Area | Change |
+| --- | --- |
+| `src/dashboard/replay.py` | `preset_id_for` now rejects any request carrying a governed profile selection (fail-closed for every caller, incl. direct orchestrator use) — replay remains exact-preset-only. |
+| `src/dashboard/api.py` | Orchestrator `ValueError` for unknown profile/preset ids maps to 422 `unknown_execution_profile` (previously unhandled 500 via injected runners). |
+| `tests/unit/test_execution_profiles_b4.py` (new) | Differential boundary test (Standard success vs Strict escalate at identical divergence between 0.35 and 0.50; both reconstruct; stamps truthful; shared config untouched); unknown ids rejected at executor and API; unregistered preset unselectable; profiled replay fails closed. |
+
+### Verification (observed)
+
+- Full suite: **677 passed, 8 skipped, 89.64%** coverage. Skip breakdown: 6 container tests (Docker daemon down during that run; re-run separately below), 1 opt-in live-gateway smoke, 1 pre-existing doc-label test. Coverage dipped from 90.16% (Stage 0) due to new untested branches in profiles/exports/replay-guard paths - still far above the 70% floor.
+- Container tests re-run with freshly built images: **6 passed** (Tier 1 lean boundary + dashboard health intact).
+- Ruff clean; Pyright 0 errors; module-size PASS.
+- Differential falsification: same evidence + boundary verdicts -> identical divergence under both profiles; escalation flips exactly at the profile threshold; both records reconstruct; defaults unchanged (Phase 7 preset hashes unaffected - covered by existing hash assertions).
+
+### Gate
+
+Passed 2026-12-29. All falsifications pass; full suite green; no default-profile behavior change. Stage M2 (live SSE) is next per execution plan.

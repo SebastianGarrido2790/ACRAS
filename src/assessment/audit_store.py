@@ -108,8 +108,23 @@ def canonical_record_json(record: AuditRecord) -> str:
     `EvidenceBundle.p90_pd` is a computed field derived from `pd_band`; the
     envelope forbids it as an input, so it is excluded from the canonical form
     and recomputed identically on every read.
+
+    Phase 8 B2: the governed-profile stamps (`threshold_profile`,
+    `model_preset`) are excluded when they hold their legacy defaults, so
+    pre-Phase-8 records (written without those keys) keep identical
+    canonical bytes and digests. Non-default stamps are included, binding
+    the digest to the effective profile actually used.
     """
-    payload = record.model_dump(mode="json", exclude={"bundle": {"p90_pd"}})
+    tier3 = record.versions.tier3
+    exclude_tier3: set[str] = set()
+    if tier3.threshold_profile == "standard":
+        exclude_tier3.add("threshold_profile")
+    if tier3.model_preset == "promoted_xgboost_isotonic":
+        exclude_tier3.add("model_preset")
+    payload = record.model_dump(
+        mode="json",
+        exclude={"bundle": {"p90_pd"}, "versions": {"tier3": exclude_tier3}},
+    )
     return json.dumps(
         payload,
         sort_keys=True,

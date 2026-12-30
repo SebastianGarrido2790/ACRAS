@@ -23,6 +23,8 @@ services:
       context: .
       dockerfile: Dockerfile.dashboard
     image: acras-dashboard:latest
+    env_file:
+      - .env
     ports:
       - "8080:8080"
     depends_on:

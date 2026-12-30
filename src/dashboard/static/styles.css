@@ -213,6 +213,7 @@ code { overflow-wrap: anywhere; color: #284758; }
 .dot-p10 { background: #d9a514; }
 .dot-p50 { background: #142938; }
 .dot-p90 { background: #d33a2c; }
+.dist-takeaway { border-left: 4px solid #0b6b7a; background: var(--surface-soft); padding: 0.6rem 0.9rem; border-radius: 0.35rem; }
 .lane-list { line-height: 1.5; }
 .raw-markdown { margin-top: 0.8rem; }
 .raw-markdown summary { cursor: pointer; color: #145d78; font-weight: 600; }

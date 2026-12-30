@@ -13,8 +13,8 @@
   {% if distribution.min == distribution.max %}
   <rect x="{{ x0 + distribution.p50_pct * pw / 100 - 14 }}" y="105" width="28" height="45"
         fill="#0b6b7a" opacity="0.9"></rect>
-  <text class="dist-label" x="{{ [x0 + distribution.p50_pct * pw / 100, 120] | max }}" y="95" text-anchor="middle">
-    All {{ distribution.n }} scenarios at {{ '%.2f%%'|format(distribution.min * 100) }} PD
+  <text class="dist-label" x="{{ [x0 + distribution.p50_pct * pw / 100 + 16, 180] | max }}" y="95">
+    No simulated default in any of the {{ distribution.n }} futures (all at {{ '%.2f%%'|format(distribution.min * 100) }} PD)
   </text>
   {% else %}
   {% for bar in distribution.bars %}
@@ -32,11 +32,24 @@
   <line x1="{{ x0 + distribution.p90_pct * pw / 100 }}" y1="30" x2="{{ x0 + distribution.p90_pct * pw / 100 }}" y2="150"
         stroke="#d33a2c" stroke-width="2"></line>
   {% endif %}
-  <text class="dist-axis" x="12" y="85" text-anchor="middle" transform="rotate(-90 12 85)">Scenarios per bin</text>
+  <text class="dist-axis" x="10" y="85" text-anchor="middle" transform="rotate(-90 10 85)">Futures per slice</text>
   <text class="dist-axis" x="{{ x0 }}" y="166">{{ '%.2f%%'|format(distribution.min * 100) }}</text>
   <text class="dist-axis" x="{{ x0 + pw }}" y="166" text-anchor="end">{{ '%.2f%%'|format(distribution.max * 100) }}</text>
-  <text class="dist-axis" x="300" y="184" text-anchor="middle">Simulated probability of default ({{ distribution.n }} scenarios)</text>
+  <text class="dist-axis" x="300" y="184" text-anchor="middle">Simulated probability of default ({{ distribution.n }} futures)</text>
 </svg>
+{% if distribution.min == distribution.max %}
+<p class="dist-takeaway">
+  <strong>Takeaway:</strong> the scoring model put this company at the very safest end —
+  not one of the {{ distribution.n }} simulated futures produced a positive PD, so there is
+  no spread to show. If a future run shows positive PDs, compare the P10/P50/P90
+  in the legend below instead.
+</p>
+{% else %}
+<p class="dist-takeaway">
+  <strong>Takeaway:</strong> most futures cluster near the left (low PD); the thin bars stretching
+  right are rarer, worse futures. Check P90 in the legend — that is the adverse case to size against.
+</p>
+{% endif %}
 {% if distribution.min != distribution.max %}
 <p class="dist-legend">
   <span><span class="dot dot-p10"></span>P10 · {{ '%.2f%%'|format(distribution.band[0] * 100) }}</span>

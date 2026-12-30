@@ -1,6 +1,9 @@
 # Phase 8 — Execution Plan: Governed Customization & User Preferences
 
-**Status:** Approved 2026-12-23 (D8-01…D8-05) — Stage 0 ✅ Passed 2026-12-23; Stage A1 ✅ Passed 2026-12-24; Stage A2 ✅ Passed 2026-12-26; Stage A3 ✅ Passed 2026-12-27; Stage B1 ✅ Passed 2026-12-28; Stage B2 ✅ Passed 2026-12-28; Stage B3 ✅ Passed 2026-12-28; Stage B4 ✅ Passed 2026-12-29; Stage M2 ✅ Passed 2026-12-29; Stage C next. **Decisions:** D8-01 real-portfolio use ✅, D8-02 auditor transparency ✅ (see `implementation_plan.md`).
+**Status:** Approved 2026-12-23 (D8-01…D8-05) — Stage 0 ✅ Passed 2026-12-23; Stage A1 ✅ Passed 2026-12-24; Stage A2 ✅ Passed 2026-12-26; Stage A3 ✅ Passed 2026-12-27; Stage B1 ✅ Passed 2026-12-28; Stage B2 ✅ Passed 2026-12-28; Stage B3 ✅ Passed 2026-12-28; Stage B4 ✅ Passed 2026-12-29; Stage M2 ✅ Passed 2026-12-29; Stage C ✅ Passed 2026-12-29 with owner sign-off — Phase 8 closed 2026-12-29.
+
+**Decisions:** D8-01 real-portfolio use ✅, D8-02 auditor transparency ✅ (see `implementation_plan.md`).
+
 **Phase Implementation Plan:** [`implementation_plan.md`](implementation_plan.md)
 
 Sequential stages. A stage starts only after the previous gate passes. Phase A (presentation) and Phase B (governed profiles) are strictly ordered: B builds on A’s preference plumbing but never depends on A’s features semantically.
@@ -46,7 +49,7 @@ Sequential stages. A stage starts only after the previous gate passes. Phase A (
 
 **Gate:** saved views are browser-local; queue API contract unchanged (additive sort/search params only if needed, backward-compatible defaults). ✅ Passed 2026-12-27 — saved views (status+q+sort) persist browser-locally under `acras.ui.queueViews.v1`; defaults unchanged; 59 dashboard tests passed. Full evidence in [`stages_evidence.md` § Stage A3](stages_evidence.md#stage-a3---saved-queue-views).
 
-**Phase A gate:** all A stages pass; no audit-schema, payload, or logic diffs (`git diff` review); full suite green. ⬜ Not started.
+**Phase A gate:** all A stages pass; no audit-schema, payload, or logic diffs (`git diff` review); full suite green.
 
 ---
 
@@ -128,7 +131,7 @@ Added 2026-12-23 (D8-06/D8-07): observe the deterministic stages and the three p
 
 **Actions:** final full-suite run; ADR consolidation check (B1 ADR accepted and indexed); PIR table in `implementation_plan.md`; `system_design.md` Phase 8 row; roadmap Phase 8 → Complete; runbook “Customization” section (what is local-only vs governed, how to read profile stamps); owner sign-off.
 
-**Gate:** exit criteria evidenced, PIR has no unresolved High findings, owner sign-off recorded. ⬜ Not started.
+**Gate:** exit criteria evidenced, PIR has no unresolved High findings, owner sign-off recorded. ✅ Passed 2026-12-29 with owner sign-off — final run 686 passed/2 skipped/89.24%, static checks clean, ADR-037 consolidated, PIR complete, system_design/roadmap/runbook updated. **Owner sign-off recorded 2026-12-29.** Full evidence in stages_evidence.md § Stage C.
 
 ---
 
@@ -146,7 +149,7 @@ Added 2026-12-23 (D8-06/D8-07): observe the deterministic stages and the three p
 | B4 | Falsification & acceptance | B3 | ✅ Passed 2026-12-29 |
 | M1 | Post-hoc execution replay (trace timeline + Monte Carlo chart) | 0 (ahead of A per owner direction) | ✅ Passed 2026-12-24 |
 | M2 | Live SSE streaming (stage-boundary events) | B4 | ✅ Passed 2026-12-29 |
-| C | Validation, PIR & sign-off | M2 | ⬜ Not started |
+| C | Validation, PIR & sign-off | M2 | ✅ Passed 2026-12-29 (owner sign-off recorded) |
 
 ## Global controls
 

@@ -52,3 +52,32 @@
 ## 5. ADR expectation
 
 Phase B introduces a durable governance concept (named execution profiles + certified model allowlist) with real trade-offs — expected to pass the three-gate ADR test (hard to reverse once auditors rely on profile identity; surprising without context; genuine alternatives: free sliders vs named profiles). Stage B1 includes drafting the ADR for owner acceptance; Phase A does not qualify.
+
+**Outcome:** ADR-037 accepted 2026-12-23 (B1). No other Phase 8 decision qualifies for an ADR (Phase A/M items are presentation/observability choices, cheap to reverse).
+
+## 6. Post-Implementation Review (Stage C, 2026-12-29)
+
+| Item | Expectation | Actual | Finding | Severity | Remediation | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| Phase A (A1–A3) | Browser-local prefs; zero audit impact | Shipped; falsified (identical server renders, no prefs channel) | Dark-theme contrast defects observed in A2 screenshots (headings/guide/tips) | Low |Polish commit recommended post-close; not blocking (light theme default unaffected) | Accepted — polish deferred |
+| Phase B registry (B1) | Named profiles + certified allowlist, fail-closed startup | Shipped; ADR-037 accepted; `/health` degrades on mismatch | None | — | — | Complete |
+| B2 canonical digests | Legacy records reconstruct identically | **Defect found in B3:** default stamps changed canonical bytes → all pre-Phase-8 records failed verification (home 422) | High (caught pre-release by B3 live check) | Fixed in B3: canonical form excludes default stamps; legacy regression test added; all local records re-verify | Complete (corrected) |
+| B2/B4 replay guard | Profiled replay fails closed | **Gap found in B4:** replay initially ignored profile selection (silent threshold use) | Medium | Fixed in B4: `ReplayLibrary.preset_id_for` rejects any profile selection; 422 fail-closed tested | Complete (corrected) |
+| API unknown-profile handling | 422, never 500 | **Gap found in B4** for injected runners (orchestrator ValueError unhandled) | Medium | Fixed in B4: mapped to 422 `unknown_execution_profile` | Complete (corrected) |
+| M1 replay | Truthful trace + recomputed distribution | Shipped; band equivalence falsified; placement amended to trace-only (D8-07) | None | — | Complete |
+| M2 streaming | Outcome-neutral SSE | Shipped; neutrality falsified (identical records modulo id/timings) | Live submit with real keys not exercised in this environment (no provider keys) | Low | Exercise when keys available; wiring covered by scripted-gateway tests | Accepted residual |
+| Coverage trend | ≥70% floor | 89.24% final (686 passed) — down from 90.16% baseline as new surface (profiles/exports/live) added faster than tests | Low | Floor respected with margin; new-code coverage targeted in future stages | Accepted |
+| Carried residuals | Gate 4, D6-05a, DVC, CLI replay defect | Unchanged, explicitly out of Phase 8 scope | Medium (pre-existing) | Tracked post-phase as before | Accepted residuals |
+
+## 7. Phase Closure Checklist
+
+| Condition | State |
+| --- | --- |
+| All approval-required decisions have a final status | ✅ Verified — D8-01…D8-07 recorded |
+| Implementation stages have passed their gates | ✅ Verified — Stages 0, A1–A3, B1–B4, M1, M2 all passed (2026-12-23…2026-12-29) |
+| Required tests and evaluations provide evidence | ✅ Verified — final run 686 passed / 2 skipped / 89.24% |
+| Material deviations resolved or explicitly accepted | ✅ Verified — PIR above; three defects found and corrected in-phase; residuals accepted |
+| Required ADRs consolidated (if any new ones qualify) | ✅ Verified — ADR-037 accepted; ledger ADR-001–ADR-037 |
+| Post-Implementation Review complete | ✅ Verified — §6 above |
+| Phase exit criteria independently verified | ✅ Verified — Stage C final validation (this section) |
+| Owner sign-off | ✅ Verified — owner signed off Phase 8 close-out 2026-12-29 |

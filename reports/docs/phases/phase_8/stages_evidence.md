@@ -1,7 +1,7 @@
 # Phase 8 — Stage Evidence
 
 **Phase:** 8 — Governed Customization & User Preferences
-**Status:** Stage 0 passed 2026-12-23; M1 passed 2026-12-24; A1 passed 2026-12-24; A2 passed 2026-12-26; A3 passed 2026-12-27; B1 passed 2026-12-28; B2 passed 2026-12-28; B3 passed 2026-12-28; B4 passed 2026-12-29; M2 passed 2026-12-29 — C next.
+**Status:** Stage 0 passed 2026-12-23; M1 passed 2026-12-24; A1 passed 2026-12-24; A2 passed 2026-12-26; A3 passed 2026-12-27; B1 passed 2026-12-28; B2 passed 2026-12-28; B3 passed 2026-12-28; B4 passed 2026-12-29; M2 passed 2026-12-29; C passed 2026-12-29 with owner sign-off — Phase 8 closed.
 **Authority:** `execution_plan.md` controls the stage sequence and gates; this file records observed stage evidence and outcomes.
 
 ---
@@ -16,9 +16,9 @@
 | A3 | Saved Queue Views | Passed - 2026-12-27 | This record |
 | B1 | Profile Registry, Startup Validation & ADR | Passed - 2026-12-28 | This record |
 | B2 | Request & Audit Plumbing | Passed - 2026-12-28 | This record |
-| B3 | Operator UI & Transparency Banners | Not started | — |
+| B3 | Operator UI & Transparency Banners | Passed - 2026-12-28 | This record |
 | B4 | Falsification & Acceptance | Passed - 2026-12-29 | This record |
-| C | Phase Validation & Sign-Off | Not started | - |
+| C | Phase Validation & Sign-Off | Passed - 2026-12-29 (owner sign-off recorded) | This record |
 | M1 | Post-hoc execution replay (trace timeline + Monte Carlo chart) | Passed - 2026-12-24 (ahead of A1-A3 per owner direction) | This record |
 | M2 | Live SSE streaming (stage-boundary events) | Passed - 2026-12-29 | This record |
 
@@ -315,3 +315,35 @@ Passed 2026-12-29. All falsifications pass; full suite green; no default-profile
 ### Gate
 
 Passed 2026-12-29. Streaming proven outcome-neutral by falsification test; sync path unchanged (rollback = ignore ?stream=true). Stage C authorized per execution plan.
+
+---
+
+## Stage C - Phase Validation & Sign-Off
+
+**Date:** 2026-12-29
+**Baseline:** Stage M2 commits through `01cf3a9`.
+
+### Final validation (observed)
+
+| Check | Result |
+| --- | --- |
+| Fresh image builds (`acras-tier1:stage7`, `acras-dashboard:stage7`) | Clean |
+| `uv run pytest -q --cov=src --cov-report=term` | **686 passed, 2 skipped, 89.24%** (201.46 s; container tests included, daemon up) |
+| `uv run ruff check .` | All checks passed |
+| `uv run pyright` | 0 errors, 0 warnings, 0 informations |
+| `uv run python scripts/check_module_size.py` | PASS |
+| ADR consolidation | ADR-037 accepted/indexed; no other Phase 8 decision qualifies; ledger ADR-001–ADR-037 |
+
+### Records updated
+
+| Artifact | Update |
+| --- | --- |
+| `implementation_plan.md` | §6 PIR completed (no unresolved High findings; 3 in-phase defects corrected, residuals accepted); §7 closure checklist all Verified except sign-off (pending) |
+| `system_design.md` | Phase 8 row **Complete**; header Phases 0–8 complete |
+| `implementation_roadmap.md` | Phase 8 **Complete (closed 2026-12-29)** with close-out summary; header updated |
+| `operations.md` | New §8 Customization (browser-local vs governed, profile stamps, monitoring); §9 renumbered; limitations += dark-theme contrast + live-submit no-keys notes |
+| `stages_evidence.md` | Stage index corrected (B3 row) + this record |
+
+### Gate
+
+Passed 2026-12-29 with owner sign-off. Full suite green on final run (686 passed / 2 skipped / 89.24%); static checks clean; PIR complete with no unresolved High-severity findings; `system_design.md` Phase 8 row and roadmap updated; runbook customization section added. **Owner sign-off recorded 2026-12-29 — Phase 8 closed.**

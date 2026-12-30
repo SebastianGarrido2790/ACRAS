@@ -1,6 +1,6 @@
 # Implementation Roadmap — ACRAS (Agentic Credit Risk & Analysis System)
 
-**Author:** Sebastián Garrido Arévalo · **Date:** 2026-08-28 (rechartered 2026-10-09) · **Status:** Phases 0–7 complete; Phase 8 planned
+**Author:** Sebastián Garrido Arévalo · **Date:** 2026-08-28 (rechartered 2026-10-09) · **Status:** Phases 0–8 complete
 
 ---
 
@@ -165,7 +165,7 @@ It answers: *what major capabilities do we expect to build, in what dependency o
 
 ---
 
-## Phase 8 — Governed Customization & User Preferences 📋 **Planned** (approved 2026-12-23)
+## Phase 8 — Governed Customization & User Preferences ✅ **Complete** (closed 2026-12-29)
 
 **Goal:** Let users tailor how the application is used — presentation preferences freely, execution-relevant choices only through governed, audited profiles.
 
@@ -177,6 +177,8 @@ It answers: *what major capabilities do we expect to build, in what dependency o
 - Phase A preferences demonstrably never reach the backend; Phase B runs are reproducible from their audit records alone (profile/model/threshold stamped); unpromoted models unselectable; legacy records still reconstruct byte-identically.
 
 **Dependencies:** Phase 7 complete.
+
+**Close-out summary:** Phase A shipped browser-local display preferences (theme/font/density/number format), persona lens + expand defaults, saved queue views, and JSON/CSV record export — all falsified as never reaching the backend. Phase B shipped governed execution profiles (ADR-037): named threshold profiles (Standard 0.50 default / Strict 0.35 / Lenient 0.65) and a certified promoted-model allowlist with fail-closed startup validation, additive audit stamping, and non-default transparency banners on report/trace/PDF. Observability (M1/M2): post-hoc recorded-execution replay with recomputed Monte Carlo distribution chart (trace-only) and live SSE streaming proven outcome-neutral. Final validation: 686 passed, 2 skipped, 89.24%; PIR complete (three in-phase defects found and corrected: canonical digests, profiled replay, unknown-profile 500). Residuals carried: Gate 4 not passed, D6-05a unmeasured, DVC clean-clone unverified, dark-theme contrast polish pending.
 
 ---
 

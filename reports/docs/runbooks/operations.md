@@ -153,12 +153,39 @@ Every dashboard page and API summary carries these disclosures; they are not opt
 - **Standalone CLI offline replay is defective.** Use the dashboard/API replay path (Section 4.3).
 - **Dashboard containerization is delivered (Phase 7 Stage 4, D7-03)** via `Dockerfile.dashboard` + Compose `dashboard` service; the lean Tier 1 image (`Dockerfile`) is unchanged and still excludes `jinja2` / `src.dashboard.app` at the dependency level.
 - **Demo-scale only.** Single-instance SQLite store (single writer), no authentication/RBAC, no core-banking integration, no portfolio-level analytics. The promoted bundle is gitignored and must be present locally.
+- **Dark-theme contrast polish pending.** A1 dark mode has known low-contrast spots (headings/guide text); light theme is unaffected and remains the default.
+- **Live provider submit not exercised end-to-end in CI environments without keys** (M2 wiring is covered by scripted-gateway tests; exercise with real credentials when available).
 
 ---
 
-## 8. Related Documents
+## 8. Customization (Phase 8)
+
+**Browser-local display preferences (never sent to the server):**
+
+- Header **Display** panel: theme (light/dark), font size, table density, number format (decimals vs percentages) — persisted in `localStorage` key `acras.ui.prefs.v1`.
+- Report page: persona lens (All/CRO/Growth/Capital) and expand-sections default — same prefs key.
+- Queue: search + sort, and named saved views in `acras.ui.queueViews.v1`.
+
+These affect rendering only. Audit records, scores, and escalation outcomes are identical regardless of these settings.
+
+**Governed execution profiles (real-portfolio controls, ADR-037):**
+
+- The assessment form offers a **threshold profile** (`standard` 0.50 default / `strict` 0.35 / `lenient` 0.65) and a **scoring model preset** (certified promoted bundles only), live mode only; offline replay locks them to defaults.
+- The effective profile/preset/threshold are **stamped into every audit record** (`VersionManifest`). Non-default runs show a banner on the report, trace, and PDF pages. To answer “would Standard have decided differently?”, compare the stamped threshold against the recorded divergence in the trace.
+- Startup validation (`validate_execution_profiles`) refuses to serve if any registered bundle is missing or its metrics disagree with the registry (`/health` degraded) — there is no fallback to an unvalidated model.
+- Changing the set of profiles/models requires editing the `execution_profiles` registry in `params.yaml` and restarting — by design.
+
+**Monitoring:**
+
+- Trace page: recorded execution trace (parallel persona lanes from stored attempt latencies) and the Monte Carlo distribution chart, recomputed from the stored PD + seed with a stored-band cross-check.
+- Live submissions stream stage-boundary progress over SSE (`?stream=true`); the persisted audit record is always the truth, and streaming never alters outcomes.
+
+---
+
+## 9. Related Documents
 
 - [Architecture & Engineering Blueprint](../architecture/blueprint.md) · [System Design & ADRs](../architecture/system_design.md)
 - [Tier 1 Calibration Disclosure](../evaluations/tier1_calibration_disclosure.md)
 - [Challenges & Solutions Guide](challenges_and_solutions_guide.md)
 - [Phase 7 Stage Evidence](../phases/phase_7/stages_evidence.md)
+- [Phase 8 Stage Evidence](../phases/phase_8/stages_evidence.md)

@@ -1,6 +1,6 @@
 # Phase 9 — Execution Plan: PD Epsilon Floor for the Monte Carlo Simulation
 
-**Status:** Approved 2026-12-30 (D9-01…D9-04) — Stage 0 not started.
+**Status:** Approved 2026-12-30 (D9-01…D9-04) — Stage 0 ✅ Passed 2026-12-31; Stage 1 not started.
 **Phase Implementation Plan:** [`implementation_plan.md`](implementation_plan.md)
 
 Sequential stages; each starts only after the previous gate passes.
@@ -11,7 +11,7 @@ Sequential stages; each starts only after the previous gate passes.
 
 **Actions:** rebuild test images; full suite + Ruff/Pyright/module-size; record counts (baseline from Phase 8 close: 686 passed / 2 skipped / 89.24%, plus post-close UI commits); confirm §3 anchors; pin PD=0.032 regression percentiles (0.006882 / 0.022468 / 0.061888 @ seed 42).
 
-**Gate:** baseline green, recorded in `stages_evidence.md`. ⬜ Not started.
+**Gate:** baseline green, recorded in `stages_evidence.md`. ✅ Passed.
 
 ## Stage 1 — Decision Record (ADR-038)
 
@@ -52,7 +52,7 @@ Sequential stages; each starts only after the previous gate passes.
 
 | Stage | Name | Depends on | Gate |
 | --- | --- | --- | --- |
-| 0 | Baseline verification | Phase 8 close | ⬜ Not started |
+| 0 | Baseline verification | Phase 8 close | ✅ Passed 2026-12-31 |
 | 1 | ADR-038 decision record | 0 | ⬜ Not started |
 | 2 | Config + engine floor | 1 | ⬜ Not started |
 | 3 | Disclosure & chart consistency | 2 | ⬜ Not started |

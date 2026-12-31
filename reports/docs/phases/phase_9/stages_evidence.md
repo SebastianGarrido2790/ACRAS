@@ -1,7 +1,7 @@
 # Phase 9 — Stage Evidence
 
 **Phase:** 9 — PD Epsilon Floor for the Monte Carlo Simulation
-**Status:** Stage 0 passed 2026-12-31 — Stage 1 not started.
+**Status:** Stage 0 passed 2026-12-31; Stage 1 passed 2026-12-31 — Stage 2 next.
 
 ---
 
@@ -10,7 +10,7 @@
 | Stage | Name | Status | Evidence |
 | --- | --- | --- | --- |
 | 0 | Baseline Verification | ✅ Passed — 2026-12-31 | This record |
-| 1 | ADR-038 Decision Record | Not started | — |
+| 1 | ADR-038 Decision Record | ✅ Passed — 2026-12-31 | This record |
 | 2 | Config + Engine Floor | Not started | — |
 | 3 | Disclosure & Chart Consistency | Not started | — |
 | 4 | Validation & Sign-Off | Not started | — |
@@ -40,3 +40,25 @@ Degenerate branches present in `engine.py` (`_scenario_pds` zeros/ones + band mi
 ### Gate
 
 ✅ **Passed 2026-12-31.** Baseline green and identical to Phase 8 close; regression pin reproduced. Stage 1 (ADR-038) authorized per execution plan.
+
+---
+
+## Stage 1 - ADR-038 Decision Record
+
+**Date:** 2026-12-31
+**Baseline:** Stage 0 at commit `0410a97`.
+
+### Changes
+
+| Artifact | Change |
+| --- | --- |
+| `reports/docs/architecture/system_design.md` §3 | ADR-038 inserted after ADR-037 (sole diff: +3 lines). Decision: simulation-input-only floor ε = 1e-4, symmetric 1−ε ceiling, pinned via `SimulationConfig.pd_floor`; global PD floor and display-only clamp explicitly rejected with reasons. Status: Accepted 2026-12-30 (owner-approved with Phase 9 plan). |
+
+### Verification
+
+- Diff review: only the ADR-038 block added; no existing ADR text altered (ledger immutability preserved).
+- Gate criteria from execution plan: ADR drafted + indexed; owner acceptance on record (D9-01..D9-04 approved 2026-12-30 in implementation plan).
+
+### Gate
+
+Passed 2026-12-31. Stage 2 (config + engine floor) authorized per execution plan.

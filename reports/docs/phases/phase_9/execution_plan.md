@@ -1,6 +1,6 @@
 # Phase 9 — Execution Plan: PD Epsilon Floor for the Monte Carlo Simulation
 
-**Status:** Approved 2026-12-30 (D9-01…D9-04) — Stage 0 ✅ Passed 2026-12-31; Stage 1 not started.
+**Status:** Approved 2026-12-30 (D9-01…D9-04) — Stage 0 ✅ Passed 2026-12-31; Stage 1 ✅ Passed 2026-12-31; Stage 2 not started.
 **Phase Implementation Plan:** [`implementation_plan.md`](implementation_plan.md)
 
 Sequential stages; each starts only after the previous gate passes.
@@ -17,7 +17,7 @@ Sequential stages; each starts only after the previous gate passes.
 
 **Actions:** draft ADR-038 in `system_design.md` §3: simulation-input-only floor, ε = 1e-4, symmetric ceiling, snapshot pinning via `SimulationConfig.pd_floor`, rejected alternatives (global PD floor, display-only clamp); owner acceptance recorded before any engine code changes.
 
-**Gate:** ADR-038 accepted. ⬜ Not started.
+**Gate:** ADR-038 accepted. ✅ Passed 2026-12-31 — ADR-038 inserted in system_design.md §3 after ADR-037 (simulation-only floor, ε=1e-4, symmetric, snapshot-pinned; alternatives rejected). Full evidence in stages_evidence.md § Stage 1.
 
 ## Stage 2 — Config + Engine Floor
 
@@ -53,7 +53,7 @@ Sequential stages; each starts only after the previous gate passes.
 | Stage | Name | Depends on | Gate |
 | --- | --- | --- | --- |
 | 0 | Baseline verification | Phase 8 close | ✅ Passed 2026-12-31 |
-| 1 | ADR-038 decision record | 0 | ⬜ Not started |
+| 1 | ADR-038 decision record | 0 | ✅ Passed 2026-12-31 |
 | 2 | Config + engine floor | 1 | ⬜ Not started |
 | 3 | Disclosure & chart consistency | 2 | ⬜ Not started |
 | 4 | Validation & sign-off | 3 | ⬜ Not started |

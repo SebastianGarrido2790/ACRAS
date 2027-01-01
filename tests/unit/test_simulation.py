@@ -214,9 +214,13 @@ def test_monte_carlo_percentile_monotonicity() -> None:
         band = run_monte_carlo_simulation(pd=pd_val, config=config)
         assert 0.0 <= band.p10 <= band.p50 <= band.p90 <= 1.0
         if pd_val == 0.0:
-            assert band.p10 == 0.0 and band.p50 == 0.0 and band.p90 == 0.0
+            # Phase 9 / ADR-038 supersedes the old all-zero degenerate band:
+            # the simulation input is floored at pd_floor (1e-4), so the band
+            # is a positive micro-spread at epsilon scale, never exactly 0.
+            assert 0.0 < band.p10 <= band.p50 <= band.p90 < config.pd_floor * 100
         elif pd_val == 1.0:
-            assert band.p10 == 1.0 and band.p50 == 1.0 and band.p90 == 1.0
+            # Symmetric ceiling (ADR-038): band sits just below 1.0.
+            assert 0.99 < band.p10 <= band.p50 <= band.p90 <= 1.0
 
 
 # ---------------------------------------------------------------------------

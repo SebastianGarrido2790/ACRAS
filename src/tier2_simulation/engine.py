@@ -166,12 +166,7 @@ def run_monte_carlo_simulation(
 
     samples = _scenario_pds(pd_value, config, chol)
 
-    if pd_value == 0.0:
-        default_band = np.zeros(3, dtype=float)
-    elif pd_value == 1.0:
-        default_band = np.ones(3, dtype=float)
-    else:
-        default_band = np.percentile(samples, [10, 50, 90], method="weibull")
+    default_band = np.percentile(samples, [10, 50, 90], method="weibull")
 
     band = PDBand(
         p10=float(default_band[0]),
@@ -215,12 +210,17 @@ def monte_carlo_scenario_pds(
 def _scenario_pds(
     pd_value: float, config: SimulationConfig, chol: np.ndarray
 ) -> np.ndarray:
-    """Draw seeded scenario PDs. Shared by band computation and read-time replay."""
+    """Draw seeded scenario PDs. Shared by band computation and read-time replay.
+
+    Phase 9 (ADR-038): the simulation input is floored at
+    `config.pd_floor` and capped at `1 - pd_floor` (symmetric). The scored
+    PD itself is never altered — only this draw is clamped, because
+    Φ⁻¹(0) = -∞ would otherwise collapse every future to exactly 0 (and
+    Φ⁻¹(1) = +∞ symmetrically). Non-degenerate PDs inside (ε, 1−ε) are
+    untouched bit-for-bit.
+    """
+    pd_eff = min(max(pd_value, config.pd_floor), 1.0 - config.pd_floor)
     n_iterations = int(config.n_iterations)
-    if pd_value == 0.0:
-        return np.zeros(n_iterations, dtype=float)
-    if pd_value == 1.0:
-        return np.ones(n_iterations, dtype=float)
     rng = np.random.default_rng(config.seed)
     innovations = rng.standard_normal((n_iterations, 3))
     correlated = innovations @ chol.T
@@ -235,6 +235,6 @@ def _scenario_pds(
     )
     alpha_paths = ndtr(asset_returns)
     transformed = (
-        float(ndtri(pd_value)) + np.sqrt(rho) * ndtri(alpha_paths)
+        float(ndtri(pd_eff)) + np.sqrt(rho) * ndtri(alpha_paths)
     ) / np.sqrt(1.0 - rho)
     return ndtr(transformed)

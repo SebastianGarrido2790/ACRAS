@@ -1,6 +1,6 @@
 # Phase 9 — Execution Plan: PD Epsilon Floor for the Monte Carlo Simulation
 
-**Status:** Approved 2026-12-30 (D9-01…D9-04) — Stage 0 ✅ Passed 2026-12-31; Stage 1 ✅ Passed 2026-12-31; Stage 2 not started.
+**Status:** Approved 2026-12-30 (D9-01…D9-04) — Stage 0 ✅ Passed 2026-12-31; Stage 1 ✅ Passed 2026-12-31; Stage 2 ✅ Passed 2027-01-01; Stage 3 not started.
 **Phase Implementation Plan:** [`implementation_plan.md`](implementation_plan.md)
 
 Sequential stages; each starts only after the previous gate passes.
@@ -27,7 +27,7 @@ Sequential stages; each starts only after the previous gate passes.
 3. No changes to Tier 1 scoring, rating mapping, or confidence-proxy formulas.
 
 **Falsification:** PD=0.0 → all 10,000 samples > 0 with micro-band ≈ ε-scale percentiles; PD=1.0 symmetric (all < 1.0); PD=0.032 percentiles bit-identical to Stage 0 pin; latency benchmark still < 5.0 ms P95.
-**Gate:** engine tests + benchmark green; numerics for non-degenerate PDs unchanged. ⬜ Not started.
+**Gate:** engine tests + benchmark green; numerics for non-degenerate PDs unchanged. ✅ Passed 2027-01-01 — PD=0 floored micro-band, PD=1 symmetric, PD=0.032 pin bit-identical; simulation/perf suites green. Full evidence in stages_evidence.md § Stage 2.
 
 ## Stage 3 — Disclosure & Chart Consistency
 
@@ -54,7 +54,7 @@ Sequential stages; each starts only after the previous gate passes.
 | --- | --- | --- | --- |
 | 0 | Baseline verification | Phase 8 close | ✅ Passed 2026-12-31 |
 | 1 | ADR-038 decision record | 0 | ✅ Passed 2026-12-31 |
-| 2 | Config + engine floor | 1 | ⬜ Not started |
+| 2 | Config + engine floor | 1 | ✅ Passed 2027-01-01 |
 | 3 | Disclosure & chart consistency | 2 | ⬜ Not started |
 | 4 | Validation & sign-off | 3 | ⬜ Not started |
 

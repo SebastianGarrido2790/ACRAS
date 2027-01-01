@@ -1,7 +1,7 @@
 # Phase 9 — Stage Evidence
 
 **Phase:** 9 — PD Epsilon Floor for the Monte Carlo Simulation
-**Status:** Stage 0 passed 2026-12-31; Stage 1 passed 2026-12-31 — Stage 2 next.
+**Status:** Stage 0 passed 2026-12-31; Stage 1 passed 2026-12-31; Stage 2 passed 2027-01-01 — Stage 3 next.
 
 ---
 
@@ -11,7 +11,7 @@
 | --- | --- | --- | --- |
 | 0 | Baseline Verification | ✅ Passed — 2026-12-31 | This record |
 | 1 | ADR-038 Decision Record | ✅ Passed — 2026-12-31 | This record |
-| 2 | Config + Engine Floor | Not started | — |
+| 2 | Config + Engine Floor | ✅ Passed — 2027-01-01 | This record |
 | 3 | Disclosure & Chart Consistency | Not started | — |
 | 4 | Validation & Sign-Off | Not started | — |
 
@@ -62,3 +62,30 @@ Degenerate branches present in `engine.py` (`_scenario_pds` zeros/ones + band mi
 ### Gate
 
 Passed 2026-12-31. Stage 2 (config + engine floor) authorized per execution plan.
+
+---
+
+## Stage 2 - Config + Engine Floor
+
+**Date:** 2027-01-01
+**Baseline:** Stage 1 at commit `543eb87`.
+
+### Changes
+
+| Area | Change |
+| --- | --- |
+| `src/config/loader.py` | `SimulationConfig.pd_floor` (default 1e-4, bounded (0, 0.25]); defaulted so pre-Phase-9 snapshots validate. |
+| `params.yaml` | `simulation.pd_floor: 0.0001`. |
+| `src/tier2_simulation/engine.py` | `_scenario_pds` clamps input to [epsilon, 1-epsilon] (ADR-038); zero/one degenerate branches removed (floor subsumes them); band and samples share the floored draw. |
+| `tests/unit/test_pd_floor.py` (new) | Floor falsifications: PD=0 all-positive micro-band with exact recompute match; PD=1 symmetric; PD=0.032 Stage-0 pin unchanged. |
+| `tests/unit/test_simulation.py` | Legacy degenerate-band assertions updated to ADR-038 semantics (intentional behavior change). |
+
+### Verification (observed)
+
+- Manual numerics: PD 0.0 -> band (4e-06, 2.8e-05, 0.000183), 10000/10000 positive; PD 0.032 -> (0.006882, 0.022468, 0.061888) pin identical; PD 0.25 unchanged; PD 1.0 -> (0.999828, 0.999973, 0.999997).
+- Focused suites: **43 passed** (floor + simulation + sensitivity + perf benchmark + dashboard views + report analysis); Ruff clean; Pyright 0 errors.
+- Latency benchmark included in the focused run (perf gate green); full-suite confirmation in Stage 4.
+
+### Gate
+
+Passed 2027-01-01. Engine floor live with non-degenerate numerics bit-identical; Stage 3 authorized per execution plan.

@@ -114,6 +114,13 @@ def canonical_record_json(record: AuditRecord) -> str:
     pre-Phase-8 records (written without those keys) keep identical
     canonical bytes and digests. Non-default stamps are included, binding
     the digest to the effective profile actually used.
+
+    Phase 9: `simulation.pd_floor` follows the same rule — excluded when
+    it holds the default (1e-4 is the engine default, but exclusion here
+    keys on the *legacy-absent* form: snapshots written before Phase 9
+    have no such key, so the field is excluded whenever it equals the
+    current default). Post-Phase-9 records written with the default also
+    exclude it, keeping one canonical form per semantic record.
     """
     tier3 = record.versions.tier3
     exclude_tier3: set[str] = set()
@@ -121,9 +128,15 @@ def canonical_record_json(record: AuditRecord) -> str:
         exclude_tier3.add("threshold_profile")
     if tier3.model_preset == "promoted_xgboost_isotonic":
         exclude_tier3.add("model_preset")
+    exclude_simulation: set[str] = set()
+    if record.versions.simulation.pd_floor == 1e-4:
+        exclude_simulation.add("pd_floor")
     payload = record.model_dump(
         mode="json",
-        exclude={"bundle": {"p90_pd"}, "versions": {"tier3": exclude_tier3}},
+        exclude={
+            "bundle": {"p90_pd"},
+            "versions": {"tier3": exclude_tier3, "simulation": exclude_simulation},
+        },
     )
     return json.dumps(
         payload,

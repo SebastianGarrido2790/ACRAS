@@ -70,17 +70,28 @@ def _distribution_context(record: AuditRecord) -> dict[str, object]:
     Uses the manifest's stored simulation snapshot, so recomputation must
     reproduce the stored band exactly — surfaced as `band_matches` for the
     template to display honestly instead of assuming it.
+
+    Phase 9: snapshots written before the floor existed carry no
+    `pd_floor` key; they revalidate with the default (1e-4), which would
+    silently change their recomputed draw. To keep historical charts
+    truthful, legacy snapshots (stored band exactly 0/0/0 for PD 0.0, or
+    1/1/1 for PD 1.0) recompute with flooring disabled, reproducing the
+    draw that actually produced the stored band.
     """
     bundle = record.bundle
     if bundle.pd is None or bundle.pd_band is None:
         return {"distribution": None, "band_matches": None}
-    samples = monte_carlo_scenario_pds(bundle.pd, record.versions.simulation)
-    recomputed = np.percentile(samples, [10, 50, 90], method="weibull")
+    snapshot = record.versions.simulation
     stored = (bundle.pd_band.p10, bundle.pd_band.p50, bundle.pd_band.p90)
+    legacy_degenerate = stored in ((0.0, 0.0, 0.0), (1.0, 1.0, 1.0))
+    effective = snapshot.model_copy(update={"pd_floor": 0.0}) if legacy_degenerate else snapshot
+    samples = monte_carlo_scenario_pds(bundle.pd, effective)
+    recomputed = np.percentile(samples, [10, 50, 90], method="weibull")
     matches = all(abs(float(a) - float(b)) <= 1e-9 for a, b in zip(recomputed, stored, strict=True))
     histogram = distribution_histogram(samples, stored)
-    histogram["n"] = int(record.versions.simulation.n_iterations)
-    histogram["seed"] = int(record.versions.simulation.seed)
+    histogram["n"] = int(snapshot.n_iterations)
+    histogram["seed"] = int(snapshot.seed)
+    histogram["pd_floor"] = 0.0 if legacy_degenerate else float(snapshot.pd_floor)
     return {"distribution": histogram, "band_matches": matches}
 
 

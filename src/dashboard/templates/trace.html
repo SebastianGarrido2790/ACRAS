@@ -91,8 +91,10 @@
     default-probability (PD) estimate. The simulation then stress-tests that estimate across
     {{ distribution.n if distribution else 10000 }} seeded futures (seed {{ distribution.seed if distribution else "—" }}) :
     each future applies correlated shocks — economy-wide, debt-service, and collateral — and
-    converts them into a scenario PD. Only the P10/P50/P90 band is stored in the evidence the
-    reviewers see; this chart recomputes the full distribution for inspection.
+    converts them into a scenario PD. To keep stress futures visible, the simulation input is
+    floored at 0.01% (1e-4, capped symmetrically at 99.99%) — the scored PD itself is never
+    altered. Only the P10/P50/P90 band is stored in the evidence the reviewers see; this chart
+    recomputes the full distribution for inspection.
   </p>
   <ul class="read-guide-list">
     <li><strong>How to read it:</strong> each bar (bin) groups scenarios with similar PDs into one small range slice, and its height counts how many of the {{ distribution.n if distribution else 10000 }} futures landed in that slice. The % scale along the bottom is the PD itself — 0.00% at the left is the safest simulated future, and the right-hand % is the riskiest one. Taller bars near the left mean most futures cluster at low PD.</li>

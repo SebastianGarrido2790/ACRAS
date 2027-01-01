@@ -207,6 +207,13 @@ def monte_carlo_scenario_pds(
     return _scenario_pds(pd_value, config, chol)
 
 
+def _floored_pd(pd_value: float, floor: float) -> float:
+    """Apply the ADR-038 clamp; floor <= 0 disables it (legacy draws)."""
+    if floor <= 0.0:
+        return pd_value
+    return min(max(pd_value, floor), 1.0 - floor)
+
+
 def _scenario_pds(
     pd_value: float, config: SimulationConfig, chol: np.ndarray
 ) -> np.ndarray:
@@ -217,9 +224,10 @@ def _scenario_pds(
     PD itself is never altered — only this draw is clamped, because
     Φ⁻¹(0) = -∞ would otherwise collapse every future to exactly 0 (and
     Φ⁻¹(1) = +∞ symmetrically). Non-degenerate PDs inside (ε, 1−ε) are
-    untouched bit-for-bit.
+    untouched bit-for-bit. A `pd_floor` of 0.0 disables flooring entirely
+    (legacy pre-Phase-9 draw semantics, used for historical recompute).
     """
-    pd_eff = min(max(pd_value, config.pd_floor), 1.0 - config.pd_floor)
+    pd_eff = _floored_pd(pd_value, config.pd_floor)
     n_iterations = int(config.n_iterations)
     rng = np.random.default_rng(config.seed)
     innovations = rng.standard_normal((n_iterations, 3))

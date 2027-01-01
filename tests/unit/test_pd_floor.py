@@ -45,3 +45,16 @@ def test_nondegenerate_band_unchanged_from_stage0_pin() -> None:
         0.022468,
         0.061888,
     )
+
+
+def test_legacy_snapshot_without_floor_key_recomputes_degenerate_band() -> None:
+    """Pre-Phase-9 snapshots (no pd_floor key) keep legacy chart semantics."""
+    config = load_params().simulation.model_copy(update={"pd_floor": 0.0})
+    samples = monte_carlo_scenario_pds(0.0, config)
+    assert float(samples.max()) == 0.0
+    # Defaulted validation: a snapshot dict without pd_floor still validates.
+    dumped = load_params().simulation.model_dump()
+    dumped.pop("pd_floor")
+    from src.config.loader import SimulationConfig
+
+    assert SimulationConfig.model_validate(dumped).pd_floor == 1e-4

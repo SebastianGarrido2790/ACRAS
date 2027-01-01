@@ -1,6 +1,6 @@
 # Phase 9 — Execution Plan: PD Epsilon Floor for the Monte Carlo Simulation
 
-**Status:** Approved 2026-12-30 (D9-01…D9-04) — Stage 0 ✅ Passed 2026-12-31; Stage 1 ✅ Passed 2026-12-31; Stage 2 ✅ Passed 2027-01-01; Stage 3 not started.
+**Status:** Approved 2026-12-30 (D9-01…D9-04) — Stage 0 ✅ Passed 2026-12-31; Stage 1 ✅ Passed 2026-12-31; Stage 2 ✅ Passed 2027-01-01; Stage 3 ✅ Passed 2027-01-01; Stage 4 not started.
 **Phase Implementation Plan:** [`implementation_plan.md`](implementation_plan.md)
 
 Sequential stages; each starts only after the previous gate passes.
@@ -55,7 +55,7 @@ Sequential stages; each starts only after the previous gate passes.
 | 0 | Baseline verification | Phase 8 close | ✅ Passed 2026-12-31 |
 | 1 | ADR-038 decision record | 0 | ✅ Passed 2026-12-31 |
 | 2 | Config + engine floor | 1 | ✅ Passed 2027-01-01 |
-| 3 | Disclosure & chart consistency | 2 | ⬜ Not started |
+| 3 | Disclosure & chart consistency | 2 | ✅ Passed 2027-01-01 |
 | 4 | Validation & sign-off | 3 | ⬜ Not started |
 
 ## Global controls

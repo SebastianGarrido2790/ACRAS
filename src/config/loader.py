@@ -75,6 +75,12 @@ class SimulationConfig(BaseModel):
     macro_volatility: float = Field(ge=0.0, le=1.0)
     debt_service_shock_std: float = Field(ge=0.0, le=10.0)
     asset_haircut_std: float = Field(ge=0.0, le=10.0)
+    # Phase 9 (ADR-038): simulation-input epsilon floor. Defaulted so
+    # pre-Phase-9 snapshots (without the key) still validate; the engine
+    # treats an absent-era snapshot via this same default only for NEW
+    # draws - legacy charts recompute with floor-disabled semantics (see
+    # dashboard distribution context, Stage 3).
+    pd_floor: float = Field(default=1e-4, gt=0.0, le=0.25)
 
 
 class RatingThreshold(BaseModel):

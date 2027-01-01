@@ -78,6 +78,7 @@ simulation:
   macro_volatility: 0.20
   debt_service_shock_std: 0.15
   asset_haircut_std: 0.10
+  pd_floor: 0.0001             # Phase 9 / ADR-038: simulation-input epsilon floor
 
 # PD-to-Credit-Rating Mapping Table (ADR-021 / PRD FR4)
 # DISCLAIMER & HONESTY CAVEAT:

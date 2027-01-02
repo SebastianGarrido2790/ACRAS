@@ -38,7 +38,7 @@ Sequential stages; each starts only after the previous gate passes.
    Implementation choice to settle in-stage: snapshot-absent `pd_floor` defaults to the field default (1e-4) for *new* snapshots; legacy record charts recompute with the stored snapshot value (absent ⇒ treat as no-floor legacy draw) so historical charts stay truthful. Pin whichever is chosen with a test.
 3. Full suite + static checks.
 
-**Gate:** disclosure text live; legacy vs floored charts both truthful; suite green. ⬜ Not started.
+**Gate:** disclosure text live; legacy vs floored charts both truthful; suite green. ✅ Passed 2027-01-01 — trace/chart disclose the applied floor (or pre-floor legacy origin); canonical exclusion preserves legacy digests; focused suites 52 passed. Full evidence in [`stages_evidence.md` § Stage 3](stages_evidence.md#stage-3---disclosure--chart-consistency).
 
 ## Stage 4 — Validation & Sign-Off
 

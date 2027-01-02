@@ -37,19 +37,19 @@ def test_monte_carlo_engine_seed_reproducibility() -> None:
 
 
 def test_monte_carlo_engine_degenerate_probability_cases() -> None:
-    """Degenerate PD values should collapse to a trivial distribution at the endpoints."""
+    """Degenerate PDs at the endpoints (Phase 9 / ADR-038 floor semantics).
+
+    The simulation input is floored at `pd_floor` (1e-4) and capped at
+    1-floor, so endpoint bands are positive micro-spreads instead of the
+    pre-Phase-9 all-zero/all-one collapse.
+    """
     config = _base_config()
 
     zero_band = run_monte_carlo_simulation(pd=0.0, config=config)
     one_band = run_monte_carlo_simulation(pd=1.0, config=config)
 
-    assert zero_band.p10 == 0.0
-    assert zero_band.p50 == 0.0
-    assert zero_band.p90 == 0.0
-
-    assert one_band.p10 == 1.0
-    assert one_band.p50 == 1.0
-    assert one_band.p90 == 1.0
+    assert 0.0 < zero_band.p10 <= zero_band.p50 <= zero_band.p90 < 0.01
+    assert 0.99 < one_band.p10 <= one_band.p50 <= one_band.p90 <= 1.0
 
 
 def test_monte_carlo_engine_matches_benchmark_tolerance() -> None:

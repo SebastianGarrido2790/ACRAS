@@ -1,6 +1,6 @@
 # Implementation Roadmap — ACRAS (Agentic Credit Risk & Analysis System)
 
-**Author:** Sebastián Garrido Arévalo · **Date:** 2026-08-28 (rechartered 2026-10-09) · **Status:** Phases 0–8 complete
+**Author:** Sebastián Garrido Arévalo · **Date:** 2026-08-28 (rechartered 2026-10-09) · **Status:** Phases 0–9 complete
 
 ---
 
@@ -178,12 +178,27 @@ It answers: *what major capabilities do we expect to build, in what dependency o
 
 **Dependencies:** Phase 7 complete.
 
+---
+
+## Phase 9 — PD Epsilon Floor ✅ **Complete** (closed 2027-01-02)
+
+**Goal:** Safest-end companies (model PD exactly 0.0/1.0) get truthful micro-spread simulation bands instead of degenerate all-zero/all-one collapses.
+
+**Possible capabilities:**
+- simulation-input epsilon floor ε=1e-4 with symmetric ceiling, pinned per-record (ADR-038)
+- trace disclosure of floor + scored-PD semantics; legacy charts preserved
+
+**Exit criteria:**
+- non-degenerate numerics bit-identical (PD 0.032 pin); legacy records verify and render as recorded; full suite green.
+
+**Close-out summary:** Floor shipped in the shared scenario draw (Tier 1 scored PD untouched); canonical-digest exclusion preserves pre-Phase-9 records; trace chart recomputes legacy draws floor-disabled. Final validation: 690 passed, 2 skipped, 89.26%; PIR complete (one canonical defect found and corrected in Stage 3, one legacy test updated in Stage 4). Residuals carried as in Phase 8.
+
 **Close-out summary:** Phase A shipped browser-local display preferences (theme/font/density/number format), persona lens + expand defaults, saved queue views, and JSON/CSV record export — all falsified as never reaching the backend. Phase B shipped governed execution profiles (ADR-037): named threshold profiles (Standard 0.50 default / Strict 0.35 / Lenient 0.65) and a certified promoted-model allowlist with fail-closed startup validation, additive audit stamping, and non-default transparency banners on report/trace/PDF. Observability (M1/M2): post-hoc recorded-execution replay with recomputed Monte Carlo distribution chart (trace-only) and live SSE streaming proven outcome-neutral. Final validation: 686 passed, 2 skipped, 89.24%; PIR complete (three in-phase defects found and corrected: canonical digests, profiled replay, unknown-profile 500). Residuals carried: Gate 4 not passed, D6-05a unmeasured, DVC clean-clone unverified, dark-theme contrast polish pending.
 
 ---
 
 ## Dependency Order & De-Scope Lever
 
-Phase 0 → 1 → 2 → 3 → 4 → 5 → 6 → 7 is a strictly linear dependency chain: each tier consumes the previous tier's real output rather than a mock, so no phase runs meaningfully in parallel with another. Phase 8 extends this chain with presentation/governance customization only; it introduces no new tier.
+Phase 0 → 1 → 2 → 3 → 4 → 5 → 6 → 7 is a strictly linear dependency chain: each tier consumes the previous tier's real output rather than a mock, so no phase runs meaningfully in parallel with another. Phases 8–9 extend this chain with presentation/governance customization and simulation-floor refinements only; neither introduces a new tier.
 
 Explicit de-scope lever, decided now rather than under deadline pressure: if the schedule runs long, cut **Phase 6 interface polish first** (degradable to a CLI or notebook-driven path) — never eval rigor (Phase 5) or acceptance criteria (Phase 7).

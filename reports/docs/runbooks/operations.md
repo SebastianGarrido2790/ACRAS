@@ -155,6 +155,7 @@ Every dashboard page and API summary carries these disclosures; they are not opt
 - **Demo-scale only.** Single-instance SQLite store (single writer), no authentication/RBAC, no core-banking integration, no portfolio-level analytics. The promoted bundle is gitignored and must be present locally.
 - **Dark-theme contrast polish pending.** A1 dark mode has known low-contrast spots (headings/guide text); light theme is unaffected and remains the default.
 - **Live provider submit not exercised end-to-end in CI environments without keys** (M2 wiring is covered by scripted-gateway tests; exercise with real credentials when available).
+- **PD epsilon floor (Phase 9, ADR-038):** the simulation input is floored at 0.01% (and capped at 99.99%) so safest/riskyest-end companies show a micro-spread instead of an all-zero/all-one band. The scored PD itself is never altered. Records written before Phase 9 keep their original bands and charts (recomputed floor-disabled); the trace chart note states which applied.
 
 ---
 
@@ -189,3 +190,4 @@ These affect rendering only. Audit records, scores, and escalation outcomes are 
 - [Challenges & Solutions Guide](challenges_and_solutions_guide.md)
 - [Phase 7 Stage Evidence](../phases/phase_7/stages_evidence.md)
 - [Phase 8 Stage Evidence](../phases/phase_8/stages_evidence.md)
+- [Phase 9 Stage Evidence](../phases/phase_9/stages_evidence.md)

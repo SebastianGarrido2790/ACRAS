@@ -1,7 +1,7 @@
 # Phase 9 — Stage Evidence
 
 **Phase:** 9 — PD Epsilon Floor for the Monte Carlo Simulation
-**Status:** Stage 0 passed 2026-12-31; Stage 1 passed 2026-12-31; Stage 2 passed 2027-01-01; Stage 3 passed 2027-01-01 — Stage 4 next.
+**Status:** Stage 0 passed 2026-12-31; Stage 1 passed 2026-12-31; Stage 2 passed 2027-01-01; Stage 3 passed 2027-01-01; Stage 4 passed 2027-01-02 with owner sign-off — Phase 9 closed.
 
 ---
 
@@ -13,7 +13,7 @@
 | 1 | ADR-038 Decision Record | ✅ Passed — 2026-12-31 | This record |
 | 2 | Config + Engine Floor | ✅ Passed — 2027-01-01 | This record |
 | 3 | Disclosure & Chart Consistency | ✅ Passed — 2027-01-01 | This record |
-| 4 | Validation & Sign-Off | Not started | — |
+| 4 | Validation & Sign-Off | Passed - 2027-01-02 (owner sign-off recorded) | This record |
 
 ---
 
@@ -123,3 +123,36 @@ Stage 2's new snapshot field changed canonical bytes for pre-Phase-9 records, br
 ### Gate
 
 Passed 2027-01-01. Disclosure live; legacy and floored charts both truthful; Stage 4 authorized per execution plan.
+
+---
+
+## Stage 4 - Validation & Sign-Off
+
+**Date:** 2027-01-02
+**Baseline:** Stage 3 commits through `c71328a`.
+
+### Final validation (observed)
+
+| Check | Result |
+| --- | --- |
+| Fresh image builds | Clean |
+| Full suite (first run) | 688 passed, 2 failed, 2 skipped, 89.26% - failures: leftover legacy degenerate assertion in `test_engine.py` (updated to ADR-038 semantics) + transient dashboard-container failure (passed on isolated re-run) |
+| Focused re-run (engine + container) | 10 passed |
+| Full suite (final run) | **690 passed, 2 skipped, 89.26%** |
+| Ruff / Pyright / module-size | Clean / 0 errors / PASS |
+| Numerics spot-check | Stable preset PD 0.0 -> band (4e-06, 2.8e-05, 0.000183); stressed PD 0.006407 -> (0.000805, 0.003510, 0.012883); pin PD 0.032 unchanged |
+| ADR consolidation | ADR-038 accepted/indexed; ledger ADR-001–ADR-038 |
+
+### Records updated
+
+| Artifact | Update |
+| --- | --- |
+| `implementation_plan.md` | §6 PIR complete (no unresolved High; canonical defect from Stage 3 corrected, legacy test updated); §7 closure checklist all Verified except sign-off (pending) |
+| `system_design.md` | Phase 9 row Complete; header Phases 0–9 complete (ADR-038 already in §3) |
+| `implementation_roadmap.md` | Phase 9 Complete (closed 2027-01-02) with summary; header updated |
+| `operations.md` | Epsilon-floor limitation/disclosure note; Phase 9 evidence link |
+| `tests/unit/test_engine.py` | Degenerate-case expectations updated to floor semantics |
+
+### Gate
+
+Passed 2027-01-02 with owner sign-off. Final suite green (690 passed / 2 skipped / 89.26%); PIR complete; all close-out records updated. **Owner sign-off recorded 2027-01-02 — Phase 9 closed.**

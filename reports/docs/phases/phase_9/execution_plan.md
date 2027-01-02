@@ -1,6 +1,6 @@
 # Phase 9 — Execution Plan: PD Epsilon Floor for the Monte Carlo Simulation
 
-**Status:** Approved 2026-12-30 (D9-01…D9-04) — Stage 0 ✅ Passed 2026-12-31; Stage 1 ✅ Passed 2026-12-31; Stage 2 ✅ Passed 2027-01-01; Stage 3 ✅ Passed 2027-01-01; Stage 4 not started.
+**Status:** Approved 2026-12-30 (D9-01…D9-04) — Stage 0 ✅ Passed 2026-12-31; Stage 1 ✅ Passed 2026-12-31; Stage 2 ✅ Passed 2027-01-01; Stage 3 ✅ Passed 2027-01-01; Stage 4 ✅ Passed 2027-01-02 with owner sign-off — Phase 9 closed.
 **Phase Implementation Plan:** [`implementation_plan.md`](implementation_plan.md)
 
 Sequential stages; each starts only after the previous gate passes.
@@ -44,7 +44,7 @@ Sequential stages; each starts only after the previous gate passes.
 
 **Actions:** final full run; PIR (short form) in `implementation_plan.md`; `system_design.md` Phase 9 row; roadmap Phase 9 → Complete; runbook note; owner sign-off.
 
-**Gate:** exit criteria evidenced, no unresolved High findings, owner sign-off recorded. ⬜ Not started.
+**Gate:** exit criteria evidenced, no unresolved High findings, owner sign-off recorded. ✅ Passed 2027-01-02 with owner sign-off — final run 690 passed/2 skipped/89.26%, static checks clean, ADR-038 consolidated, PIR complete, system_design/roadmap/runbook updated. **Owner sign-off recorded 2027-01-02.** Full evidence in stages_evidence.md § Stage 4.
 
 ---
 
@@ -56,7 +56,7 @@ Sequential stages; each starts only after the previous gate passes.
 | 1 | ADR-038 decision record | 0 | ✅ Passed 2026-12-31 |
 | 2 | Config + engine floor | 1 | ✅ Passed 2027-01-01 |
 | 3 | Disclosure & chart consistency | 2 | ✅ Passed 2027-01-01 |
-| 4 | Validation & sign-off | 3 | ⬜ Not started |
+| 4 | Validation & sign-off | 3 | ✅ Passed 2027-01-02 (owner sign-off recorded) |
 
 ## Global controls
 

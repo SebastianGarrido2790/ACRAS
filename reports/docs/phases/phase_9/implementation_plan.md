@@ -36,3 +36,28 @@ Explicitly rejected: flooring the scored PD globally (falsifies model output; wi
 ## 5. ADR expectation
 
 ADR-038 is expected (hard to reverse once bands are stored under it; surprising without context; real trade-off among floor locations/values). Drafted in Stage 1 for owner acceptance before engine changes.
+
+**Outcome:** ADR-038 accepted 2026-12-30 (Stage 1). No further ADRs qualify for Phase 9.
+
+## 6. Post-Implementation Review (Stage 4, 2027-01-02)
+
+| Item | Expectation | Actual | Finding | Severity | Remediation | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| Engine floor (Stage 2) | PD=0 → positive micro-spread; non-degenerate numerics unchanged | Shipped; PD 0.032 pin bit-identical; PD=0 band (4e-06, 2.8e-05, 0.000183); PD=1 symmetric | One legacy test (`test_engine.py` degenerate cases) still pinned pre-floor all-zero/all-one bands — caught at final validation | Low | Updated to ADR-038 semantics in Stage 4 | Complete (corrected) |
+| Canonical digests (Stage 3) | Legacy records verify | **Defect found:** new snapshot field changed canonical bytes → legacy records rejected | High (caught pre-release) | Fixed: default `pd_floor` excluded from canonical form; legacy regression test | Complete (corrected) |
+| Chart consistency (Stage 3) | Legacy charts truthful; new charts floored | Shipped via floor-disabled legacy recompute; disclosure text live | Fresh floored run renders P90 0.02% legend; scored PD stays 0.0 | — | — | Complete |
+| Confidence proxy | No escalation flips for stable preset | Stable preset still `success`/AAA; band dispersion tiny-nonzero only affects floored cases | None observed | — | Monitor in future calibrations | Complete |
+| Carried residuals | Gate 4, D6-05a, DVC, CLI replay defect | Unchanged, out of Phase 9 scope | Medium (pre-existing) | Tracked post-phase | Accepted residuals |
+
+## 7. Phase Closure Checklist
+
+| Condition | State |
+| --- | --- |
+| All approval-required decisions have a final status | ✅ Verified — D9-01…D9-04 recorded |
+| Implementation stages have passed their gates | ✅ Verified — Stages 0–3 passed; Stage 4 final validation below |
+| Required tests and evaluations provide evidence | ✅ Verified — final run 690 passed / 2 skipped / 89.26% |
+| Material deviations resolved or explicitly accepted | ✅ Verified — PIR above (canonical defect corrected; residuals accepted) |
+| Required ADRs consolidated (if any new ones qualify) | ✅ Verified — ADR-038 accepted; ledger ADR-001–ADR-038 |
+| Post-Implementation Review complete | ✅ Verified — §6 above |
+| Phase exit criteria independently verified | ✅ Verified — Stage 4 final validation |
+| Owner sign-off | ✅ Verified — owner signed off Phase 9 close-out 2027-01-02 |
